@@ -57,6 +57,8 @@ def head_tags(name, short, bg, html):
     if not re.search(r'<meta[^>]+name="viewport"', html[:5000], re.I):
         t.append('<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">')
     if 'theme-color' not in html[:5000]: t.append(f'<meta name="theme-color" content="{bg}">')
+    # 클로드 화면처럼 '숨김' 표시가 붙은 것은 무조건 숨김 (없으면 숨긴 창이 화면을 덮음)
+    t.append('<style>[hidden]{display:none!important}</style>')
     t += ['<link rel="manifest" href="manifest.webmanifest">',
           '<link rel="icon" href="icon-192.png">',
           '<link rel="apple-touch-icon" href="apple-touch-icon.png">',
