@@ -507,7 +507,7 @@ function brHTML(){if(!S.stageDone)return '';const own=S.br||[];const free=brFree
   return h+'</div></section>';}
 function brAssign(b,T){const x=brFree()[0];if(!x)return null;b.sid=x.id;x.brk=T.k;if(T.far&&!x.brPay){x.brPay=x.salary;x.salary=Math.round(x.salary*1.2/1e4)*1e4;}satAdd(x,T.far?8:3,T.n+' 지사장이 됐어요');return x;}
 function brExtra(T,pool,prods,pm){const ex=pool.filter(c=>c.exp&&c.prods.some(p=>prods.includes(p)&&(!T.cats||T.cats.includes(catOf(p)))));if(!ex.length)return;const c=pick(ex);
-  const pr=c.prods.filter(p=>prods.includes(p)&&(!T.cats||T.cats.includes(catOf(p))));if(pr.length)S.offers.push(mkOffer(c,pick(pr),pm));}
+  const pr=c.prods.filter(p=>prods.includes(p)&&(!T.cats||T.cats.includes(catOf(p))));if(!pr.length)return;const o=mkOffer(c,pick(pr),pm);const x=brBoss(brOf(T.k));if(x){o.by=x.id;o.br=T.k;slog(x.id).add++;}S.offers.push(o);}
 function brMonth(R){(S.br||[]).forEach(b=>{const T=BR.find(t=>t.k===b.k);if(!T||!brOn(T.k))return;
   if(T.k==='vn'){const L=S.ledger[S.ledger.length-1];const v=Math.round(((L&&L.rev)||0)*.04);if(v>0){S.cash+=v;S.cur.brInc=(S.cur.brInc||0)+v;}}
   if(T.k==='us')fameAdd(3,'미국 법인');
@@ -586,6 +586,7 @@ function evalPerf(s,ctx){const r=s.role;let v=50,t='';
   else if(r==='qc'){const kz=S.kaizen>=.25?.02:s.traits.skill/100*.02;v=Math.round(kz/.02*50+Math.min(1,(1-ctx.esc/.25)/.6)*50);t=`품질 개선 +${(kz*100).toFixed(1)}%p · 놓친 불량 ${pct(ctx.esc)}`;}
   else if(r==='hr'){v=Math.round(ctx.avgSat*.8+20-ctx.quits*25);t=`직원 평균 만족 ${Math.round(ctx.avgSat)}${ctx.quits?` · 그만둔 사람 ${ctx.quits}명`:''}`;}
   else if(r==='buy'){if(ctx.bestBuy===s){v=Math.round(20+s.traits.skill*.8);t=`원료 ${won(ctx.saved)} 아낌`;}else{v=30;t='할인은 제일 잘하는 한 명 몫이라 할 일이 적었어요';}}
+  else if(r==='sales'&&s.brk){const L=slog(s.id);const T=BR.find(t=>t.k===s.brk)||{ico:'📍',n:'지사'};v=Math.round(40+L.won*25+s.traits.skill*.15);t=`${T.ico} ${T.n} 지사장 · 의뢰 ${L.add}건 물어 옴 · ${L.won}건 성사`;}
   else if(r==='sales'){const L=slog(s.id);v=Math.round(25+L.won*25+L.hag*15+s.traits.skill*.15);t=`의뢰 ${L.add}건 물어 옴 · ${L.won}건 성사 · 흥정 성공 ${L.hag}번`;}
   else if(r==='tool'){const i=crewTool().indexOf(s);const L=i>=0&&S.cnc[i]?S.cnc[i].last:null;
     if(!L){v=10;t='깎을 금형이 없었어요';}else{v=Math.round(L.sp/6*50+(L.q-60)*1.25);t=`한 달 깎는 양 ${L.sp.toFixed(1)} · 정밀도 ${L.q}점`;}}
@@ -1377,7 +1378,7 @@ function measured(m){const t=m.trial,j=m.job;return t&&t.prod===j.prod&&t.mat===
 const salesN=n=>Math.min(5,Math.min(2,n)+Math.floor(Math.max(0,n-2)/2));
 function genOffers(extraFixed){
   const sales=S.staff.filter(s=>s.role==='sales'&&!s.brk);
-  let n=3+(S.rep>=30?1:0)+salesN(sales.length)+(S.unicorn?2:0)+(isKing('fame')?1:0)+brNear()+bossSales()+(S.flags.expo===S.month?3:0)+(S.loc==='city'?1:0)+(luxHas('car')?1:0)-(extraFixed||0);
+  let n=3+(S.rep>=30?1:0)+salesN(sales.length)+(S.unicorn?2:0)+(isKing('fame')?1:0)+bossSales()+(S.flags.expo===S.month?3:0)+(S.loc==='city'?1:0)+(luxHas('car')?1:0)-(extraFixed||0);
   const pm=1+(sales.length?Math.max(...sales.map(s=>s.traits.skill))/100*.06:0);
   const pool=CUST.filter(c=>S.rep>=c.rep&&(!c.film||(S.ext&&S.ext.length))&&(!c.pharma||(S.stage2Done&&cleanOn()))&&(!c.cert||S.cert)&&(!c.auto||S.stage4Done)&&(!c.def||S.secure)&&(!c.s7||S.stage6Done)&&(!c.semi||S.vendor)&&(!c.art||S.stage10Done)&&c.names.some(n=>!banned(n)));
   // 제품을 먼저 고르게 뽑고, 그 제품을 찾는 손님을 골라요 (떡 용기만 몰리지 않게)
@@ -1388,6 +1389,8 @@ function genOffers(extraFixed){
   for(let i=0;i<base;i++)one(pick(prods));
   // 판매 담당이 물어 오는 일감은 우리가 만들 수 있는 제품 위주예요
   for(let i=base;i<n;i++){const o=one(pick(mine.length&&chance(.75)?mine:prods));if(o&&sales.length){const sp=sales[(i-base)%sales.length];o.by=sp.id;slog(sp.id).add++;}}
+  // 국내 지사는 지사장이 의뢰를 하나씩 물어 와요 (지사장 실적으로 잡혀요)
+  BR.filter(t=>!t.far&&brOn(t.k)).forEach(T=>{const x=brBoss(brOf(T.k));const o=one(pick(mine.length&&chance(.6)?mine:prods));if(o&&x){o.by=x.id;o.br=T.k;slog(x.id).add++;}});
   // 전문 업체가 된 분야는 의뢰가 하나 더 와요 · 전용기가 있으면 해외 의뢰 하나 더
   specCats().forEach(k=>{const ps=prods.filter(p=>catOf(p)===k);if(ps.length)one(pick(ps));});
   BR.filter(t=>t.far&&t.k!=='vn'&&brOn(t.k)).forEach(T=>brExtra(T,pool,prods,pm));
@@ -1439,7 +1442,7 @@ function render(){
   root.innerHTML=`
   <div class="top"><div class="stripe"></div>
     <div class="wrap topin">
-      <div class="brand" style="width:100%"><h1>${esc(S.company)}</h1>${S.stageDone?`<span class="pill acc" style="white-space:nowrap">${SIZE[sizeLv()].t}</span>`:''}<span class="date">${dateKo(S.month)}${S.impair?` <span class="pill bad">자본잠식 ${S.impair}/3</span>`:''}</span><button class="hbtn" data-act="rank" data-id="fame">랭킹</button><button class="hbtn" style="margin-left:4px" data-act="help" data-id="start">설명서</button></div>
+      <div class="brand" style="width:100%"><h1>${esc(S.company)}</h1>${S.stageDone?`<span class="pill acc" style="white-space:nowrap">${SIZE[sizeLv()].t}</span>`:''}<span class="date">${dateKo(S.month)}${S.impair?` <span class="pill bad">자본잠식 ${S.impair}/3</span>`:''}</span><button class="hbtn" data-act="rank" data-id="fame">랭킹</button><button class="hbtn" style="margin-left:4px" data-act="help" data-id="start">설명서</button>${sndBtns()}</div>
       <div class="stats">
         <div class="stat"><small>현금</small><b class="num ${S.cash<5e6?'bad':''}">${won(S.cash)}</b></div>
         <div class="stat"><small>평판${fameOn()?' · 인지도':''}</small><b class="num">${S.rep}${fameOn()?` <span class="acc" style="font-size:.8em">🌟${bigN(fans())}</span>`:''}</b></div>
@@ -2620,7 +2623,7 @@ function ordersHTML(){
   let h=decHTML()+schedHTML()+fsec('govb',govHTML(),govSum())+(S.stageDone?fsec('rival',rivalHTML(),rivalSum()):'')+`<section class="sec"><h2>들어온 의뢰 ${canHaggle()?`<small>흥정 ${Math.max(0,haggleLeft())}번 남음</small>`:''}${hq('orders')}</h2>`;
   if(!S.offers.length)h+='<p class="mute">이번 달 의뢰는 다 처리했어요.</p>';
   h+='<div class="grid g2">'+S.offers.map(o=>{const P=PROD[o.prod];return `<div class="card">
-    <div class="row between"><h3>${esc(o.cust)}${o.exp?` <span class="pill acc">✈ 수출 · 환율 ${(S.fx||1).toFixed(2)}</span>`:''}${o.story?' <span class="pill acc">이야기</span>':''}${o.big?' <span class="pill acc">큰 건</span>':''}${o.def?' <span class="pill bad">불량 0.2%까지 · 보안</span>':o.auto?' <span class="pill bad">불량 0.3%까지</span>':o.pharma?' <span class="pill bad">불량 0.5%까지</span>':o.strict?' <span class="pill warn">품질 깐깐</span>':''}</h3><span class="small mute">${P.name}</span></div>
+    <div class="row between"><h3>${esc(o.cust)}${o.exp?` <span class="pill acc">✈ 수출 · 환율 ${(S.fx||1).toFixed(2)}</span>`:''}${o.story?' <span class="pill acc">이야기</span>':''}${o.big?' <span class="pill acc">큰 건</span>':''}${o.br&&BR.find(t=>t.k===o.br)?` <span class="pill">${BR.find(t=>t.k===o.br).ico} ${BR.find(t=>t.k===o.br).n}</span>`:''}${o.def?' <span class="pill bad">불량 0.2%까지 · 보안</span>':o.auto?' <span class="pill bad">불량 0.3%까지</span>':o.pharma?' <span class="pill bad">불량 0.5%까지</span>':o.strict?' <span class="pill warn">품질 깐깐</span>':''}</h3><span class="small mute">${P.name}</span></div>
     <p class="quote small" style="margin:6px 0;padding:4px 10px;border-left:3px solid var(--accent);background:var(--panel2)">"${esc(o.hint)}"</p>
     <div class="small num">${qn(o.qty,o.prod)} × ${o.price.toLocaleString()}원 = <b>${won(o.qty*o.price)}</b></div>${stockHTML(o.prod)}
     <div class="small mute">기한 ${o.months}달 <span class="num">(한 교대 ${Math.max(1,Math.ceil(o.qty/P.cap))}달치)</span> · ${TERMS_KO[o.terms]}${P.film?(S.ext&&S.ext.length?'':' · <span class="warn">압출기 없음</span>'):(S.molds[o.prod]?'':' · <span class="warn">금형 없음</span>')+(P.clean&&!S.clean?' · <span class="warn">청정실 없음</span>':'')+(P.forge&&!S.forge?' · <span class="warn">단조 공장 없음</span>':'')}${o.keep?' · <span class="acc">기다려 줘요</span>':''}</div>
@@ -3268,6 +3271,59 @@ document.addEventListener('change',e=>{const t=e.target;if(!S)return;
 modal.addEventListener('click',e=>{if(e.target===modal&&modalKind==='help'){modal.hidden=true;sheet.innerHTML='';modalKind=null;return;}if(e.target===modal&&modalKind==='iv'){save();closeModal();}});
 
 let toastT=null;
+/* ───────── 소리: 배경 음악 · 효과음 (파일 없이 직접 만들어요) ───────── */
+const SND=(()=>{try{return Object.assign({bgm:1,sfx:1},JSON.parse(localStorage.getItem('jjolbo_snd')||'{}'));}catch(e){return {bgm:1,sfx:1};}})();
+let AC=null,BUS=null,MBUS=null;
+try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
+function sndSave(){try{localStorage.setItem('jjolbo_snd',JSON.stringify(SND));}catch(e){}}
+function unlockAudio(){if(!SND.bgm&&!SND.sfx)return;
+  try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();BUS=AC.createGain();BUS.gain.value=1;BUS.connect(AC.destination);MBUS=AC.createGain();MBUS.gain.value=SND.bgm?1:0;MBUS.connect(BUS);}
+    if(AC.state!=='running')AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0);}catch(e){}
+  if(SND.bgm)bgmStart();}
+['pointerdown','keydown','touchend'].forEach(ev=>document.addEventListener(ev,unlockAudio,true));
+const mf=n=>440*Math.pow(2,(n-69)/12);
+function tone(f,t0,dur,type,vol,dest,slide){if(!AC)return;const t=Math.max(AC.currentTime,t0);const o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,f*slide),t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(dest||BUS);o.start(t);o.stop(t+dur+.05);}
+function sfx(k){if(!SND.sfx||!AC||AC.state!=='running')return;const t=AC.currentTime;
+  const T=(n,d,ty,v,at,sl)=>tone(typeof n==='number'&&n<200?mf(n):n,t+(at||0),d,ty,v,BUS,sl);
+  if(k==='click')T(1500,.035,'sine',.04);
+  else if(k==='tab')T(900,.05,'triangle',.05);
+  else if(k==='deal'){T(88,.1,'square',.045);T(93,.35,'square',.045,.08);T(100,.3,'sine',.05,.08);}
+  else if(k==='hire'){T(72,.12,'triangle',.12);T(79,.2,'triangle',.12,.09);}
+  else if(k==='good'){T(81,.9,'sine',.1);T(93,.6,'sine',.04);T(72,.15,'triangle',.08,.15);T(76,.15,'triangle',.08,.25);T(79,.3,'triangle',.08,.35);}
+  else if(k==='bad'){T(81,.7,'sine',.08);T(57,.3,'sawtooth',.04,.15,.8);T(55,.45,'sawtooth',.04,.4,.8);}
+  else if(k==='fanfare'){[72,76,79,84].forEach((n,i)=>{T(n,.25,'square',.05,i*.12);T(n-12,.25,'triangle',.08,i*.12);});T(88,.9,'square',.05,.5);T(84,.9,'triangle',.08,.5);T(76,.9,'triangle',.06,.5);}
+  else if(k==='over'){[67,63,60,55].forEach((n,i)=>T(n,.5,'triangle',.1,i*.3));}}
+/* 배경 음악: 평소엔 밝은 곡, 돈이 바닥나거나 자본잠식이면 긴장되는 곡 */
+const BGM={
+  calm:{bpm:92,chords:[[48,[60,64,67]],[45,[57,60,64]],[41,[57,60,65]],[43,[55,59,62]],[48,[60,64,67]],[45,[57,60,64]],[41,[57,60,65]],[43,[55,59,62]]],
+    mel:[76,79,84,79,76,0,74,76, 72,0,76,81,79,76,72,0, 69,72,77,81,79,77,76,74, 74,0,79,0,71,74,67,0, 76,79,84,86,84,0,79,76, 81,0,79,76,72,0,76,0, 77,76,74,72,69,72,74,77, 79,0,74,71,72,0,0,0]},
+  tense:{bpm:84,chords:[[45,[57,60,64]],[41,[57,60,65]],[38,[57,62,65]],[40,[56,59,64]],[45,[57,60,64]],[41,[57,60,65]],[38,[57,62,65]],[40,[56,59,64]]],
+    mel:[69,0,72,0,71,0,69,0, 65,0,69,0,72,0,0,0, 74,0,72,0,69,0,65,0, 68,0,71,0,76,0,0,0, 69,0,72,0,76,0,74,72, 72,0,69,0,65,0,0,0, 65,0,69,0,74,0,72,69, 68,0,64,0,69,0,0,0]}};
+let bgmT=null,bgmStep=0,bgmNext=0,bgmLoop=0,bgmCur='calm';
+const bgmMood=()=>(typeof S!=='undefined'&&S&&!S.over&&(S.impair>0||S.cash<0))?'tense':'calm';
+function bgmTick(){if(!AC||AC.state!=='running')return;
+  while(bgmNext<AC.currentTime+.25){
+    if(bgmStep===0){bgmCur=bgmMood();}
+    const M=BGM[bgmCur],e=60/M.bpm/2,bar=Math.floor(bgmStep/8),st=bgmStep%8,[root,ch]=M.chords[bar],t=bgmNext;
+    if(st===0||st===4)tone(mf(root-12),t,e*3.2,'triangle',.11,MBUS);
+    if(st===6)tone(mf(root-5),t,e*1.6,'triangle',.08,MBUS);
+    if(bgmCur==='tense'&&st%2===1)tone(mf(root-12),t,e*.6,'triangle',.05,MBUS);
+    tone(mf(ch[[0,1,2,1,0,1,2,1][st]]+12),t,e*1.4,'sine',.025,MBUS);
+    if(st===0)ch.forEach(n=>tone(mf(n),t,e*7.5,'sine',.012,MBUS));
+    if(bgmLoop%2===0){const n=M.mel[bgmStep];if(n)tone(mf(n),t,e*1.7,'triangle',.045,MBUS);}
+    bgmNext+=e;bgmStep++;if(bgmStep>=64){bgmStep=0;bgmLoop++;}}}
+function bgmStart(){if(!AC||bgmT)return;bgmNext=AC.currentTime+.1;bgmStep=0;bgmT=setInterval(bgmTick,100);}
+function bgmStop(){if(bgmT){clearInterval(bgmT);bgmT=null;}}
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(SND.bgm||SND.sfx)AC.resume();});
+function sndToggle(k){SND[k]=SND[k]?0:1;sndSave();if(k==='bgm'){if(SND.bgm){unlockAudio();if(MBUS)MBUS.gain.value=1;bgmStart();}else{if(MBUS)MBUS.gain.value=0;bgmStop();}}else if(SND.sfx){unlockAudio();sfx('click');}
+  document.querySelectorAll('[data-snd]').forEach(b=>{b.style.opacity=SND[b.dataset.snd]?1:.4;b.title=(b.dataset.snd==='bgm'?'배경 음악 ':'효과음 ')+(SND[b.dataset.snd]?'켜짐':'꺼짐');});}
+const sndBtns=()=>['bgm','sfx'].map(k=>`<button class="hbtn" style="margin-left:4px;opacity:${SND[k]?1:.4}" data-snd="${k}" title="${k==='bgm'?'배경 음악':'효과음'} ${SND[k]?'켜짐':'꺼짐'}">${k==='bgm'?'🎵':'🔔'}</button>`).join('');
+document.addEventListener('click',e=>{const s=e.target.closest('[data-snd]');if(s){sndToggle(s.dataset.snd);return;}
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
+  sfx(a==='accept'?'deal':a==='hire'?'hire':a==='tab'?'tab':a==='next'?null:'click');},true);
 function toast(msg){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';
   t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--accent);color:var(--accentInk);border:2px solid #000;box-shadow:3px 3px 0 #000;padding:8px 14px;max-width:min(560px,calc(100% - 32px));font-size:14px';document.body.appendChild(t);}
   t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;},3200);}
@@ -3737,6 +3793,7 @@ function endMonth(){
   else if(S.stage3Done&&!S.stage4Done&&(S.totals.molds||0)>=GOAL4_MOLDS&&S.rep>=GOAL4_REP){S.stage4Done=true;stage=4;S.m5=true;S.offers.unshift(autoOffer());}
   if(stage&&stage<9)S.guideQ=stage;
   save();
+  sfx(S.over?'over':stage?'fanfare':profit>=0?'good':'bad');
   if(S.over){render();return;}
   showReport(R,fin,profit,emergency,stage,cashStart);
 }
