@@ -394,6 +394,8 @@ const fameLv=()=>{if(!fameOn())return 0;const f=S.fame||0;let l=0;FAME.forEach((
 const stars=l=>'★'.repeat(l)+'☆'.repeat(5-l);
 // 인지도 1점 = 우리를 아는 사람 1,000명
 const fans=()=>Math.round((S.fame||0)*1000);
+const fameF=()=>fameOn()?clamp(Math.log10(Math.max(1,fans())/1e4),0,6):0;
+const fameP=()=>1+.025*fameF(), fameQ=()=>1+.07*fameF(); // 유명할수록 의뢰 단가 · 물량 ↑
 const bigN=n=>{n=Math.round(n);const a=Math.abs(n);if(a>=1e8){const e=Math.floor(a/1e8),m=Math.round(a%1e8/1e4);return (n<0?'−':'')+e+'억'+(m?' '+m.toLocaleString()+'만':'');}if(a>=1e4){const m=Math.floor(a/1e4),r=Math.round(a%1e4/1e3);return (n<0?'−':'')+m.toLocaleString()+'만'+(r?' '+r+'천':'');}return (n<0?'−':'')+a.toLocaleString();};
 function fameAdd(n,why){if(!fameOn())return;const before=fameLv();S.fame=Math.max(0,Math.round((S.fame||0)+n));S.fameWhy=S.fameWhy||[];S.fameWhy.unshift([Math.round(n),why,S.month]);S.fameWhy=S.fameWhy.slice(0,6);
   const after=fameLv();if(after!==before&&typeof toast==='function')S.fameMsg=after>before?`인지도가 ${stars(after)}로 올랐어요!`:`인지도가 ${stars(after)}로 떨어졌어요.`;}
@@ -1426,7 +1428,8 @@ const internRoles=()=>['prod','qc','sales','buy','tool'].filter(r=>(r!=='buy'||S
 const INTERN_DO={prod:'기계 옆에서 거들어요 (3명 꽉 찬 기계에도 들어가요)',qc:'검사를 거들어요 (불량 조금 ↓)',sales:'거래처를 따라다녀요 (가끔 의뢰 하나 더)',buy:'원료 값을 같이 알아봐요 (원료값 조금 ↓)',tool:'금형 깎기를 거들어요 (깎는 속도 조금 ↑)'};
 const internLux=()=>(S.lux||[]).reduce((a,x)=>a+(INTERN_LUX[x.k]||0),0)+((S.luxEver||{}).space&&!luxHas('space')?INTERN_LUX.space:0);
 const hrN=()=>S.staff.filter(s=>s.role==='hr').length;
-const internBase=()=>hrN()+Math.floor(S.staff.length/50);
+const internFame=()=>Math.floor(fameF()*1.5);
+const internBase=()=>hrN()+internFame();
 const internCap=()=>hrN()*5; // 인사 담당 한 명이 인턴 다섯 명까지 챙겨요
 const internN=()=>Math.max(0,Math.min(internBase()+internLux(),internCap()-(S.iwork||[]).length));
 const internTab=()=>sizeLv()>=3||(S.interns||[]).length||(S.iwork||[]).length;
@@ -1449,7 +1452,7 @@ function internHTML(){const P=S.interns||[];const W=S.iwork||[];
   if(!internOpen()&&!P.length&&!W.length)return sizeLv()>=2?`<section class="sec"><h2>🎓 인턴 <small>🔒 잠김</small></h2><p class="small mute" style="margin:0">회사가 <b>강소기업</b>이 되고 <b>인사 담당</b>이 있으면 1월 · 7월마다 인턴을 정기 채용해요. 사장님 쇼핑으로 회사가 유명해지면 더 많이 와요.</p></section>`:'';
   const mm=(S.month-1)%12;const nx=mm<6?6-mm:12-mm;
   let h=`<section class="sec"><h2>🎓 인턴 <small>1월 · 7월 정기 채용 · 최대 2년</small></h2>
-  <div class="card small" style="margin-bottom:6px">다음 채용 <b>${internN()}명</b> <span class="mute">= 인사 담당 ${hrN()}명 + 직원 50명당 1명 (${Math.floor(S.staff.length/50)})${internLux()?` + 사장님 쇼핑 ${internLux()}`:''}</span><br>인사 담당 한 명이 5명까지 챙겨요 · 지금 <b>${(S.iwork||[]).length} / ${internCap()}명</b>${(S.iwork||[]).length>=internCap()?' <span class="warn">꽉 찼어요. 인사 담당을 더 뽑거나 정규직으로 바꿔요</span>':''}</div>
+  <div class="card small" style="margin-bottom:6px">다음 채용 <b>${internN()}명</b> <span class="mute">= 인사 담당 ${hrN()}명 + 인지도 ${internFame()}명 <span class="small">(${bigN(fans())}명이 우리를 알아요)</span>${internLux()?` + 사장님 쇼핑 ${internLux()}`:''}</span><br>인사 담당 한 명이 5명까지 챙겨요 · 지금 <b>${(S.iwork||[]).length} / ${internCap()}명</b>${(S.iwork||[]).length>=internCap()?' <span class="warn">꽉 찼어요. 인사 담당을 더 뽑거나 정규직으로 바꿔요</span>':''}</div>
   <p class="small mute" style="margin:0 0 6px">자리를 차지하지 않고 덤으로 일해요. 정규 직원의 30%쯤 해내고 (바라던 부서가 아니면 20%), 월급은 그 부서 기본의 ${INTERN_PAY*100}%예요. 2년 안에 정규직으로 안 바꾸면 떠나요.</p>`;
   if(!internOpen())h+=`<p class="small warn">인사 담당이 없거나 회사가 작아져서 다음 채용은 쉬어요.</p>`;
   if(P.length){h+=`<h3 class="small">새로 온 인턴 · 부서를 정해 주세요 <span class="mute">(다음 채용 때까지 안 정하면 떠나요)</span></h3><div class="grid g2">`;
@@ -2195,7 +2198,7 @@ const rateNow=()=>Math.max(.002,RATE-(S.rateCut||0)-fameLv()*.0003-(govRateOn()?
 const staffById=id=>S.staff.find(x=>x.id===id);
 function satAdd(s,v,why){s.sat=clamp((s.sat==null?60:s.sat)+v,0,100);s.ev=(s.ev||[]).concat([[v,why]]);}
 const satFace=v=>v>=70?'😊':v>=40?'😐':'😠';
-function applyCut(){S.offers.forEach(o=>{if(!o.cut&&S.custCut&&S.custCut[o.cust]){o.price=Math.round(o.price*S.custCut[o.cust]);o.cut=1;}if(!o.rvd&&!o.story&&PROD[o.prod]){o.rvd=1;o.price=Math.round(o.price*rvMult(o.prod)*specP(o.prod)*(o.exp&&luxHas('yacht')?1.03:1)*(!o.exp&&luxHas('home')?1.03:1)*(o.exp&&brOn('busan')?1.02:1)*(o.exp&&brOn('us')?1.05:1)*(PROD[o.prod].art&&luxHas('art')?1.05:1));const qm=offQ(o.prod);if(qm>1){o.qty=Math.round(o.qty*qm/10)*10;o.months=Math.max(o.months,Math.ceil(o.qty/(PROD[o.prod].cap*1.5))+1);}if(PROD[o.prod].semi){const c=semiCyc();o.qty=Math.max(100,Math.round(o.qty*c/100)*100);o.price=Math.round(o.price*(.9+.1*c));o.months=Math.max(o.months,Math.ceil(o.qty/(PROD[o.prod].cap*1.5))+1);}}});}
+function applyCut(){S.offers.forEach(o=>{if(!o.cut&&S.custCut&&S.custCut[o.cust]){o.price=Math.round(o.price*S.custCut[o.cust]);o.cut=1;}if(!o.rvd&&!o.story&&PROD[o.prod]){o.rvd=1;o.price=Math.round(o.price*fameP()*rvMult(o.prod)*specP(o.prod)*(o.exp&&luxHas('yacht')?1.03:1)*(!o.exp&&luxHas('home')?1.03:1)*(o.exp&&brOn('busan')?1.02:1)*(o.exp&&brOn('us')?1.05:1)*(PROD[o.prod].art&&luxHas('art')?1.05:1));const qm=offQ(o.prod);if(qm>1){o.qty=Math.round(o.qty*qm/10)*10;o.months=Math.max(o.months,Math.ceil(o.qty/(PROD[o.prod].cap*1.5))+1);}if(PROD[o.prod].semi){const c=semiCyc();o.qty=Math.max(100,Math.round(o.qty*c/100)*100);o.price=Math.round(o.price*(.9+.1*c));o.months=Math.max(o.months,Math.ceil(o.qty/(PROD[o.prod].cap*1.5))+1);}}});}
 function openPool(){return CUST.filter(c=>S.rep>=c.rep&&(!c.exp||fameLv()>=3)&&(!c.film||(S.ext&&S.ext.length))&&(!c.pharma||(S.stage2Done&&cleanOn()))&&(!c.cert||S.cert)&&(!c.auto||S.stage4Done)&&(!c.def||S.secure)&&(!c.s7||S.stage6Done)&&(!c.semi||S.vendor)&&(!c.art||S.stage10Done)&&c.prods.some(p=>!gone(p)));}
 function doSched(k){const A=SCHED.find(x=>x.k===k);if(!A)return;if(!S.schedDone||S.schedDone.m!==S.month)S.schedDone={m:S.month,list:[]};
   const L=S.schedDone.list;if(L.includes(k)||L.length>=schedSlots()||(A.lv&&sizeLv()<A.lv))return;
@@ -2361,7 +2364,7 @@ const specCats=()=>Object.keys(S.spec||{});
 const specNc=k=>{const sp=S.spec&&S.spec[k];return sp?Math.min(4,Math.floor((S.month-sp.m)/12)):0;};
 const specP=p=>{const k=catOf(p);return S.spec&&S.spec[k]?1.1-.05*specNc(k):1;};
 const ACQ_Q={food:{food:1.2},pack:{film:1.2},pharm:{pharma:1.2},shop:{food:1.15,film:1.15},chip:{semi:1.5}};
-function offQ(p){const k=catOf(p);let m=S.spec&&S.spec[k]?1.3:1;if(brOn('gwangju')&&['food','film','pharma'].includes(k))m*=1.1;if(brOn('daegu')&&k==='auto')m*=1.15;for(const a in ACQ_Q)if(acqHas(a)&&ACQ_Q[a][k])m*=ACQ_Q[a][k];if(luxHas('car'))m*=1.1;return m;}
+function offQ(p){const k=catOf(p);let m=S.spec&&S.spec[k]?1.3:1;if(brOn('gwangju')&&['food','film','pharma'].includes(k))m*=1.1;if(brOn('daegu')&&k==='auto')m*=1.15;for(const a in ACQ_Q)if(acqHas(a)&&ACQ_Q[a][k])m*=ACQ_Q[a][k];if(luxHas('car'))m*=1.1;return m*fameQ();}
 function specMonth(R){S.prodRev=S.prodRev||{};S.spec=S.spec||{};
   for(const p in S.prodRev){const k=catOf(p);if(S.spec[k]||!SPEC_T[k]||S.prodRev[p]<SPEC_T[k])continue;S.spec[k]={m:S.month,p,nc:0};fameAdd(100,RVS[k].what+' 전문 업체');
     R.news.push({text:`<span class="good">🎖 ${PROD[p].name} 하나로 ${won(S.prodRev[p])}을 벌었어요! 이제 사람들이 우리를 <b>${RVS[k].what} 전문 업체</b>라고 불러요. 그 분야 의뢰 +1 · 물량 +30% · 단가 +10%</span>`});}
@@ -2848,6 +2851,7 @@ function fameHTML(){if(!fameOn())return '';const lv=fameLv(),f=S.fame||0,nx=FAME
   <div class="row between" style="margin-top:4px"><b class="acc" style="font-size:18px">${stars(lv)}</b><span class="small num">${nx?`다음 별까지 ${bigN((nx-f)*1000)}명`:'최고!'}</span></div>
   ${nx?`<div class="bar" style="margin-top:6px"><i style="width:${Math.round((f-FAME[lv])/(nx-FAME[lv])*100)}%"></i></div>`:''}
   <div class="small" style="margin-top:8px">${B.map(([l,t,d])=>`<div>${lv>=l?'<span class="good">✔</span>':`<span class="mute">🔒 ${'★'.repeat(l)}</span>`} <b>${t}</b> <span class="mute">${d}</span></div>`).join('')}</div>
+  <div class="small" style="margin-top:8px;padding-top:6px;border-top:1px solid var(--line,#ddd)"><b>이름값</b> <span class="mute">알아보는 사람이 10배 늘 때마다 계속 커져요</span><br>의뢰 단가 <b class="good">+${((fameP()-1)*100).toFixed(1)}%</b> · 의뢰 물량 <b class="good">+${Math.round((fameQ()-1)*100)}%</b> · 정기 채용 인턴 <b class="good">+${internFame()}명</b> <span class="mute">(강소기업부터)</span></div>
   ${(S.fameWhy||[]).length?`<div class="small mute" style="margin-top:8px">최근: ${S.fameWhy.slice(0,4).map(w=>`<span class="${w[0]<0?'bad':''}">${esc(w[1])} ${w[0]>0?'+':''}${bigN(w[0]*1000)}명</span>`).join(' · ')}</div>`:''}
   <div class="small warn" style="margin-top:6px">유명할수록 사고가 크게 터지고 경쟁사가 사람을 더 자주 빼 가요.</div></div></section>`;}
 function mapHTML(){
