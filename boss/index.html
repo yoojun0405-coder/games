@@ -318,8 +318,6 @@ const MCUST=[
   {names:['바름 의료','온새미 제약'],items:[['링거 연결관 금형','stain'],['검사 용기 금형','stain'],['약 계량컵 금형','stain']],q:[88,93],pm:1.3},
   {names:['한길 모터스','다온 부품'],st:'stage4Done',items:[['범퍼 금형','hard'],['송풍구 금형','hard'],['사이드미러 껍데기 금형','mild'],['문 손잡이 금형','hard']],q:[85,91],pm:3,work:[6,14],
     h:{hard:['차 한 대마다 들어가요. 몇 년 동안 쉬지 않고 찍어야 해요.','자동차 회사 납품이라 금방 닳으면 큰일 나요.'],mild:['새 차 시험용이라 조금만 찍어 볼 거예요.']}},
-  {names:['한결 반도체','미르 반도체','누리 반도체 장비'],st:'stage9Done',semi:true,items:[['웨이퍼 운반 통 금형','stain'],['칩 운반 판 금형','stain'],['검사 장비 부품 금형','hard'],['반도체 장비 덮개 금형','hard']],q:[92,96],pm:8,work:[8,16],
-    h:{stain:['반도체 공장에 들어가요. 녹 가루 한 톨만 나와도 웨이퍼가 몽땅 불량이에요.','초청정실에서 쓸 부품이에요. 녹이 슬면 절대 안 돼요.'],hard:['장비가 24시간 돌아가요. 금형이 닳아서 치수가 틀어지면 안 돼요.','머리카락 굵기만큼만 어긋나도 장비에 안 맞아요.']}},
 ];
 const SHINT={mild:['몇 만 개만 찍고 말 거라 싸게 해 주세요.','시험 삼아 조금만 찍어 볼 거예요.'],
   hard:['백만 번은 찍어야 해요. 금방 닳으면 안 돼요.','공장에서 밤낮으로 돌릴 금형이에요.'],
@@ -861,7 +859,7 @@ function genMOffers(){if(!S.shop||(S.biz&&S.biz.mold))return;S.moffers=(S.moffer
   const mpool=MCUST.filter(c=>!c.st||S[c.st]);
   for(let i=0;i<n;i++){const c=pick(mpool);const ns=c.names.filter(x=>!banned(x));if(!ns.length)continue;const it=pick(c.items);const work=c.work?rnd(c.work[0],c.work[1]):rnd(4,12);const minQ=rnd(c.q[0],c.q[1]);
     S.moffers.push({id:nid(),cust:pick(ns),what:it[0],steel:it[1],work,minQ,price:Math.round(work*rnd(110,140)*1e4*c.pm*(minQ>=88?1.15:1)/1e5)*1e5,
-      months:Math.ceil(work/4)+rnd(1,2),terms:pick([0,1,2]),hint:pick((c.h&&c.h[it[1]])||SHINT[it[1]]),semi:c.semi||undefined});}}
+      months:Math.ceil(work/4)+rnd(1,2),terms:pick([0,1,2]),hint:pick((c.h&&c.h[it[1]])||SHINT[it[1]])});}}
 function matMultNow(){return (1-.08*techF('recyc'))*(S.flags.matUp>0?(S.staff.some(s=>s.role==='buy')?1.07:1.15):1)*buyMat()*((S.bonus&&S.bonus.matMult)||1);}
 // 품질 담당: 그 달 검사 + 쌓이는 품질 개선 (불량 줄고 생산 늘어요)
 function qcFx(){const kz=S.kaizen||0;return{up:1+kz,dm:(1-kz)*(1-.15*bestSkill('qc')/100),kz};}
@@ -1537,7 +1535,7 @@ function factoryHTML(){
   else if(sub==='clean')h+=cleanSecHTML(c)+semiSecHTML();
   else if(sub==='mold'){h+=`<section class="sec"><h2>금형 ${hq('mold')}</h2>
   <details class="card tbl" ${Object.keys(S.molds).length?'':'open'}><summary class="acc" style="cursor:pointer">금형 표 (${Object.keys(S.molds).length}/${moldProds().length}개 있음)</summary><table><tr><th>제품</th><th class="r">보통 단가</th><th class="r">한 교대 생산량</th><th>금형</th></tr>
-  ${moldProds().map(p=>{const P=PROD[p],md=S.molds[p];return `<tr><td>${P.name}${P.clean?' <span class="pill acc">청정</span>':''}</td><td class="r num">${P.price}원</td><td class="r num">${ea(P.cap)}</td>
+  ${moldProds().map(p=>{const P=PROD[p],md=S.molds[p];return `<tr><td>${P.name}${P.semi?' <span class="pill acc">💾 반도체</span>':P.clean?' <span class="pill acc">청정</span>':''}</td><td class="r num">${P.price}원</td><td class="r num">${ea(P.cap)}</td>
     <td>${md?`<span class="good">있음</span>${md.q!=null?` <span class="small ${md.q>=90?'good':md.q>=80?'mute':'bad'}">${Math.round(md.q)}점</span>`:''}${md.cav===2?' <span class="pill acc">두 칸</span>':''}${md.q!=null&&md.q<80?` <button class="btn sm" data-act="fixMold" data-id="${p}">고치기 ${won(fixCost(p))}</button>`:''}`:`${P.ownMold?'<span class="small mute">직접 깎아야 해요</span>':`<button class="btn sm" data-act="buyMold" data-id="${p}">맞추기 ${won(moldCost(p))}</button>`}`}</td></tr>`;}).join('')}
   </table></details></section>`;if(S.stage3Done)h+=shopSecHTML();}
   else if(sub==='forge')h+=forgeSecHTML(c);
@@ -1689,7 +1687,7 @@ function kilnSecHTML(c){let h=`<section class="sec"><h2>소결 가마 ${hq('kiln
   if(nm&&S.machines.some(m=>m.mim&&!m.clean))h+=`<h3 style="margin:10px 0 4px">⚙ 금속용 사출기</h3><div class="grid g2">${S.machines.map((m,i)=>m.mim&&!m.clean?machineHTML(m,i,c):'').join('')}</div>`;
   if(nc)h+=`<h3 style="margin:10px 0 4px">🧱 등방압 프레스</h3><div class="grid g2">${S.machines.map((m,i)=>m.kind==='cip'?machineHTML(m,i,c):'').join('')}</div>`;
   return h+`<div class="row" style="margin-top:8px">${nc<maxCip()?buyBtns('buyCip',nc?'등방압 프레스 한 대 더':'냉간 등방압 프레스 (방탄판)',cipCost()):(S.kilnExt||0)<MAX_KILN_EXT?buyBtns('kilnExt',`가마 한 칸 더 (프레스 자리 +2 · 유지비 +${won(KILN_EXT_RENT)})`,KILN_EXT_COST,'늘리기'):'<span class="small mute">가마를 더 늘릴 수 없어요.</span>'}</div></section>`;}
-function moldProds(){return Object.keys(PROD).filter(p=>!PROD[p].film&&(!PROD[p].clean||S.stage2Done)&&(!PROD[p].auto||S.stage4Done)&&(!PROD[p].tech||hasTech(PROD[p].tech))&&(!PROD[p].artist||S.artist)&&(!PROD[p].def||S.stage5Done)&&(!(PROD[p].cer||PROD[p].mim)||S.stage6Done)&&(!PROD[p].semi||(S.stage9Done&&S.ucl))&&(!PROD[p].art||S.stage10Done));}
+function moldProds(){return Object.keys(PROD).filter(p=>!PROD[p].film&&(!PROD[p].clean||S.stage2Done)&&(!PROD[p].auto||S.stage4Done)&&(!PROD[p].tech||hasTech(PROD[p].tech))&&(!PROD[p].artist||S.artist)&&(!PROD[p].def||S.stage5Done)&&(!(PROD[p].cer||PROD[p].mim)||S.stage6Done)&&(!PROD[p].semi||S.stage9Done)&&(!PROD[p].art||S.stage10Done));}
 function cleanSecHTML(c){
   let h=`<section class="sec"><h2>청정실 ${hq('clean')}</h2>`;
   if(!S.clean)return h+`<div class="guide small"><b class="acc">약은 먼지 한 톨도 안 돼요.</b> 청정실을 지어야 제약 제품을 만들어요. 사출기 두 대 자리 · 유지비 매달 +${won(CLEAN_RENT)}</div><div class="row" style="margin-top:8px">${buyBtns('buyClean','청정실',cleanCost(),'짓기')}</div></section>`;
@@ -2647,7 +2645,7 @@ function ordersHTML(){
 }
 function mordersHTML(){if(!S.stage3Done)return '';let h=`<section class="sec"><h2>금형 의뢰 ${hq('shop')}</h2>`;
   const mo=S.moffers||[];
-  h+=mo.length?'<div class="grid g2">'+mo.map(o=>`<div class="card"><div class="row between"><h3>${esc(o.cust)}${o.exp?` <span class="pill acc">✈ 수출 · 환율 ${(S.fx||1).toFixed(2)}</span>`:''}${o.story?' <span class="pill acc">이야기</span>':''}${o.semi?' <span class="pill bad">💾 반도체 · 정밀도 깐깐</span>':''}</h3><span class="small mute">${esc(o.what)}</span></div>
+  h+=mo.length?'<div class="grid g2">'+mo.map(o=>`<div class="card"><div class="row between"><h3>${esc(o.cust)}${o.exp?` <span class="pill acc">✈ 수출 · 환율 ${(S.fx||1).toFixed(2)}</span>`:''}${o.story?' <span class="pill acc">이야기</span>':''}</h3><span class="small mute">${esc(o.what)}</span></div>
     <p class="quote small" style="margin:6px 0;padding:4px 10px;border-left:3px solid var(--accent);background:var(--panel2)">"${esc(o.hint)}"</p>
     <div class="small num"><b>${won(o.price)}</b> · 정밀도 <b>${o.minQ}점</b> 넘게</div>
     <div class="small mute">기한 ${o.months}달 · 깎는 양 ${o.work} (기계 한 대 약 ${Math.ceil(o.work/5)}달) · ${TERMS_KO[o.terms]}${S.shop?'':' · <span class="warn">작업장 없음</span>'}${o.keep?' · <span class="acc">기다려 줘요</span>':''}</div>
@@ -2992,7 +2990,7 @@ function act(a,id,el){
   case 'tsBurn':{const I=S.ipo;if(!I||!(I.treas>.0001))break;const t=I.treas;I.mine=Math.min(1,I.mine/(1-t));I.price=Math.round(I.price*(1+t));I.treas=0;I.tCost=0;
     toast(`자사주를 없앴어요. 주식 수가 줄어서 내 지분이 ${(I.mine*100).toFixed(1)}%가 됐어요. 주가 +${Math.round(t*100)}%`);render();break;}
   case 'artist':{if(S.artist||!S.stage10Done||S.cash<ART_FEE)break;S.cash-=ART_FEE;S.cur.misc+=ART_FEE;S.artist=true;fameAdd(80,'도예가 '+ARTIST);toast(`🎨 도예가 ${ARTIST} 선생이 우리 가마에서 작품을 빚기로 했어요! 이제 달항아리 금형을 깎을 수 있어요.`);render();break;}
-  case 'buyUcl':{if(S.ucl||!S.stage9Done||!S.clean)break;if(!payEquip('초청정실',UCL_COST,id))break;S.ucl={book:UCL_COST};toast('청정실을 초청정실로 올렸어요! 이제 반도체 금형을 깎을 수 있어요.');render();break;}
+  case 'buyUcl':{if(S.ucl||!S.stage9Done||!S.clean)break;if(!payEquip('초청정실',UCL_COST,id))break;S.ucl={book:UCL_COST};toast('청정실을 초청정실로 올렸어요! 먼지 거의 없는 반도체 공장 수준이에요.');render();break;}
   case 'vendAudit':{const r=vendReady();if(S.vendor||S.vendAt||!r.ucl||!r.cert||!r.qc||(S.vendWait||0)>S.month||S.cash<VEND_COST)break;S.cash-=VEND_COST;S.cur.misc+=VEND_COST;S.vendAt=S.month;toast('한결 반도체 심사단이 공장을 둘러봤어요. 다음 달에 결과가 나와요.');render();break;}
   case 'buyArm':{if(S.arm||!S.stage8Done||!S.asm||!S.secZone)break;if(!payEquip('장갑차 라인',ARM_COST,id))break;S.arm={name:'장갑차 라인',cost:ARM_COST,book:ARM_COST,lines:1,src:{},n:0};
     toast('장갑차 라인을 지었어요! 조립공을 채우고 시제품부터 만들어 군 시험에 내요.');render();break;}
