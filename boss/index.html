@@ -534,7 +534,7 @@ function luxHTML(){if(!S.stage4Done)return '';const own=S.lux||[];
   let h=`<section class="sec"><h2>🛍 사장님 쇼핑 <small>번 돈, 이제 좀 써 봐요</small>${hq('lux')}</h2><div class="grid g2">`;
   LUX.forEach(T=>{const has=luxHas(T.k);const once=T.once&&(S.luxEver||{})[T.k];
     h+=`<div class="card"><div class="row between"><b>${T.ico} ${T.n}</b>${has?'<span class="pill acc">가졌어요</span>':once?'<span class="pill good">다녀왔어요</span>':''}</div>
-    <div class="small mute">${T.d}</div><div class="small">${won(T.c)}${T.up?` · 유지비 매달 ${won(T.up)}`:''} · 인지도 +${T.fame}</div>
+    <div class="small mute">${T.d}</div><div class="small">${won(T.c)}${T.up?` · 유지비 매달 ${won(T.up)}`:''} · 인지도 +${bigN(Math.max(T.fame,Math.round((S.fame||0)*T.fame/4000))*1000)}명</div><div class="small good">🎓 정기 채용 인턴 +${INTERN_LUX[T.k]||0}명${T.once?' (다녀온 뒤에도 계속)':''}</div>
     <div class="row" style="margin-top:4px">${has?(T.sell?`<button class="btn sm" data-act="luxSell" data-id="${T.k}">팔기 ${won(T.c*T.sell)}</button>`:''):once?'':`<button class="btn sm pri" data-act="luxBuy" data-id="${T.k}" ${S.cash<T.c?'disabled':''}>사기</button>`}</div></div>`;});
   return h+'</div></section>';}
 const acqHas=k=>!!(S&&(S.acq||[]).some(x=>x.k===k));
@@ -850,7 +850,7 @@ function tgtName(tg){if(!tg)return '';const p=tg.slice(2);if(tg[0]==='p')return 
 function wipOf(tg){S.wip=S.wip||{};return S.wip[tg]=S.wip[tg]||{done:0,spent:0};}
 function cutPlan(i,tc){const c=S.cnc[i];const t=(tc||crewTool())[i];const j=c.job;
   const work=tgtWork(j.tgt);if(!t||!work)return{ok:false,t,speed:0};
-  const ci=cutInfo(j);const speed=5*DEPTH_MULT[j.D]*(.7+t.traits.skill/100*.5)*(.85+t.traits.dil/100*.25)*(c.arrived===S.month?.5:1);
+  const ci=cutInfo(j);const speed=5*DEPTH_MULT[j.D]*(.7+t.traits.skill/100*.5)*(.85+t.traits.dil/100*.25)*(c.arrived===S.month?.5:1)*(1+Math.min(.3,internPow('tool')/Math.max(1,S.cnc.length)));
   return{ok:true,t,speed,q:cutQ(ci,t),ci,work};}
 function sameCut(a,b){return a.steel===b.steel&&a.S===b.S&&a.D===b.D&&a.H===b.H;}
 function storyMOffer(){return{id:nid(),cust:'한빛 플라스틱',what:'화장품 뚜껑 금형',steel:'mild',work:4,minQ:78,price:6000000,months:4,terms:0,hint:'몇 만 개만 찍고 말 거라 싸게 해 주세요.',story:true,keep:true};}
@@ -860,9 +860,9 @@ function genMOffers(){if(!S.shop||(S.biz&&S.biz.mold))return;S.moffers=(S.moffer
   for(let i=0;i<n;i++){const c=pick(mpool);const ns=c.names.filter(x=>!banned(x));if(!ns.length)continue;const it=pick(c.items);const work=c.work?rnd(c.work[0],c.work[1]):rnd(4,12);const minQ=rnd(c.q[0],c.q[1]);
     S.moffers.push({id:nid(),cust:pick(ns),what:it[0],steel:it[1],work,minQ,price:Math.round(work*rnd(110,140)*1e4*c.pm*(minQ>=88?1.15:1)/1e5)*1e5,
       months:Math.ceil(work/4)+rnd(1,2),terms:pick([0,1,2]),hint:pick((c.h&&c.h[it[1]])||SHINT[it[1]])});}}
-function matMultNow(){return (1-.08*techF('recyc'))*(S.flags.matUp>0?(S.staff.some(s=>s.role==='buy')?1.07:1.15):1)*buyMat()*((S.bonus&&S.bonus.matMult)||1);}
+function matMultNow(){return (1-.08*techF('recyc'))*(S.flags.matUp>0?(S.staff.some(s=>s.role==='buy')?1.07:1.15):1)*buyMat()*((S.bonus&&S.bonus.matMult)||1)*(1-Math.min(.03,.015*internPow('buy')));}
 // 품질 담당: 그 달 검사 + 쌓이는 품질 개선 (불량 줄고 생산 늘어요)
-function qcFx(){const kz=S.kaizen||0;return{up:1+kz,dm:(1-kz)*(1-.15*bestSkill('qc')/100),kz};}
+function qcFx(){const kz=S.kaizen||0;return{up:1+kz,dm:(1-kz)*(1-.15*bestSkill('qc')/100)*(1-Math.min(.06,.03*internPow('qc'))),kz};}
 // 청정실: 사람이 많고 덜 성실할수록 빨리 더러워져요
 function cleanDecay(c){c=c||crew();let d=2+cleanExt();S.machines.forEach((m,i)=>{if(!m.clean)return;if(i===0&&onFloor())d+=1;(c.per[i]||[]).forEach(s=>d+=(1+1.5*(1-s.traits.dil/100))*(1-.3*techF('suit')));});return Math.round(d);}
 function dustRate(){if(!S.clean)return .25;const lv=S.clean.lv-cleanDecay()/2;return clamp((90-lv)/100*.25,0,.25);}
@@ -1322,6 +1322,7 @@ function machinePlan(i,c){
   if(!canMake(m,m.job.prod))return{units:0,shifts:0,rate:0,skill,ok:false};
   const q=qcFx();let units=P.cap*shifts*COOL_MULT[P.cer?4-m.job.C:m.job.C]*dil*q.up*(!m.kind?1+.1*techF('speed'):1);
   if(S.molds[m.job.prod].cav===2)units*=1.6;units*=govProdF();
+  {const ip=internAt(i);if(ip&&shifts>0)units*=(shifts+ip)/shifts;}
   units*=foreFx().up;
   if(S.molds[m.job.prod].arrived===S.month)units*=.5;
   if(m.moved===S.month)units*=.5;
@@ -1381,7 +1382,7 @@ function measured(m){const t=m.trial,j=m.job;return t&&t.prod===j.prod&&t.mat===
 const salesN=n=>Math.min(5,Math.min(2,n)+Math.floor(Math.max(0,n-2)/2));
 function genOffers(extraFixed){
   const sales=S.staff.filter(s=>s.role==='sales'&&!s.brk);
-  let n=3+(S.rep>=30?1:0)+salesN(sales.length)+(S.unicorn?2:0)+(isKing('fame')?1:0)+bossSales()+(S.flags.expo===S.month?3:0)+(S.loc==='city'?1:0)+(luxHas('car')?1:0)-(extraFixed||0);
+  let n=3+(S.rep>=30?1:0)+salesN(sales.length)+(S.unicorn?2:0)+(isKing('fame')?1:0)+bossSales()+(S.flags.expo===S.month?3:0)+(S.loc==='city'?1:0)+(luxHas('car')?1:0)+Math.floor(internPow('sales')+Math.random())-(extraFixed||0);
   const pm=1+(sales.length?Math.max(...sales.map(s=>s.traits.skill))/100*.06:0);
   const pool=CUST.filter(c=>S.rep>=c.rep&&(!c.film||(S.ext&&S.ext.length))&&(!c.pharma||(S.stage2Done&&cleanOn()))&&(!c.cert||S.cert)&&(!c.auto||S.stage4Done)&&(!c.def||S.secure)&&(!c.s7||S.stage6Done)&&(!c.semi||S.vendor)&&(!c.art||S.stage10Done)&&c.names.some(n=>!banned(n)));
   // 제품을 먼저 고르게 뽑고, 그 제품을 찾는 손님을 골라요 (떡 용기만 몰리지 않게)
@@ -1415,6 +1416,51 @@ function genTraits(type){const R={talent:{skill:[70,95],dil:[65,95],hon:[65,95],
   normal:{skill:[35,70],dil:[35,70],hon:[40,72],coop:[35,70]},
   villain:{skill:[30,75],dil:[15,50],hon:[5,25],coop:[10,45]}}[type];
   const t={};Object.keys(R).forEach(k=>t[k]=rnd(R[k][0],R[k][1]));return t;}
+/* ───────── 인턴: 강소기업 + 인사 담당이 있으면 1월 · 7월에 정기 채용 (최대 2년)
+   정식 직원 명단(S.staff)과 따로 S.iwork에 둬요. 자리를 차지하지 않고 덤으로 일하며, 정규 직원의 30%쯤 해요 ───────── */
+const INTERN_LEN=24, INTERN_PAY=.5, INTERN_FX=.3, INTERN_MISFIT=.2;
+const INTERN_LUX={watch:1,car:1,home:1,yacht:1,art:1,space:2,jet:2,club:3,island:2};
+const internOpen=()=>sizeLv()>=3&&hasHR();
+const internRoles=()=>['prod','qc','sales','buy','tool'].filter(r=>(r!=='buy'||S.stageDone)&&(r!=='tool'||S.shop));
+const INTERN_DO={prod:'기계 옆에서 거들어요 (3명 꽉 찬 기계에도 들어가요)',qc:'검사를 거들어요 (불량 조금 ↓)',sales:'거래처를 따라다녀요 (가끔 의뢰 하나 더)',buy:'원료 값을 같이 알아봐요 (원료값 조금 ↓)',tool:'금형 깎기를 거들어요 (깎는 속도 조금 ↑)'};
+const internLux=()=>(S.lux||[]).reduce((a,x)=>a+(INTERN_LUX[x.k]||0),0)+((S.luxEver||{}).space&&!luxHas('space')?INTERN_LUX.space:0);
+const internBase=()=>2+(S.staff.filter(s=>s.role==='hr').length>=2?1:0)+(S.staff.length>=40?1:0);
+const internN=()=>Math.min(12,internBase()+internLux());
+const internPay=r=>Math.round(ROLE[r].base*INTERN_PAY/1e4)*1e4;
+const internWage=()=>(S.iwork||[]).reduce((a,x)=>a+x.salary,0);
+// 그 부서 인턴이 정규 직원 몇 명 몫을 하는지 (맞는 부서 30%, 아니면 20%, 실력 따라 조금 더하고 덜해요)
+const internPow=r=>(S.iwork||[]).filter(x=>x.dept===r).reduce((a,x)=>a+(x.dept===x.want?INTERN_FX:INTERN_MISFIT)*(.75+x.traits.skill/200),0);
+function internAt(i){const W=(S.iwork||[]).filter(x=>x.dept==='prod');if(!W.length)return 0;
+  const rm=S.machines.map((m,k)=>k).filter(k=>{const m=S.machines[k];return m.job.prod&&S.molds[m.job.prod]&&canMake(m,m.job.prod)&&(!PROD[m.job.prod].clean||m.clean);});
+  if(!rm.includes(i))return 0;let p=0;W.forEach((x,j)=>{if(rm[j%rm.length]===i)p+=(x.dept===x.want?INTERN_FX:INTERN_MISFIT)*(.75+x.traits.skill/200);});return p;}
+function internRecruit(R){if(!internOpen()||(S.month%12!==1&&S.month%12!==7))return;
+  const old=(S.interns||[]).length;if(old)R.news.push({text:`<span class="warn">🎓 부서를 못 정한 인턴 ${old}명이 다른 회사로 갔어요.</span>`});
+  S.interns=[];const rs=internRoles();const n=internN();
+  for(let i=0;i<n;i++){const want=pick(rs);const c=genCand(want);c.type=chance(.25)?'talent':'normal';c.traits=genTraits(c.type);c.traits.skill=Math.round(c.traits.skill*.65);
+    c.age=rnd(22,27);c.name=mkName(c.fem,c.age);c.face=makeFace(c.face.signs,c.age,c.fem);c.career=0;c.want=want;S.interns.push(c);}
+  R.news.push({text:`🎓 ${S.month%12===1?'상반기':'하반기'} 인턴 <b>${n}명</b>이 들어왔어요${internLux()?` (사장님 쇼핑 덕분에 ${Math.min(internLux(),n-internBase())}명 더)`:''}. 직원 탭에서 부서를 정해 주세요.`});}
+function internMonth(R){S.iwork=(S.iwork||[]).filter(x=>{if(x.until<=S.month){R.news.push({face:x.face,text:`🎓 인턴 ${esc(x.name)}씨가 2년을 채우고 떠났어요. 정규직이 되고 싶어 했는데 아쉬워요.`});return false;}
+  x.traits.skill=Math.min(90,Math.round((x.traits.skill+(x.dept===x.want?1.5:.6)*(x.type==='talent'?1.4:1))*10)/10);return true;});}
+function internHTML(){const P=S.interns||[];const W=S.iwork||[];
+  if(!internOpen()&&!P.length&&!W.length)return sizeLv()>=2?`<section class="sec"><h2>🎓 인턴 <small>🔒 잠김</small></h2><p class="small mute" style="margin:0">회사가 <b>강소기업</b>이 되고 <b>인사 담당</b>이 있으면 1월 · 7월마다 인턴을 정기 채용해요. 사장님 쇼핑으로 회사가 유명해지면 더 많이 와요.</p></section>`:'';
+  const mm=(S.month-1)%12;const nx=mm<6?6-mm:12-mm;
+  let h=`<section class="sec"><h2>🎓 인턴 <small>1월 · 7월 정기 채용 · 다음 ${internN()}명 (기본 ${internBase()}${internLux()?` + 쇼핑 ${internLux()}`:''}) · 최대 2년</small></h2>
+  <p class="small mute" style="margin:0 0 6px">자리를 차지하지 않고 덤으로 일해요. 정규 직원의 30%쯤 해내고 (바라던 부서가 아니면 20%), 월급은 그 부서 기본의 ${INTERN_PAY*100}%예요. 2년 안에 정규직으로 안 바꾸면 떠나요.</p>`;
+  if(!internOpen())h+=`<p class="small warn">인사 담당이 없거나 회사가 작아져서 다음 채용은 쉬어요.</p>`;
+  if(P.length){h+=`<h3 class="small">새로 온 인턴 · 부서를 정해 주세요 <span class="mute">(다음 채용 때까지 안 정하면 떠나요)</span></h3><div class="grid g2">`;
+    P.forEach(c=>{const ord=[c.want].concat(internRoles().filter(r=>r!==c.want));
+      h+=`<div class="card"><div class="row" style="gap:8px">${faceCanvas(c.face,3)}<div><b>${esc(c.name)}</b> <span class="small mute">${c.age}살</span>
+      <div class="small">"<b class="acc">${ROLE[c.want].ko}</b> 일을 해 보고 싶어요"</div><div class="small mute">실력 ${Math.round(c.traits.skill)} · 성실 ${c.traits.dil}</div></div></div>
+      <div class="row" style="margin-top:6px;gap:4px;flex-wrap:wrap">${ord.map(r=>`<button class="btn sm ${r===c.want?'pri':''}" data-act="internPut" data-id="${c.id}|${r}">${r===c.want?'⭐ ':''}${ROLE[r].ko}</button>`).join('')}</div></div>`;});
+    h+='</div>';}
+  if(W.length){h+=`<h3 class="small" style="margin-top:8px">일하는 인턴 ${W.length}명 · 월급 합계 ${won(internWage())}</h3><div class="grid g2">`;
+    W.forEach(x=>{const fit=x.dept===x.want;
+      h+=`<div class="card"><div class="row" style="gap:8px">${faceCanvas(x.face,3)}<div><b>${esc(x.name)}</b> <span class="small mute">${ROLE[x.dept].ko} 인턴 · ${x.until-S.month}달 남음</span>
+      <div class="small ${fit?'good':'warn'}">${fit?'바라던 일이라 신나요':'원래 '+ROLE[x.want].ko+' 일을 하고 싶었어요'}</div><div class="small mute">${INTERN_DO[x.dept]} · 실력 ${Math.round(x.traits.skill)}</div></div></div>
+      <div class="row" style="margin-top:6px;gap:4px"><button class="btn sm pri" data-act="internHire" data-id="${x.id}">정규직 ${ROLE[x.dept].ko}으로 (월급 ${won(Math.round(fairPay({role:x.dept,traits:x.traits})/1e4)*1e4)})</button><button class="btn sm" data-act="internLet" data-id="${x.id}">내보내기</button></div></div>`;});
+    h+='</div>';}
+  if(!P.length&&!W.length&&internOpen())h+=`<p class="small mute" style="margin:0">다음 채용까지 ${nx}달.</p>`;
+  return h+'</section>';}
 function genCand(role){
   const acc=curLv().acc/100;const r=Math.random();
   const tl=(S&&S.loc==='city'?.27:.2)+(S?fameLv()*.03+hqLv()*.03:0);const type=r<tl?'talent':r<(isKing('gwan')?.86:.8)?'normal':'villain';
@@ -1469,7 +1515,7 @@ function render(){
 }
 function forecastHTML(){const c=crew();let u=0,unk=0,rl=0;S.machines.forEach((m,i)=>{const p=machinePlan(i,c);if(!p.ok)return;if(tried(m.job))u+=p.units;else unk++;});
   (S.ext||[]).forEach((e,k)=>{const p=extPlan(k,c);if(!p.ok)return;if(tried(e.job))rl+=p.units;else unk++;});
-  const wage=S.staff.reduce((a,s)=>a+s.salary,0);
+  const wage=S.staff.reduce((a,s)=>a+s.salary,0)+internWage();
   const fixed=rentNow()+wage+Math.round(S.loan*rateNow())+instMonthly();
   return `이번 달 예상 생산 <b class="num">${ea(u)}</b>${rl?` · <b class="num">${rl.toLocaleString()}롤</b>`:''}${unk?` <span class="warn">+ 시운전 안 한 기계 ${unk}대</span>`:''}<br>고정으로 나갈 돈 <b class="num">${won(fixed)}</b> <span class="small">(월세 · 월급 · 이자${S.inst&&S.inst.length?' · 할부':''})</span>${taxDue()?` · <span class="warn">법인세 ${won(taxDue())}</span>`:''}`;}
 
@@ -2065,7 +2111,7 @@ function helpHTML(){
   if(S.stage4Done)h+=sec('hq','본사 사옥 · 연구 단지',`<div class="hgrid">${HQ.map(x=>tile(`<div class="big">${x.ico}</div>`,x.n,won(x.c))).join('')}</div>`+chips(['인재 ↑ · 바라는 월급 ↓ · 인지도 ↑ · 직원 만족 ↑','관리비는 장부값의 0.1%','연구 단지: 연구 점수 +30%씩 · 대박 ↑']));
   if(S.stage10Done)h+=sec('art','도자기',flow('반도체 완료','백자토 · 청자토','가마에서 굽기','호텔 · 백화점 · 아울렛 · 화랑 · 해외 갤러리')+chips(['🍽 호텔 백자 식기 → 백자토','🏺 청자 꽃병 → 청자토','🌕 작가 달항아리 → 백자토 · 도예가를 모시면'],'')
     +chips(['목표: 도자기 매출 50억 · 인지도 ★5','경매 달항아리를 가지면 도자기 단가 +5%'],''));
-  if(S.stage4Done)h+=sec('lux','사장님 쇼핑',chips(['번 돈으로 시계 · 차 · 요트 · 전용기 · 축구단 · 섬','사면 인지도 ↑ · 물건마다 혜택이 달라요 · 유지비는 매달 나가요','팔면 일부를 돌려받아요 (달항아리는 10% 남아요)'],'')
+  if(S.stage4Done)h+=sec('lux','사장님 쇼핑',chips(['번 돈으로 시계 · 차 · 요트 · 전용기 · 축구단 · 섬','사면 인지도 ↑ (지금 인지도가 클수록 더) · 물건마다 혜택이 달라요 · 강소기업이면 정기 채용 인턴이 더 와요 · 유지비는 매달 나가요','팔면 일부를 돌려받아요 (달항아리는 10% 남아요)'],'')
     +chips(['🛥 요트: 해외 의뢰 단가 +3%','✈ 전용기: 해외 의뢰 매달 +1','⚽ 축구단: 직원 만족 · 인지도 매달 ↑','🏠 펜트하우스 · 🏝 섬: 부동산왕'],''));
   if(S.stageDone)h+=sec('br','지사 · 해외 법인',flow('판매 담당','지사장으로 보내기','지사 운영')+chips(['국내 지사: 의뢰 매달 +1 · 지역마다 덤','해외 법인: 해외 의뢰 · 단가 · 현지 공장 이익','지사장은 본사 판매 담당 수에서 빠져요','지사장이 그만두면 지사가 멈춰요 → 다시 보내기'],'')
     +chips(['해외 지사장: 해외 수당 +20%','가끔 환율 손해 · 이득 · 타지 생활 외로움','문 닫으면 세운 값의 절반을 돌려받아요'],'warn'));
@@ -2682,6 +2728,7 @@ function peopleHTML(){
     else h+=`<div class="card tbl"><table class="small"><tr><th>이름</th><th>직무</th><th>성과</th><th class="r">월급</th><th class="r">시세</th><th>만족</th><th>이번 달 한 일</th></tr>${S.staff.slice().sort((a,b)=>(perfOf(b)??-1)-(perfOf(a)??-1)).map(s=>`<tr><td>${esc(s.name)}</td><td>${ROLE[s.role].ko}</td><td><b class="${perfOf(s)>=75?'good':perfOf(s)<45?'bad':''}">${perfGrade(perfOf(s))}</b></td><td class="r num">${won(s.salary)}</td><td class="r num">${won(fairPay(s))}</td><td>${satFace(s.sat==null?60:s.sat)} ${Math.round(s.sat==null?60:s.sat)}</td><td class="mute">${s.out||''}</td></tr>`).join('')}</table></div>`;
     h+='</section>';}
   // 구인
+  h+=internHTML();
   h+=`<section class="sec"><h2>구인 · 면접 <small>공고 ${won(AD_COST)} · ${adSize()}명씩 · 이번 달 ${adLeft()}번 남음${hasHR()?' (인사 담당 덕분)':''}</small>${hq('hire')}</h2>
     <div class="row">${Object.keys(ROLE).filter(r=>r!=='ceo'&&(r!=='buy'||S.stageDone)&&(r!=='tool'||S.stage3Done)&&(r!=='rnd'||S.lab)&&(r!=='hr'||S.stageDone)&&(r!=='safe'||S.stageDone)&&(r!=='sec'||S.stage5Done)&&(r!=='acct'||S.stageDone)&&(r!=='cfo'||sizeLv()>=2)&&(r!=='asm'||S.stage7Done)&&r!=='fore').map(r=>`<button class="btn sm" data-act="ad" data-id="${r}" ${adLeft()<=0?'disabled':''}>${ROLE[r].ko} 구함</button>`).join('')}</div>
     ${S.kaizen>0.001?`<div class="small">품질 개선 <span class="good">생산 +${(S.kaizen*100).toFixed(1)}%</span></div>`:''}`;
@@ -2975,7 +3022,7 @@ function act(a,id,el){
   case 'brClose':{const T=BR.find(t=>t.k===id);const b=brOf(id);if(!T||!b)break;const x=brBoss(b);if(x){x.brk=null;if(x.brPay){x.salary=x.brPay;x.brPay=0;}}
     if(T.k==='de')S.bonus.defectMult=(S.bonus.defectMult||1)/.98;const v=Math.round(T.c*.5);S.cash+=v;S.cur.gain=(S.cur.gain||0)+v-T.c;S.br=S.br.filter(y=>y!==b);toast(`${T.n} 문을 닫았어요. ${won(v)}을 돌려받았어요.${x?' '+esc(x.name)+'씨는 본사로 돌아와요.':''}`);render();break;}
   case 'luxBuy':{const T=LUX.find(t=>t.k===id);if(!T||luxHas(T.k)||(T.once&&(S.luxEver||{})[T.k])||S.cash<T.c)break;S.cash-=T.c;S.cur.misc+=T.c;S.luxEver=S.luxEver||{};S.luxEver[T.k]=S.month;
-    if(!T.once){S.lux=S.lux||[];S.lux.push({k:T.k,m:S.month});}if(!S.fameOn){S.fameOn=true;S.fame=S.fame||30;}fameAdd(T.fame,T.n);if(T.k==='club')S.staff.forEach(x=>satAdd(x,10,'우리 회사 축구단이 생겼어요'));if(T.k==='space')S.rep=Math.min(100,S.rep+5);
+    if(!T.once){S.lux=S.lux||[];S.lux.push({k:T.k,m:S.month});}if(!S.fameOn){S.fameOn=true;S.fame=S.fame||30;}fameAdd(Math.max(T.fame,Math.round((S.fame||0)*T.fame/4000)),T.n);if(T.k==='club')S.staff.forEach(x=>satAdd(x,10,'우리 회사 축구단이 생겼어요'));if(T.k==='space')S.rep=Math.min(100,S.rep+5);
     toast(T.k==='space'?'🚀 우주에서 지구를 내려다봤어요! 평생 자랑거리가 생겼어요.':`${T.ico} ${T.n}! ${pick(['직원들이 부러워해요.','동네에 소문이 쫙 났어요.','사장님 어깨가 펴졌어요.'])}`);achCheck(null);render();break;}
   case 'luxSell':{const T=LUX.find(t=>t.k===id);if(!T||!luxHas(T.k)||!T.sell)break;const v=Math.round(T.c*T.sell);S.cash+=v;S.cur.gain=(S.cur.gain||0)+v-T.c;S.lux=S.lux.filter(x=>x.k!==T.k);toast(`${jo(T.n,'을','를')} ${won(v)}에 팔았어요.`);render();break;}
   case 'acqDD':{const x=(S.acqMkt||[])[+id];if(!x||x.dd||S.cash<1e8)break;S.cash-=1e8;S.cur.misc+=1e8;const t=x.ceo.type;
@@ -3244,6 +3291,13 @@ function act(a,id,el){
     else{S.pension=false;S.staff.forEach(x=>satAdd(x,-10,'퇴직 연금을 해지했어요'));toast('퇴직 연금을 해지했어요. 직원들이 불안해해요.');}render();break;}
   case 'govApply':{const B=govBoard();const it=B.list.find(x=>x.id===+id);if(!it||it.st)break;const p=GOVP.find(x=>x.k===it.k);if(!p.ok()||S.cash<govDoc())break;if(govBlock()){toast('⛔ '+govBlock());break;}
     S.cash-=govDoc();S.cur.misc+=govDoc();it.st='wait';it.at=S.month;it.odds=govOdds(p);toast(`${p.n}에 신청서를 냈어요. 다음 달에 발표가 나요.`);render();break;}
+  case 'internPut':{const [cid,r]=id.split('|');const i=(S.interns||[]).findIndex(x=>x.id===+cid);if(i<0||!ROLE[r])break;const c=S.interns.splice(i,1)[0];const fit=r===c.want;
+    c.dept=r;c.salary=internPay(r);c.until=S.month+INTERN_LEN;c.since=S.month;S.iwork=(S.iwork||[]).concat([c]);
+    toast(fit?`${c.name}씨가 바라던 ${ROLE[r].ko} 일을 하게 돼서 신났어요!`:`${c.name}씨를 ${ROLE[r].ko} 인턴으로 보냈어요. ${ROLE[c.want].ko} 일을 하고 싶어 했는데 조금 시무룩해요.`);render();break;}
+  case 'internHire':{const i=(S.iwork||[]).findIndex(x=>x.id===+id);if(i<0)break;const x=S.iwork.splice(i,1)[0];x.role=x.dept;x.salary=Math.round(fairPay(x)/1e4)*1e4;
+    S.staff.push(Object.assign(x,{hiredMonth:S.month,revealed:true,revealAt:0,kept:false,sat:x.dept===x.want?80:65,verdict:'normal',away:0,checked:true,exIntern:true}));
+    toast(`${x.name}씨가 정규직 ${ROLE[x.role].ko}이 됐어요! 월급 ${won(x.salary)}`);render();break;}
+  case 'internLet':{S.iwork=(S.iwork||[]).filter(x=>x.id!==+id);toast('인턴을 내보냈어요.');render();break;}
   case 'tempAdd':{const [r,n]=id.split('|');const d=n?+n:1;S.temp=S.temp&&S.temp.m===S.month?S.temp:{m:S.month};S.temp[r]=clamp((S.temp[r]||0)+d,0,40);render();break;}
   case 'ctrHire':{const x=staffById(+id);if(!x||!x.leave)break;const c=genCand(x.role);c.type='normal';c.app='normal';c.traits.skill=Math.min(c.traits.skill,60);
     S.staff.push(Object.assign(c,{salary:ctrPay(x.role),hiredMonth:S.month,revealed:true,kept:false,sat:60,ctr:x.leave,ctrFor:x.id,verdict:'normal',away:0}));
@@ -3461,7 +3515,7 @@ function endMonth(){
   {const cw=crew();let ot=0;S.machines.forEach((m,i)=>{const ws=cw.per[i]||[];if(!ws.length||!machinePlan(i,cw).ok)return;const n=ws.length;
     if(S.ot&&n<=2)ws.forEach(x=>ot+=x.salary*OT_PAY);
     if(nightOf(n))ot+=ws[ws.length-1].salary*NIGHT_PAY;});fin.otpay=Math.round(ot);}
-  fin.wage=S.staff.reduce((a,s)=>a+(s.leave&&s.leave>S.month?0:s.salary),0)+tempPay()+(S.pension?pensionMonth():0);fin.interest=Math.round(S.loan*rateNow()+(S.pLoan||0)*rateNow()*.5);
+  fin.wage=S.staff.reduce((a,s)=>a+(s.leave&&s.leave>S.month?0:s.salary),0)+internWage()+tempPay()+(S.pension?pensionMonth():0);fin.interest=Math.round(S.loan*rateNow()+(S.pLoan||0)*rateNow()*.5);
   let instPay=0;S.inst=(S.inst||[]).filter(x=>{const it=Math.round(x.left*INST_RATE);const pr=Math.min(x.left,x.per);x.left-=pr;instPay+=pr;fin.interest+=it;S.cash-=pr;return x.left>0;});
   if(instPay)fin.inst=instPay;
   {const qs=S.staff.filter(s=>s.role==='qc');const before=S.kaizen||0;
@@ -3774,7 +3828,7 @@ function endMonth(){
   S.lineHist=S.lineHist||{};Object.keys(BIZ).forEach(k=>{const h=S.lineHist[k]=S.lineHist[k]||[];h.push((S.lineM||{})[k]||0);if(h.length>12)h.shift();});S.lineM={};
   S.month++;S.offers=kept;genOffers(0);genMOffers();
   S.staff=S.staff.filter(x=>{if(x.ctr&&x.ctr<=S.month){R.news.push({face:x.face,text:`📄 단기 계약직 ${esc(x.name)}씨의 계약이 끝나서 인사하고 나갔어요.`});return false;}return true;});
-  govPost(R);coopRoll(R);rvMonth(R);specMonth(R);brMonth(R);if(luxHas('club'))fameAdd(5,'축구단');achCheck(R);
+  internMonth(R);internRecruit(R);govPost(R);coopRoll(R);rvMonth(R);specMonth(R);brMonth(R);if(luxHas('club'))fameAdd(5,'축구단');achCheck(R);
   if(S.vendAt&&S.vendAt<S.month){S.vendAt=0;if(chance(vendOdds())){S.vendor=true;R.news.push({text:'<span class="good">💾 한결 반도체 협력사 심사에 붙었어요! 이제 반도체 회사 의뢰가 들어와요.</span>'});}
     else{S.vendWait=S.month+3;R.news.push({text:`<span class="warn">💾 협력사 심사에 떨어졌어요. "${pick(['검사 기록이 빈 곳이 있어요','작업자 방진복 관리가 허술해요','불량 추적이 안 돼요'])}" 석 달 뒤 다시 받을 수 있어요.</span>`});}}
   if(S.stage9Done){const c=semiCyc(),ph=c>1.2?'up':c<.8?'down':S.semiPh;if(ph!==S.semiPh){if(S.semiPh!==undefined||ph)R.news.push({text:ph==='up'?'🔥 반도체 호황이에요! 반도체 의뢰 물량과 단가가 올라가요.':'<span class="warn">🥶 반도체 불황이 왔어요. 반도체 의뢰 물량이 확 줄어요. 몇 달 버텨요.</span>'});S.semiPh=ph;}}
