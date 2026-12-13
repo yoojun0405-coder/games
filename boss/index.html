@@ -1445,7 +1445,7 @@ function internRecruit(R){if(!internOpen()||(S.month%12!==1&&S.month%12!==7))ret
   S.interns=[];const rs=internRoles();const n=internN();
   for(let i=0;i<n;i++){const want=pick(rs);const c=genCand(want);c.type=chance(.25)?'talent':'normal';c.traits=genTraits(c.type);c.traits.skill=Math.round(c.traits.skill*.65);
     c.age=rnd(22,27);c.name=mkName(c.fem,c.age);c.face=makeFace(c.face.signs,c.age,c.fem);c.career=0;c.want=want;S.interns.push(c);}
-  R.news.push({text:`🎓 ${S.month%12===1?'상반기':'하반기'} 인턴 <b>${n}명</b>이 들어왔어요${internLux()&&n>internBase()?` (사장님 쇼핑 덕분에 ${n-internBase()}명 더)`:''}${n<internBase()+internLux()?` <span class="warn">인사 담당이 모자라서 ${internBase()+internLux()-n}명은 못 뽑았어요 (한 명당 5명까지)</span>`:''}. <b>인턴</b> 탭에서 부서를 정해 주세요.`});}
+  R.news.push({text:`🎓 ${S.month%12===1?'상반기':'하반기'} 인턴 <b>${n}명</b>이 들어왔어요${internLux()&&n>internBase()?` (사장님 쇼핑 덕분에 ${n-internBase()}명 더)`:''}${n<internBase()+internLux()?` <span class="warn">인사 담당이 모자라서 ${internBase()+internLux()-n}명은 못 뽑았어요 (한 명당 5명까지)</span>`:''}. <b>직원 · 관상 → 인턴</b> 칸에서 부서를 정해 주세요.`});}
 function internMonth(R){S.iwork=(S.iwork||[]).filter(x=>{if(x.until<=S.month){R.news.push({face:x.face,text:`🎓 인턴 ${esc(x.name)}씨가 2년을 채우고 떠났어요. 정규직이 되고 싶어 했는데 아쉬워요.`});return false;}
   x.traits.skill=Math.min(90,Math.round((x.traits.skill+(x.dept===x.want?1.5:.6)*(x.type==='talent'?1.4:1))*10)/10);return true;});}
 function internHTML(){const P=S.interns||[];const W=S.iwork||[];
@@ -1494,7 +1494,8 @@ function render(){
   if(!S){root.innerHTML=introHTML();flushCanvases(root);return;}
   if(S.over){root.innerHTML=overHTML();return;}
   const lv=curLv();const judged=S.gwan.judged;const hits=judged.filter(j=>j.hit).length;
-  const candDot=S.cands.length?`<span class="dot">${S.cands.length}</span>`:'';
+  if(S.tab==='intern'){S.tab='people';S.ui=S.ui||{};S.ui.subs=S.ui.subs||{};S.ui.subs.people='intern';}
+  const candN=S.cands.length+(internTab()?(S.interns||[]).length:0),candDot=candN?`<span class="dot">${candN}</span>`:'';
   const offerDot=S.offers.length?`<span class="dot">${S.offers.length}</span>`:'';
   root.innerHTML=`
   <div class="top"><div class="stripe"></div>
@@ -1508,10 +1509,10 @@ function render(){
       </div>
     </div>
     <nav class="wrap tabs">
-      ${[['factory','공장'],['orders','주문'+offerDot],['people','직원 · 관상'+candDot],['books','장부'+(finLeft()?`<span class="dot">${finLeft()}</span>`:'')],['map','사업 지도']].concat(internTab()?[['intern','인턴'+((S.interns||[]).length?`<span class="dot">${S.interns.length}</span>`:'')]]:[]).map(([k,n])=>`<button data-act="tab" data-id="${k}" class="${S.tab===k?'on':''}">${n}</button>`).join('')}
+      ${[['factory','공장'],['orders','주문'+offerDot],['people','직원 · 관상'+candDot],['books','장부'+(finLeft()?`<span class="dot">${finLeft()}</span>`:'')],['map','사업 지도']].map(([k,n])=>`<button data-act="tab" data-id="${k}" class="${S.tab===k?'on':''}">${n}</button>`).join('')}
     </nav>${jumpBar()}
   </div>
-  <main class="wrap">${({factory:factoryHTML,orders:ordersHTML,people:()=>subPick(peopleHTML(),[['구인','hire'],['스카웃','hire'],['관상 수첩','gwan'],['','staff']]),books:()=>subPick(booksHTML(),[['재무 일','todo'],['차이','pl'],['재산','bs'],['은행','bank'],['투자','inv'],['상장','inv'],['밀린 세금','todo'],['위기','crisis'],['','pl']]),map:()=>fameHTML()+mapHTML(),intern:()=>internHTML()||'<p class="mute">인턴이 없어요.</p>'})[S.tab]()}</main>
+  <main class="wrap">${({factory:factoryHTML,orders:ordersHTML,people:()=>subNow()==='intern'?(internHTML()||'<p class="mute">인턴이 없어요.</p>'):subPick(peopleHTML(),[['구인','hire'],['스카웃','hire'],['관상 수첩','gwan'],['','staff']]),books:()=>subPick(booksHTML(),[['재무 일','todo'],['차이','pl'],['재산','bs'],['은행','bank'],['투자','inv'],['상장','inv'],['밀린 세금','todo'],['위기','crisis'],['','pl']]),map:()=>fameHTML()+mapHTML()})[S.tab]()}</main>
   <div class="bottom"><div class="wrap bottomin">
     <div class="fc">${forecastHTML()}</div>
     ${S.cert&&!qcTeam().length&&S.certTil&&S.certTil-S.month<=3?`<button class="btn sm" data-act="tab" data-id="orders" style="color:var(--bad)">📜 인증 ${S.certTil-S.month<=0?'이번 달 끝':S.certTil-S.month+'달'}</button>`:''}<button class="btn pri" data-act="next">다음 달로 ▶</button>
@@ -1559,14 +1560,14 @@ function overHTML(){return `<div class="wrap intro"><div class="card">
 // 공장 탭 바로가기 줄: 맨 위 고정 칸에 붙어 있어서 언제든 눌러요
 function subList(){return [['mach','사출기'],S.stageDone&&!(S.biz&&S.biz.film)?['ext','압출기']:0,S.stage2Done?['clean','청정실']:0,['mold','금형'],S.stage4Done?['forge','단조']:0,S.stage6Done?['kiln','가마']:0,S.stage7Done?['asm','조립']:0,S.stage4Done?['lab','연구소']:0,S.stage5Done?['def','보안']:0,['stock','창고']].filter(Boolean);}
 function subsFor(t){if(t==='factory')return subList();
-  if(t==='people')return [['staff','직원'],['hire','면접'],['gwan','관상 수첩']];
+  if(t==='people')return [['staff','직원'],['hire','면접'],['gwan','관상 수첩']].concat(internTab()?[['intern','인턴']]:[]);
   if(t==='books'){const L=[...(finJobs().length?[['todo','할 일']]:[]),['pl','손익'],['bs','재산'],['bank','은행']];if(investOpen()||S.stage5Done)L.push(['inv','투자 · 상장']);if(S.stageDone)L.push(['crisis','위기 넘기기']);return L;}return [];}
 function subNow(t){t=t||S.tab;const L=subsFor(t);const k=S.ui&&S.ui.subs&&S.ui.subs[t];return L.some(x=>x[0]===k)?k:L.length?L[0][0]:'';}
 // 탭 화면을 칸(section) 단위로 나눠 지금 고른 작은 탭 칸만 남겨요
 function subPick(html,map){const cur=subNow();const parts=html.split(/(?=<section class="sec")/);
   return parts.filter(p=>{if(!p.startsWith('<section'))return cur===map[map.length-1][1];const m=p.match(/<h2>([^<]*)/);const t=m?m[1]:'';return (map.find(([kw])=>t.indexOf(kw)>=0)||map[map.length-1])[1]===cur;}).join('');}
 function jumpBar(){const L=subsFor(S.tab);if(!L.length)return '';const cur=subNow();const idle=S.tab==='factory'?crew().idle:0;
-  return `<nav class="wrap subtabs">${L.map(([k,n])=>`<button data-act="sub" data-id="${k}" class="${k===cur?'on':''}">${n}${k==='mach'&&idle>0?'<span class="dot">!</span>':''}${k==='hire'&&S.cands.length?`<span class="dot">${S.cands.length}</span>`:''}</button>`).join('')}</nav>`;}
+  return `<nav class="wrap subtabs">${L.map(([k,n])=>`<button data-act="sub" data-id="${k}" class="${k===cur?'on':''}">${n}${k==='mach'&&idle>0?'<span class="dot">!</span>':''}${k==='hire'&&S.cands.length?`<span class="dot">${S.cands.length}</span>`:''}${k==='intern'&&(S.interns||[]).length?`<span class="dot">${S.interns.length}</span>`:''}</button>`).join('')}</nav>`;}
 function factoryHTML(){
   const c=crew(),sub=subNow();
   let h='';
