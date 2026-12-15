@@ -698,7 +698,7 @@ PROD.ring={name:'식각 장비 세라믹 링',need:'plasma',w:3,cap:300,price:32
 PROD.dish={name:'호텔 백자 식기',need:'white',w:3,cap:2000,price:60000,thick:true,mold:20000000,cer:true,art:true};
 PROD.vase={name:'청자 꽃병',need:'jade',w:5,cap:400,price:450000,thick:true,mold:30000000,cer:true,art:true};
 PROD.moon={name:'작가 달항아리',need:'white',w:12,cap:40,price:9000000,thick:true,mold:50000000,cer:true,art:true,artist:true};
-const GOAL11_REV=5e9, ART_FEE=5e8, ARTIST='솔뫼';
+const GOAL11_REV=3e10, ART_FEE=5e8, ARTIST='솔뫼';
 function artOffer(){return{id:nid(),cust:'신나 호텔',prod:'dish',qty:2000,price:65000,months:4,terms:1,need:'white',
   hint:'호텔 식당에 올릴 하얀 식기예요. 반도체 부품 만드는 솜씨면 그릇도 남다르겠죠? 맑고 고운 흰빛이 나야 해요.',story:true,keep:true};}
 function artSecHTML(){if(!S.stage10Done)return '';let h=`<section class="sec"><h2>🏺 도자기 ${hq('art')}</h2><div class="card">`;
@@ -709,7 +709,7 @@ function artSecHTML(){if(!S.stage10Done)return '';let h=`<section class="sec"><h
   return h+'</div></section>';}
 // 작품 공방 · 경매: 사장님이 모양 · 무늬 · 글귀를 직접 정해 빚고, 경매에서 팔아요
 const AW_N=12, AW_FIRE=3e7, AW_LEFT=24;
-const AW_TYPE={jar:{n:'항아리',ico:'🏺',base:3e8,d:{h:.9,b:.9,k:.12,m:.45}},bottle:{n:'병',ico:'🍶',base:1.6e8,d:{h:1,b:.7,k:.35,m:.18}},bowl:{n:'다완 (찻사발)',ico:'🍵',base:7e7,d:{h:.55,b:.85,k:0,m:.95}},plate:{n:'큰 접시',ico:'🍽',base:9e7,d:{h:.5,b:1,k:0,m:1}}};
+const AW_TYPE={jar:{n:'항아리',ico:'🏺',base:8e7,d:{h:.9,b:.9,k:.12,m:.45}},bottle:{n:'병',ico:'🍶',base:5e7,d:{h:1,b:.7,k:.35,m:.18}},bowl:{n:'다완 (찻사발)',ico:'🍵',base:2.5e7,d:{h:.55,b:.85,k:0,m:.95}},plate:{n:'큰 접시',ico:'🍽',base:3e7,d:{h:.5,b:1,k:0,m:1}}};
 const AW_GLAZE={white:{n:'백자',c:'#f3f0e6',e:'#d9d3c2'},jade:{n:'청자',c:'#9fc4b0',e:'#7aa591'},buncheong:{n:'분청',c:'#cbbfa8',e:'#a99b80'},black:{n:'흑유',c:'#3a3230',e:'#221c1a'}};
 const AW_INK={cobalt:{n:'코발트 파랑',c:'#2b4a9b'},iron:{n:'철화 갈색',c:'#7a3e1d'},red:{n:'진사 빨강',c:'#b2262b'},gold:{n:'금빛',c:'#c9a227'},ink:{n:'먹빛 검정',c:'#1d1b1a'},green:{n:'녹색',c:'#3f7a3a'}};
 const AW_THEME={sea:{n:'🌊 바다',w:['바다','파도','물결','물고기','배','섬']},moon:{n:'🌕 달',w:['달','밤','별','보름','달빛']},flower:{n:'🌸 꽃',w:['꽃','매화','국화','모란','벚꽃','연꽃']},mount:{n:'⛰ 산',w:['산','구름','소나무','바위','안개']},bird:{n:'🕊 새',w:['새','학','까치','두루미','날개','둥지']},wind:{n:'🍂 계절',w:['바람','봄','여름','가을','겨울','눈','비']}};
@@ -752,8 +752,11 @@ function awJudge(w){const T=AW_TYPE[w.type],tr=awTrend();const g=w.grid||[];cons
   // 새로움: 전에 판 작품과 닮으면 값이 떨어져요
   const old=(S.works||[]).filter(x=>x.sold&&x.id!==w.id).slice(-6);let sim=0;old.forEach(o=>{let s=0,n=0;for(let i=0;i<AW_N*AW_N;i++){if(o.grid[i]||g[i]){n++;if(o.grid[i]===g[i])s++;}}const v=n?s/n:1;if(v>sim&&o.type===w.type)sim=v;});
   if(sim>.75){m*=.5;why.push(['bad','전에 본 작품이랑 거의 똑같대요']);}else if(sim>.5){m*=.8;why.push(['bad','전 작품이랑 좀 비슷해요']);}else if(old.length)why.push(['good','새로운 작품이에요']);
-  const fame=1+.6*fameLv(),art=S.artist?1.5:1;
-  const v=Math.round(T.base*fame*art*m/1e6)*1e6;return {v,why,m};}
+  // 값은 한쪽으로 확 쏠려요: 별로면 취미 값, 잘 만들면 몇 배씩 뛰어요
+  const fame=1+.6*fameLv()*Math.min(1,m),art=S.artist?1.5:1;
+  const v=Math.max(1e6,Math.round(T.base*fame*art*Math.pow(m,m<1?3:2)/1e6)*1e6);return {v,why,m};}
+// 경매장 열기: 잘 만든 작품일수록 수집가끼리 경쟁이 붙고, 아주 드물게 세기의 작품이 나와요
+function awLuck(m){const r=Math.random();if(m>=2.3&&r<.03)return {x:rnd(15,30),t:'legend'};if(r<clamp((m-1.3)/6,0,.25))return {x:rnd(3,8),t:'war'};return {x:1,t:''};}
 function awEditor(){const w=S.awDraft||(S.awDraft={id:nid(),type:'jar',...AW_TYPE.jar.d,glaze:'white',grid:[],title:'',poem:'',ink:'cobalt'});const tr=awTrend();
   const btn=(k,v,lab,on)=>`<button class="btn sm ${on?'pri':''}" data-ae="${k}" data-v="${v}">${lab}</button>`;
   const sl=(k,lab)=>`<label class="small" style="display:flex;gap:6px;align-items:center">${lab}<input type="range" min="0" max="1" step=".02" value="${w[k]}" data-ae-r="${k}" style="flex:1;min-width:0"></label>`;
@@ -790,17 +793,18 @@ function awMonth(R){(S.works||[]).forEach(w=>{if(!w.fire)return;w.fire=false;con
   w.q=clamp(Math.round(62+Math.random()*30+(S.artist?8:0)+3*techF('thin')),40,100);R.news.push({text:`🏺 "${esc(w.title||'이름 없는 작품')}"이 가마에서 ${w.q}점으로 나왔어요. 공장 탭 → 가마 → 작품 공방에서 경매에 내놓아요.`});});
   S.works=(S.works||[]).filter(w=>!w.broke).slice(-AW_LEFT);}
 function awAuction(id){const w=(S.works||[]).find(x=>x.id===+id);if(!w||w.fire||w.sold)return;if(S.awAucM===S.month)return toast('경매는 한 달에 한 번 열려요.');
-  const J=awJudge(w);const final=Math.max(1e6,Math.round(J.v*rnd(85,115)/100/1e6)*1e6);S.awAucM=S.month;
+  const J=awJudge(w);const LK=awLuck(J.m);const final=Math.max(1e6,Math.round(J.v*LK.x*rnd(85,115)/100/1e6)*1e6);S.awAucM=S.month;w.luck=LK.t;
+  if(LK.t==='legend')J.why.unshift(['acc','🌟 세기의 작품! 세계 미술계가 들썩여요']);else if(LK.t==='war')J.why.unshift(['acc',`⚡ 수집가끼리 경쟁이 붙어 값이 ${LK.x}배로 뛰었어요`]);else if(J.m<.7)J.why.unshift(['mute','🙂 취미로 빚은 작품 정도로 봐요']);
   w.sold=final;w.soldM=S.month;S.cash+=final;S.cur.auction=(S.cur.auction||0)+final;S.totals.artRev=(S.totals.artRev||0)+final;S.totals.rev+=final;
-  fameAdd(Math.round(10+final/1e8*3),'경매 낙찰');
+  fameAdd(Math.round(Math.min(400,10+Math.sqrt(final/1e8)*12)),'경매 낙찰');
   const nb=rnd(3,5),who=AW_BID.slice().sort(()=>Math.random()-.5).slice(0,nb);const steps=[];let p=Math.round(final*.35/1e6)*1e6;
-  for(let i=0;i<7;i++){p=Math.round((p+(final-p)*rnd(25,45)/100)/1e6)*1e6;steps.push([who[i%nb],Math.min(p,final)]);}steps.push([who[rnd(0,nb-1)],final]);
+  const nst=LK.t==='legend'?14:LK.t==='war'?11:J.m<.7?3:7;for(let i=0;i<nst;i++){p=Math.round((p+(final-p)*rnd(25,45)/100)/1e6)*1e6;steps.push([who[i%nb],Math.min(p,final)]);}steps.push([who[rnd(0,nb-1)],final]);
   openModal(`<h2>🔨 경매 · ${esc(w.title||'이름 없는 작품')}</h2><div class="row" style="gap:10px;align-items:flex-start;flex-wrap:wrap"><div>${awSVG(w,150)}</div>
     <div style="flex:1;min-width:180px"><div class="small mute">${AW_TYPE[w.type].n} · ${AW_GLAZE[w.glaze].n} · 품질 ${w.q}점${w.poem?`<br>"${esc(w.poem)}"`:''}</div><div id="awLog" class="small" style="margin-top:8px;display:grid;gap:3px"></div><div id="awEnd" style="margin-top:8px"></div></div></div>
     <div id="awWhy" class="small" style="margin-top:8px;display:none">${J.why.map(([c,t])=>`<div class="${c}">· ${esc(t)}</div>`).join('')}</div>
     <div class="row" style="margin-top:10px"><button class="btn pri" data-act="closeR">닫기</button></div>`,'auc');
   let i=0;const tick=()=>{const L=document.getElementById('awLog');if(!L)return;if(i<steps.length){const [n,v]=steps[i];L.insertAdjacentHTML('beforeend',`<div>🙋 ${esc(n)} <b class="num">${won(v)}</b></div>`);i++;if(typeof sfx==='function')sfx('click');setTimeout(tick,i===steps.length?900:450);}
-    else{document.getElementById('awEnd').innerHTML=`<div class="acc"><b>🔨 낙찰! ${won(final)}</b> · ${esc(steps[steps.length-1][0])}</div>`;document.getElementById('awWhy').style.display='block';if(typeof sfx==='function')sfx('fanfare');}};setTimeout(tick,400);}
+    else{document.getElementById('awEnd').innerHTML=`<div class="acc"><b>${LK.t==='legend'?'🌟 세기의 낙찰! ':LK.t==='war'?'⚡ 대박 낙찰! ':'🔨 낙찰! '}${won(final)}</b> · ${esc(steps[steps.length-1][0])}</div>`;document.getElementById('awWhy').style.display='block';if(typeof sfx==='function')sfx(J.m<.7&&!LK.t?'good':'fanfare');}};setTimeout(tick,400);}
 function awSecHTML(){if(!S.stage10Done)return '';const tr=awTrend();const W=S.works||[];
   let h=`<section class="sec"><h2>🎨 작품 공방 · 경매</h2><div class="card"><div class="small">사장님이 직접 모양을 잡고, 무늬를 그리고, 글을 새겨 구워요. 다 구운 작품은 경매에 내놓아요 (한 달에 한 번).</div>
     <div class="small acc" style="margin-top:4px">이번 경매 유행 (${6-S.month%6}달 남음): ${awTrendTxt(tr)}</div>
@@ -808,7 +812,7 @@ function awSecHTML(){if(!S.stage10Done)return '';const tr=awTrend();const W=S.wo
   const ready=W.filter(w=>!w.fire&&!w.sold),sold=W.filter(w=>w.sold);
   if(ready.length)h+=`<div class="grid g2" style="margin-top:6px">${ready.map(w=>`<div class="card row" style="gap:8px">${awSVG(w,80)}<div style="flex:1"><b>${esc(w.title||'이름 없는 작품')}</b><div class="small mute">${AW_TYPE[w.type].n} · ${AW_GLAZE[w.glaze].n} · ${w.q}점</div>
     <button class="btn sm pri" data-act="awAuc" data-id="${w.id}" ${S.awAucM===S.month?'disabled':''} style="margin-top:4px">🔨 경매에 내놓기</button></div></div>`).join('')}</div>`;
-  if(sold.length)h+=`<div class="card" style="margin-top:6px"><b>판 작품</b> <span class="small mute">경매 매출 ${won(sold.reduce((a,w)=>a+w.sold,0))}</span><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${sold.slice().reverse().map(w=>`<div style="text-align:center;width:84px">${awSVG(w,70)}<div class="small" style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(w.title||'이름 없음')}</div><div class="small num acc">${won(w.sold)}</div></div>`).join('')}</div></div>`;
+  if(sold.length)h+=`<div class="card" style="margin-top:6px"><b>판 작품</b> <span class="small mute">경매 매출 ${won(sold.reduce((a,w)=>a+w.sold,0))}</span><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${sold.slice().reverse().map(w=>`<div style="text-align:center;width:84px">${awSVG(w,70)}<div class="small" style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(w.title||'이름 없음')}</div><div class="small num acc">${w.luck==='legend'?'🌟':w.luck==='war'?'⚡':''}${won(w.sold)}</div></div>`).join('')}</div></div>`;
   return h+'</section>';}
 const UCL_COST=1.5e9, UCL_RENT=1e7, VEND_COST=5e7, GOAL10_REV=1e10, GOAL10_REP=95;
 const semiCyc=()=>1+.4*Math.sin(2*Math.PI*(S.month-(S.semiT0||0))/30);
@@ -2299,7 +2303,7 @@ function helpHTML(){
   h+=sec('store','안 쓰는 장비',flow('치우기','창고 한쪽에 보관','다시 꺼내기 또는 팔기')+chips(['자리 차지 안 해요','닳지 않아요','장부값은 그대로 줄어요','팔면 장부값의 60%','청정실은 닫아 두기 · 다시 열 때 대청소']));
   if(S.stage4Done)h+=sec('hq','본사 사옥 · 연구 단지',`<div class="hgrid">${HQ.map(x=>tile(`<div class="big">${x.ico}</div>`,x.n,won(x.c))).join('')}</div>`+chips(['인재 ↑ · 바라는 월급 ↓ · 인지도 ↑ · 직원 만족 ↑','관리비는 장부값의 0.1%','연구 단지: 연구 점수 +30%씩 · 대박 ↑']));
   if(S.stage10Done)h+=sec('art','도자기',flow('반도체 완료','백자토 · 청자토','가마에서 굽기','호텔 · 백화점 · 아울렛 · 화랑 · 해외 갤러리')+chips(['🍽 호텔 백자 식기 → 백자토','🏺 청자 꽃병 → 청자토','🌕 작가 달항아리 → 백자토 · 도예가를 모시면'],'')
-    +chips(['목표: 도자기 매출 50억 · 인지도 ★5','경매 달항아리를 가지면 도자기 단가 +5%'],''));
+    +chips(['목표: 도자기 · 경매 매출 300억 · 인지도 ★5','경매 달항아리를 가지면 도자기 단가 +5%'],''));
   if(S.stage4Done)h+=sec('lux','사장님 쇼핑',chips(['번 돈으로 시계 · 차 · 요트 · 전용기 · 축구단 · 섬','사면 인지도 ↑ (지금 인지도가 클수록 더) · 물건마다 혜택이 달라요 · 강소기업이면 정기 채용 인턴이 더 와요 (인사 담당 한 명당 5명까지) · 유지비는 매달 나가요','팔면 일부를 돌려받아요 (달항아리는 10% 남아요)'],'')
     +chips(['🛥 요트: 해외 의뢰 단가 +3%','✈ 전용기: 해외 의뢰 매달 +1','⚽ 축구단: 직원 만족 · 인지도 매달 ↑','🏠 펜트하우스 · 🏝 섬: 부동산왕'],''));
   if(S.stageDone)h+=sec('br','지사 · 해외 법인',flow('판매 담당','지사장으로 보내기','지사 운영')+chips(['국내 지사: 의뢰 매달 +1 · 지역마다 덤','해외 법인: 해외 의뢰 · 단가 · 현지 공장 이익','지사장은 본사 판매 담당 수에서 빠져요','지사장이 그만두면 지사가 멈춰요 → 다시 보내기'],'')
