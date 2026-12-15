@@ -2824,6 +2824,7 @@ const BIZ={food:{stage:1,name:'떡집 용기 사업',prods:['ttok','banchan','li
   mold:{stage:4,name:'금형 외주 사업',prods:[],base:4000000,min:40000000,all:'바깥 회사 금형 주문 · 거래처',keep:'금형 작업장 · 깎는 기계는 그대로, 우리 금형은 계속 직접 깎아요',noMach:true},
   auto:{stage:5,name:'자동차 부품 사업',prods:['lens','cover','gear','bolt','flens','brkt'],base:12000000,min:120000000,all:'금형 · 재고 · 거래처',keep:'사출기 · 단조 공장은 방산 · 세라믹에 또 써서 남겨요',noMach:true},
   def:{stage:6,name:'방산 부품 사업',prods:['mgear','mwin','ammo'],base:20000000,min:200000000,all:'금형 · 재고 · 거래처',keep:'단조 공장 · 보안 담당은 남겨요',noMach:true},
+  mim:{stage:7,name:'금속 분말 부품 사업',prods:['mpart','surg'],base:15000000,min:150000000,all:'금형 · 재고 · 거래처',keep:'가마 · 금속용 사출기는 방탄판 · 반도체 링에 또 써서 남겨요',noMach:true},
   forge:{stage:7,lbl:5,name:'단조 · 열처리 공장',prods:[],base:15000000,min:150000000,all:'단조 공장째 · 프레스',keep:'쇠 부품 주문은 이제 안 받아요. 장갑차 차축 · 차체를 대 달라고 제안해요'}};
 const lineOf=p=>Object.keys(BIZ).find(k=>BIZ[k].prods.includes(p));
 const gone=p=>{const l=lineOf(p);return !!((l&&S.biz&&S.biz[l])||(S.biz&&S.biz.forge&&PROD[p]&&PROD[p].forge));};
@@ -4105,7 +4106,7 @@ function showReport(R,fin,profit,emergency,stage,cashStart){
     ${n.badge?`<div style="margin-top:4px">${n.badge}</div>`:''}${n.up?`<div class="acc" style="margin-top:4px">관상가 단계가 올랐어요! "${n.up.t}" · 적중률 ${n.up.acc}%</div>`:''}
     ${n.choice&&S.staff.find(x=>x.id===n.choice)?`<div class="row" style="margin-top:6px"><button class="btn sm red" data-act="fireR" data-id="${n.choice}">해고하기</button><button class="btn sm" data-act="keepR" data-id="${n.choice}">한 번 봐주기</button></div>`:''}</div></div>`).join('')+'</div>';}
   if(stage===8)h+=`<div class="guide" style="margin-top:14px"><b class="acc">8단계 완료!</b><p class="small" style="margin:6px 0 0">우리 상표 트럭이 길거리에 굴러다녀요! 군에서 "트럭 만드는 회사가 장갑차도 만들어 볼래요?" 하고 연락이 왔어요.</p>
-    <p class="small" style="margin:6px 0 0"><b>9단계 "장갑차"가 열렸어요.</b> 공장 탭 → 조립 아래에 장갑차 라인을 지어요. 시제품으로 군 시험을 통과하고 입찰에 붙어야 해요. 단조 공장을 자회사로 넘기면 차축 · 차체를 대 줘요 (사업 지도 탭 → 사업 정리)</p></div>`;
+    <p class="small" style="margin:6px 0 0"><b>9단계 "장갑차"가 열렸어요.</b> 공장 탭 → 조립 아래에 장갑차 라인을 지어요. 시제품으로 군 시험을 통과하고 입찰에 붙어야 해요. 단조 공장을 자회사로 넘기면 차축 · 차체를 대 줘요 (사업 지도 탭 → 사업 정리) · 금속 분말 부품 사업(총기 부품 · 수술 가위 날)도 이제 팔거나 자회사로 넘길 수 있어요 (사업 지도 탭 → 사업 정리)</p></div>`;
   else if(stage===9)h+=`<div class="guide" style="margin-top:14px"><b class="acc">9단계 완료!</b><p class="small" style="margin:6px 0 0">우리 장갑차가 국군의 날 행진에 나왔어요! 한결 반도체에서 "청정실 · 정밀 금형 · 세라믹을 다 가진 회사는 드물어요" 하고 연락이 왔어요.</p>
     <p class="small" style="margin:6px 0 0"><b>10단계 "반도체 부품"이 열렸어요.</b> 공장 탭 → 청정실에서 초청정실로 올리고, 품질 인증 · 품질팀 2명을 갖춰 협력사 심사를 받아요. 새 재료 피크 · 정전기 방지 수지가 열렸어요. 반도체는 호황 · 불황이 크게 오가요!</p></div>`;
   else if(stage===10)h+=`<div class="guide" style="margin-top:14px"><b class="acc">10단계 완료!</b><p class="small" style="margin:6px 0 0">우리 부품 없이는 반도체 공장이 안 돌아가요! 동네 떡집 용기에서 시작한 작은 공장이 나라를 대표하는 소재 · 부품 회사가 됐어요.</p>
