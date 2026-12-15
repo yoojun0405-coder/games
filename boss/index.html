@@ -458,8 +458,9 @@ const RES=[
   // 인공지능 반도체 갈래: 반도체 단계부터, 앞 과제를 끝내면 다음이 열려요 (다른 묶음과 따로 가요)
   {k:'stack',tier:'ai',ico:'🧱',n:'칩 쌓기 (적층 패키징)',need:140,d:'칩을 아파트처럼 위로 쌓아 붙여요 · 인공지능 메모리를 만드는 적층 패키징 라인을 지어요',open:()=>!!S.stage9Done,lock:'반도체 부품(10단계)부터'},
   {k:'fab',tier:'ai',pre:['stack'],ico:'🏭',n:'위탁 생산 공정 (파운드리)',need:200,roy:3,d:'남이 설계한 칩을 대신 찍어 줘요 · 파운드리 공장을 지어요',open:()=>!!S.stage9Done,lock:'반도체 부품(10단계)부터'},
-  {k:'immerse',tier:'ai',pre:['stack'],ico:'🛁',n:'액침 냉각',need:110,d:'서버를 기름에 통째로 담가 식혀요 · 인공지능 시설 전기료 −40% · 조립에서 냉각 탱크를 만들어 팔아요',open:()=>!!S.stage9Done,lock:'반도체 부품(10단계)부터'},
+  {k:'immerse',tier:'ai',pre:['stack'],ico:'🛁',n:'액침 냉각',need:110,d:'서버를 전기 안 통하는 기름에 담가 식혀요 · 큰 냉방기 · 선풍기가 필요 없어져서 인공지능 시설 전기료 −40% · 조립에서 냉각 탱크를 만들어 팔아요',open:()=>!!S.stage9Done,lock:'반도체 부품(10단계)부터'},
   {k:'aichip',tier:'ai',pre:['fab'],ico:'🧠',n:'우리 인공지능 칩',need:240,roy:4,d:'우리가 설계한 인공지능 칩 · 파운드리에서 직접 찍어 팔고, 조립에서 인공지능 서버를 만들어요',open:()=>!!S.stage9Done,lock:'반도체 부품(10단계)부터'},
+  {k:'thermo',tier:'ai',pre:['immerse'],ico:'🌡',n:'열전 소재 (버리는 열로 전기 만들기)',need:150,roy:3,d:'뜨거워진 냉각 기름 · 가마 · 단조로에서 버리는 열을 전기로 바꿔요 · 인공지능 시설 전기료 −15% 더 · 공장 전기료 −10%',open:()=>!!S.stage9Done,lock:'반도체 부품(10단계)부터'},
   {k:'dc',tier:'ai',pre:['aichip','immerse'],ico:'🖥',n:'인공지능 데이터센터',need:180,d:'우리 칩으로 채운 데이터센터 · 계산 능력을 매달 빌려줘요',open:()=>!!S.stage9Done,lock:'반도체 부품(10단계)부터'}];
 const resOpen=r=>!r.open||r.open();
 // 앞 묶음에서 열린 과제를 다 끝내야 다음 묶음이 보여요
@@ -836,7 +837,7 @@ const PKG_COST=3e10, PKG_MAX=3, PKG_CAP=20000, PKG_PRICE=300000, PKG_UNIT=190000
 const FAB_COST=1e11, FAB_LINE=5e10, FAB_MAX=3, FAB_CAP=2000, FAB_PRICE=8e6, FAB_UNIT=3e6, FAB_RENT=1e9, FAB_POWER=1.5e9;
 const AICHIP_W=2.4e7, AI_DEM=500, DC_COST=1.5e11, DC_MAX=3, DC_FILL=300, DC_REV=1.6e10, DC_POWER=6e9, DC_RENT=1e9;
 const aiOpen=()=>!!S.stage9Done;
-const aiCool=()=>hasTech('immerse')?1-.4*techF('immerse')/1:1;
+const aiCool=()=>(hasTech('immerse')?1-.4*techF('immerse'):1)*(hasTech('thermo')?1-.15*techF('thermo'):1);
 const aiTrend=()=>1+Math.min(1,Math.max(0,S.month-(S.aiT0||S.month))/60); // 인공지능 붐: 5년 동안 두 배까지
 const fabYield=()=>clamp(.55+(S.ucl?.2:0)+.03*Math.min(4,qcTeam().length)+.05*techF('predict')+.04*techF('yield'),.3,.95);
 const aiAssets=()=>S.ai?[S.ai.pkg,S.ai.fab,S.ai.dc].filter(Boolean):[];
@@ -857,7 +858,7 @@ function aiMonth(R,fin){const A=S.ai;if(!A)return;const news=[];let rev=0,cogs=0
     const r=Math.round(sold*AICHIP_W*fameP());A.chips-=sold;rev+=r;A.sold=(A.sold||0)+sold;if(sold){news.push(`🧠 우리 인공지능 칩 ${sold}장어치 판매 → ${won(r)}${A.chips>0?` · 남은 칩 ${Math.floor(A.chips)}장어치`:''}`);fameAdd(sold*.05,'인공지능 칩');}}
   pw=Math.round(pw*aiCool());
   S.cash+=rev-cogs-pw;fin.rev+=rev;fin.cogs+=cogs;fin.power+=pw;S.totals.rev+=rev;S.totals.semiRev=(S.totals.semiRev||0)+rev;S.totals.aiRev=(S.totals.aiRev||0)+rev;
-  if(news.length)R.news.push({text:`<b>💾 인공지능 반도체</b> · 매출 ${won(rev)} · 재료 ${won(cogs)} · 전기 ${won(pw)}${hasTech('immerse')?' (액침 냉각)':''}<br><span class="small">${news.join('<br>')}</span>`});}
+  if(news.length)R.news.push({text:`<b>💾 인공지능 반도체</b> · 매출 ${won(rev)} · 재료 ${won(cogs)} · 전기 ${won(pw)}${hasTech('immerse')||hasTech('thermo')?` (−${Math.round((1-aiCool())*100)}%)`:''}<br><span class="small">${news.join('<br>')}</span>`});}
 function aiSecHTML(){if(!aiOpen())return '';const A=S.ai||{};const lk=(k,t)=>hasTech(k)?'':`<div class="small mute">🔒 연구소에서 "${(RES.find(r=>r.k===k)||{}).n}" 연구를 끝내면 ${t}</div>`;
   let h=`<section class="sec"><h2>💾 인공지능 반도체</h2><div class="guide small">반도체 부품을 대던 우리가 이제 칩을 직접 다뤄요. 연구소 → <b>인공지능 반도체</b> 갈래를 차례로 연구하면 하나씩 열려요. 초청정실이 있어야 지을 수 있어요.</div>`;
   const ucl=S.ucl?'':'<div class="small warn">초청정실이 있어야 지어요 (청정실 칸에서 올려요)</div>';
@@ -882,7 +883,9 @@ function aiSecHTML(){if(!aiOpen())return '';const A=S.ai||{};const lk=(k,t)=>has
   h+=!hasTech('aichip')?lk('aichip','파운드리에서 우리 칩을 찍어요'):!A.fab?'<div class="small mute">파운드리를 지으면 찍어요</div>':`<div class="small">창고 ${Math.floor(A.chips||0)}장어치 · 지금까지 ${(A.sold||0).toLocaleString()}장어치 팔았어요 · 조립에서 <b>인공지능 서버</b>도 만들어요</div>`;
   h+='</div>';
   // 액침 냉각
-  h+=`<div class="card" style="margin-top:6px"><b>🛁 액침 냉각</b> <span class="small mute">서버를 전기 안 통하는 기름에 담가 식혀요</span>${hasTech('immerse')?`<div class="small good">인공지능 시설 전기료 −${Math.round((1-aiCool())*100)}% · 조립에서 냉각 탱크를 만들어 팔아요</div>`:lk('immerse','전기료가 줄고 냉각 탱크를 팔아요')}</div>`;
+  h+=`<div class="card" style="margin-top:6px"><b>🛁 액침 냉각</b> <span class="small mute">서버를 전기 안 통하는 기름에 담가 식혀요</span>${hasTech('immerse')?`<div class="small good">냉방기 · 선풍기 대신 기름으로 식혀요 · 조립에서 냉각 탱크를 만들어 팔아요</div>`:lk('immerse','냉방 전기가 확 줄고 냉각 탱크를 팔아요')}</div>`;
+  h+=`<div class="card" style="margin-top:6px"><b>🌡 열전 소재</b> <span class="small mute">버리는 열을 전기로 바꿔요 · 액침 냉각으로 열이 기름에 모이니까 거두기 쉬워요</span>${hasTech('thermo')?`<div class="small good">가마 · 단조로 · 냉각 기름의 열로 전기를 만들어요 · 공장 전기료 −${Math.round(10*techF('thermo'))}%</div>`:lk('thermo','버리는 열로 전기를 만들어요')}</div>`;
+  if(hasTech('immerse')||hasTech('thermo'))h+=`<div class="small acc" style="margin-top:4px">⚡ 인공지능 시설 전기료 지금 −${Math.round((1-aiCool())*100)}%</div>`;
   // 데이터센터
   h+=`<div class="card" style="margin-top:6px"><b>🖥 인공지능 데이터센터</b> <span class="small mute">우리 칩 ${DC_FILL}장어치로 한 동을 채워 계산 능력을 빌려줘요 · 한 동 한 달 최대 ${won(DC_REV)} · 전기 ${won(DC_POWER)}</span>`;
   if(!hasTech('dc'))h+=lk('dc','지을 수 있어요');
@@ -3740,7 +3743,7 @@ function endMonth(){
     else R.news.push({text:`${esc(sb.name)}: 이익 ${won(real)} · 배당 ${won(div)}을 보내왔어요.`});});
   S.haggled=0;
   fin.cogs=Math.round(fin.cogs);
-  if(hasTech('energy'))fin.power=Math.round(fin.power*(1-.2*techF('energy')));if(S.loc==='rural')fin.power=Math.round(fin.power*.9);if(S.green)fin.power=Math.round(fin.power*.9);fin.power=Math.round(fin.power*(S.powerF||1));
+  if(hasTech('energy'))fin.power=Math.round(fin.power*(1-.2*techF('energy')));if(hasTech('thermo'))fin.power=Math.round(fin.power*(1-.1*techF('thermo')));if(S.loc==='rural')fin.power=Math.round(fin.power*.9);if(S.green)fin.power=Math.round(fin.power*.9);fin.power=Math.round(fin.power*(S.powerF||1));
   S.cash-=fin.matSpent+fin.power+fin.wage+(fin.otpay||0)+fin.rent+fin.interest;
   S.machines.concat(S.ext||[],S.clean?[S.clean]:[],S.cnc||[],S.shop?[S.shop]:[],S.forge?[S.forge]:[],S.lab?[S.lab]:[],S.secZone?[S.secZone]:[],S.kiln?[S.kiln]:[],S.asm?[S.asm]:[],S.arm?[S.arm]:[],aiAssets(),(S.stored||[]).map(x=>x.m)).forEach(m=>{const d=Math.min(m.book,Math.round(m.cost/60));m.book-=d;fin.dep+=d;});
   Object.values(S.molds).forEach(md=>{const d=Math.min(md.book,Math.round(md.cost/24));md.book-=d;fin.dep+=d;});
