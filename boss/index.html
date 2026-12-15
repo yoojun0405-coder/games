@@ -344,7 +344,7 @@ function resOdds(){const L=S.staff.filter(s=>s.role==='rnd');const av=L.length?L
 // 인지도: 세상 사람들이 우리 이름을 아는 정도 (평판 = 거래처 믿음). 자회사를 처음 만들 때 열려요
 const FAME=[0,50,150,300,500,800];
 // 8단계 우리 상표 완제품: 작은 전기 트럭을 조립해요. 부품은 바깥 · 자회사 · 우리 공장에서 받아 와요
-const ASM_COST=1.5e9, ASM_LINE=5e8, ASM_RENT=3000000, MAX_LINE=3, LINE_CAP=40, LINE_CREW=6, GOAL8_TRUCKS=500, GOAL8_FAME=4, LAUNCH_COST=2e8;
+const ASM_COST=1.5e9, ASM_LINE=5e8, ASM_RENT=3000000, MAX_LINE=6, LINE_CAP=40, LINE_CREW=6, GOAL8_TRUCKS=500, GOAL8_FAME=4, LAUNCH_COST=2e8;
 const TPRICE=[24e6,28e6,33e6], TPRICE_KO=['싸게','보통','비싸게'], TDEM=[1.5,1,.6];
 const PARTS=[
   {k:'body',ico:'🚙',n:'차체 · 몸체',out:7.5e6,sub:'pharma',own:()=>cleanOn(),why:'청정실이 열려 있어야 큰 판을 찍어요'},
@@ -454,11 +454,17 @@ const RES=[
   {k:'robovan',tier:4,ico:'🤖',n:'무인 배달차',need:120,roy:3,d:'새 차! 사람 없이 골목을 다니는 배달차를 조립해 팔아요',open:()=>!!S.asm,lock:'조립 공장이 있으면'},
   {k:'h2bus',tier:4,ico:'🚌',n:'수소 연료전지 버스',need:140,roy:3,d:'새 차! 배기가스 대신 물만 나오는 버스를 시 · 군에 팔아요',open:()=>!!S.asm,lock:'조립 공장이 있으면'},
   {k:'uam',tier:5,ico:'🚁',n:'하늘 택시 (전기 수직 이착륙기)',need:220,roy:4,d:'새 차! 드론처럼 떠서 도시 위를 나는 4인승 택시 · 비행 인증을 받아야 팔아요',open:()=>rpLv()>=1,lock:'연구 단지가 있으면'},
-  {k:'quiet',tier:3,ico:'🔇',n:'조용한 전기 장갑차',need:120,d:'장갑차 품질 +5 · 입찰 붙을 확률 +8%p',open:()=>!!S.stage8Done,lock:'장갑차(9단계)부터'}];
+  {k:'quiet',tier:3,ico:'🔇',n:'조용한 전기 장갑차',need:120,d:'장갑차 품질 +5 · 입찰 붙을 확률 +8%p',open:()=>!!S.stage8Done,lock:'장갑차(9단계)부터'},
+  // 인공지능 반도체 갈래: 반도체 단계부터, 앞 과제를 끝내면 다음이 열려요 (다른 묶음과 따로 가요)
+  {k:'stack',tier:'ai',ico:'🧱',n:'칩 쌓기 (적층 패키징)',need:140,d:'칩을 아파트처럼 위로 쌓아 붙여요 · 인공지능 메모리를 만드는 적층 패키징 라인을 지어요',open:()=>!!S.stage9Done,lock:'반도체 부품(10단계)부터'},
+  {k:'fab',tier:'ai',pre:['stack'],ico:'🏭',n:'위탁 생산 공정 (파운드리)',need:200,roy:3,d:'남이 설계한 칩을 대신 찍어 줘요 · 파운드리 공장을 지어요',open:()=>!!S.stage9Done,lock:'반도체 부품(10단계)부터'},
+  {k:'immerse',tier:'ai',pre:['stack'],ico:'🛁',n:'액침 냉각',need:110,d:'서버를 기름에 통째로 담가 식혀요 · 인공지능 시설 전기료 −40% · 조립에서 냉각 탱크를 만들어 팔아요',open:()=>!!S.stage9Done,lock:'반도체 부품(10단계)부터'},
+  {k:'aichip',tier:'ai',pre:['fab'],ico:'🧠',n:'우리 인공지능 칩',need:240,roy:4,d:'우리가 설계한 인공지능 칩 · 파운드리에서 직접 찍어 팔고, 조립에서 인공지능 서버를 만들어요',open:()=>!!S.stage9Done,lock:'반도체 부품(10단계)부터'},
+  {k:'dc',tier:'ai',pre:['aichip','immerse'],ico:'🖥',n:'인공지능 데이터센터',need:180,d:'우리 칩으로 채운 데이터센터 · 계산 능력을 매달 빌려줘요',open:()=>!!S.stage9Done,lock:'반도체 부품(10단계)부터'}];
 const resOpen=r=>!r.open||r.open();
 // 앞 묶음에서 열린 과제를 다 끝내야 다음 묶음이 보여요
 const tierDone=t=>RES.filter(r=>(r.tier||1)===t&&resOpen(r)).every(r=>hasTech(r.k));
-const resTierOk=r=>{for(let t=1;t<(r.tier||1);t++)if(!tierDone(t))return false;return true;};
+const resTierOk=r=>{if(r.tier==='ai')return (r.pre||[]).every(hasTech);for(let t=1;t<(r.tier||1);t++)if(!tierDone(t))return false;return true;};
 // 한 번 보인 과제는 뒤에 다른 과제가 열려도 계속 보여요
 const resShow=r=>resOpen(r)&&(resTierOk(r)||!!(S.resSeen&&S.resSeen[r.k]));
 const resVis=()=>{const L=RES.filter(resShow);S.resSeen=S.resSeen||{};L.forEach(r=>S.resSeen[r.k]=1);return L;};
@@ -545,7 +551,9 @@ const MODELS={
   truck:{n:'전기 소형 트럭',ico:'🛻',cost:1,dem:20,cap:1,fame:.25,who:'동네 가게 · 자영업자'},
   van:{n:'무인 배달차',ico:'🤖',tech:'robovan',cost:1.3,price:[42e6,50e6,60e6],dem:12,cap:.8,fame:.4,who:'택배 · 배달 회사'},
   bus:{n:'수소 버스',ico:'🚌',tech:'h2bus',cost:9,price:[2.5e8,3e8,3.6e8],dem:2.5,cap:.15,fame:3,who:'시 · 군 버스 회사'},
-  air:{n:'하늘 택시',ico:'🚁',tech:'uam',cost:55,price:[18e8,22e8,28e8],dem:.5,cap:.05,fame:25,who:'도심 항공 회사'}};
+  air:{n:'하늘 택시',ico:'🚁',tech:'uam',cost:55,price:[18e8,22e8,28e8],dem:.5,cap:.05,fame:25,who:'도심 항공 회사'},
+  tank:{n:'액침 냉각 탱크',ico:'🛁',tech:'immerse',kind:'제품',cost:.7,price:[16e6,19e6,23e6],dem:14,cap:1.2,fame:.2,who:'데이터센터 · 통신 회사'},
+  server:{n:'인공지능 서버',ico:'🧠',tech:'aichip',kind:'제품',cost:4,price:[1.0e8,1.2e8,1.5e8],dem:6,cap:.4,fame:.8,who:'인공지능 회사 · 클라우드'}};
 const AIR_CERT=5e9;
 const mOpen=k=>!MODELS[k].tech||hasTech(MODELS[k].tech);
 const lineM=i=>{const A=S.asm;const k=(A.lm||[])[i]||'truck';return mOpen(k)?k:'truck';};
@@ -556,7 +564,7 @@ const mQ=k=>truckQ()-(k==='air'?6:k==='bus'?2:0);
 function mDem(k){const A=S.asm;const M=MODELS[k];const q=mQ(k);
   let d=M.dem*(1+fameLv()*.35)*clamp((q-55)/25,.3,1.7)*TDEM[mPi(k)]*(fameLv()>=4?1.3:1)*(A.launch===S.month?1.5:1)*(1+.1*techF('light'));
   if(k==='truck')d*=(1+Math.min(1,(S.totals.trucks||0)/400))*(acqHas('rival')?1.3:rvTruck())*(acqHas('mall')?1.2:1);
-  if(k==='air'&&!A.airCert)d=0;return d;}
+  if(k==='air'&&!A.airCert)d=0;if(k==='server'||k==='tank')d*=aiTrend();return d;}
 const crewFrac=()=>S.asm?Math.min(1,(asmCrew().length-armCrew().length)/(S.asm.lines*LINE_CREW)):0;
 const lineCap=i=>LINE_CAP*(1+.25*techF('robot'))*crewFrac()*MODELS[lineM(i)].cap;
 const rr=x=>Math.floor(x)+(chance(x%1)?1:0);
@@ -648,7 +656,8 @@ function labSecHTML(){let h=`<section class="sec"><h2>연구소 ${hq('lab')}</h2
   h+=`<div class="small">${n?`연구원 ${n}명 · 한 달에 연구 <b class="num">${pts}</b>점`:'<span class="warn">연구원이 없어요. 직원 탭에서 뽑아요.</span>'} · 1점 = 연구비 ${won(RES_PT)}</div>
   <div class="small" style="margin-top:4px">결과 확률: ${TIER.map((t,i)=>`<span class="${t.c}">${t.ico}${t.t} ${Math.round(o[i]*100)}%</span>`).join(' · ')}</div>
   <div class="small mute">정부 과제에 붙을 확률 약 ${Math.round(govChance()*100)}% · 붙으면 정부 60% · 우리 40%</div><div class="grid g2" style="margin-top:6px">`;
-  resVis().forEach(r=>{const done=hasTech(r.k);const pr=(S.lab.prog||{})[r.k]||0;const cur=S.lab.cur===r.k;const rem=Math.max(0,r.need-pr)*RES_PT;const lv=techLv(r.k);
+  const h0=h;h='';let hd='',nd=0;
+  resVis().forEach(r=>{const done=hasTech(r.k);const hb=h;const pr=(S.lab.prog||{})[r.k]||0;const cur=S.lab.cur===r.k;const rem=Math.max(0,r.need-pr)*RES_PT;const lv=techLv(r.k);
     h+=`<div class="card ${cur?'mach':''}"><div class="row between"><b>${r.ico} ${r.n}</b>${done?`<span class="pill ${TIER[lv].c==='mute'?'':TIER[lv].c}">${TIER[lv].ico} ${TIER[lv].t}</span>`:cur?`<span class="pill acc">${f&&f.gov?'🏛 정부 과제':'💰 자체 연구'}</span>`:ap&&ap.k===r.k?'<span class="pill acc">심사 중</span>':''}</div>
     <div class="small mute">${r.d}${done?(lv===1?' · 효과 60%':lv===3?' · 효과 140%':''):''}</div>`;
     if(!done){h+=`<div class="bar" style="margin-top:6px"><i style="width:${Math.min(100,pr/r.need*100)}%"></i></div><div class="small mute">${Math.round(pr)} / ${r.need}점${cur&&pts?` · 약 ${Math.ceil((r.need-pr)/pts)}달`:''}</div>`;
@@ -657,9 +666,10 @@ function labSecHTML(){let h=`<section class="sec"><h2>연구소 ${hq('lab')}</h2
       else if(ap&&ap.k===r.k)h+=`<div class="small mute">다음 달에 결과가 나와요.</div>`;
       else{const busy=S.lab.cur||ap;h+=`<div class="small mute">남은 연구비 ${won(rem)} · 정부 과제면 우리 몫 ${won(rem*(1-GOV_SHARE))}</div>
         <div class="row" style="margin-top:6px"><button class="btn sm pri" data-act="resGov" data-id="${r.k}" ${busy?'disabled':''}>🏛 정부 과제 신청 ${won(GOV_APPLY)}</button><button class="btn sm" data-act="resPick" data-id="${r.k}" ${busy?'disabled':''}>💰 우리 돈으로</button></div>${busy?'<div class="small mute">한 번에 한 과제만 해요.</div>':''}`;}}
-    h+='</div>';});
-  const W=resWait();if(W.length){const nx=W.filter(r=>resTierOk(r)),lk=W.filter(r=>!resTierOk(r));
-    h+=`<div class="card small mute" style="grid-column:1/-1">🔒 기다리는 과제 ${W.length}개${nx.length?' · '+nx.map(r=>`${r.ico} ${r.lock}`).join(' · '):''}${lk.length?` · 지금 과제를 다 끝내면 새 과제 ${lk.length}개가 열려요`:''}</div>`;}
+    h+='</div>';if(done){hd+=h.slice(hb.length);h=hb;nd++;}});
+  h=h0+h+(nd?`<div style="grid-column:1/-1"><button class="btn sm" data-act="fold" data-id="resDone">${isOpen('resDone')?'▾':'▸'} 끝낸 연구 ${nd}개 ${isOpen('resDone')?'접기':'펼치기'}</button></div>${isOpen('resDone')?hd:''}`:'');
+  const W=resWait();if(W.length){const nx=W.filter(r=>resTierOk(r)),lk=W.filter(r=>!resTierOk(r)&&r.tier!=='ai'),la=W.filter(r=>!resTierOk(r)&&r.tier==='ai'&&resOpen(r));
+    h+=`<div class="card small mute" style="grid-column:1/-1">🔒 기다리는 과제 ${W.length}개${nx.length?' · '+nx.map(r=>`${r.ico} ${r.lock}`).join(' · '):''}${lk.length?` · 지금 과제를 다 끝내면 새 과제 ${lk.length}개가 열려요`:''}${la.length?` · 💾 인공지능 갈래: ${la.map(r=>`${r.ico} ${r.n} (${r.pre.map(k=>RES.find(x=>x.k===k).n).join(' · ')} 끝나면)`).join(' · ')}`:''}</div>`;}
   else if(RES.every(r=>hasTech(r.k)))h+=`<div class="card small good" style="grid-column:1/-1">🎓 지금 할 수 있는 연구를 다 끝냈어요! 다음 사업에서 새 과제가 또 생겨요.</div>`;
   {const lv=rpLv();h+=`<div class="card" style="grid-column:1/-1"><b>🏞 연구 단지</b> <span class="small mute">${lv?`${lv}단계 · 연구 점수 +${lv*30}% · 대박 확률 ↑ · 유지비 매달 ${won(lv*3e6)}`:'연구소를 넓혀 큰 연구 단지로 키워요'}</span>
     ${lv<RPARK.length?`<div class="row" style="margin-top:6px"><button class="btn sm pri" data-act="buyPark" ${S.cash<RPARK[lv]?'disabled':''}>${lv?'연구 단지 넓히기':'연구 단지 짓기'} ${won(RPARK[lv])}</button><span class="small mute">연구 점수 +30% · 대박 확률 +3%</span></div>`:'<div class="small good">연구 단지를 끝까지 키웠어요</div>'}</div>`;}
@@ -697,6 +707,109 @@ function artSecHTML(){if(!S.stage10Done)return '';let h=`<section class="sec"><h
     `<div class="row between" style="margin-top:6px;gap:6px"><span class="small">🎨 도예가 ${ARTIST} 선생 모시기 · 달항아리가 열려요 · 인지도 ↑</span><button class="btn sm pri" data-act="artist" ${S.cash<ART_FEE?'disabled':''}>모시기 ${won(ART_FEE)}</button></div>`;
   h+=`<div class="small mute" style="margin-top:6px">도자기 매출 ${won(S.totals.artRev||0)} / ${won(GOAL11_REV)} · 인지도 ★${fameLv()} / ★5</div>`;
   return h+'</div></section>';}
+// 작품 공방 · 경매: 사장님이 모양 · 무늬 · 글귀를 직접 정해 빚고, 경매에서 팔아요
+const AW_N=12, AW_FIRE=3e7, AW_LEFT=24;
+const AW_TYPE={jar:{n:'항아리',ico:'🏺',base:3e8,d:{h:.9,b:.9,k:.12,m:.45}},bottle:{n:'병',ico:'🍶',base:1.6e8,d:{h:1,b:.7,k:.35,m:.18}},bowl:{n:'다완 (찻사발)',ico:'🍵',base:7e7,d:{h:.55,b:.85,k:0,m:.95}},plate:{n:'큰 접시',ico:'🍽',base:9e7,d:{h:.5,b:1,k:0,m:1}}};
+const AW_GLAZE={white:{n:'백자',c:'#f3f0e6',e:'#d9d3c2'},jade:{n:'청자',c:'#9fc4b0',e:'#7aa591'},buncheong:{n:'분청',c:'#cbbfa8',e:'#a99b80'},black:{n:'흑유',c:'#3a3230',e:'#221c1a'}};
+const AW_INK={cobalt:{n:'코발트 파랑',c:'#2b4a9b'},iron:{n:'철화 갈색',c:'#7a3e1d'},red:{n:'진사 빨강',c:'#b2262b'},gold:{n:'금빛',c:'#c9a227'},ink:{n:'먹빛 검정',c:'#1d1b1a'},green:{n:'녹색',c:'#3f7a3a'}};
+const AW_THEME={sea:{n:'🌊 바다',w:['바다','파도','물결','물고기','배','섬']},moon:{n:'🌕 달',w:['달','밤','별','보름','달빛']},flower:{n:'🌸 꽃',w:['꽃','매화','국화','모란','벚꽃','연꽃']},mount:{n:'⛰ 산',w:['산','구름','소나무','바위','안개']},bird:{n:'🕊 새',w:['새','학','까치','두루미','날개','둥지']},wind:{n:'🍂 계절',w:['바람','봄','여름','가을','겨울','눈','비']}};
+const AW_BID=['르뮈에르 갤러리','명가 화랑','도쿄 수집가 사토 씨','뉴욕 현대미술관','홍콩 큰손 웡 회장','서울 옥션 단골 김 여사','런던 왕실 도자 수집가','두바이 왕족 대리인','젊은 개발자 수집가'];
+// 유행은 반년마다 바뀌어요: 무늬 색 · 모양 · 주제 (색 자리에 "여백"이 나오면 무늬를 아낄수록 좋아요)
+function awTrend(){const k=Math.floor(S.month/6);if(!S.awTr||S.awTr.k!==k){const r=(a)=>a[Math.floor(Math.random()*a.length)];
+  S.awTr={k,ink:r([...Object.keys(AW_INK),'blank']),type:r(Object.keys(AW_TYPE)),theme:r(Object.keys(AW_THEME))};}return S.awTr;}
+const awTrendTxt=t=>`${AW_THEME[t.theme].n} · ${t.ink==='blank'?'⬜ 여백 (무늬를 아껴요)':'🎨 '+AW_INK[t.ink].n+' 무늬'} · ${AW_TYPE[t.type].ico} ${AW_TYPE[t.type].n}`;
+function awProfile(w){const T=AW_TYPE[w.type];const H=60+90*w.h,W=40;const m=W*(.18+.8*w.m),b=W*(.55+.45*w.b),f=W*.32,nk=w.k;
+  const pts=[];const N=24;for(let i=0;i<=N;i++){const y=i/N;let r;
+    if(w.type==='bowl'){r=f+(m-f)*Math.pow(1-y,.7);}
+    else if(y<nk){r=m+(m*.75-m)*(y/nk);}
+    else{const by=nk+(1-nk)*(w.type==='bottle'?.6:.42);if(y<by){const t=(y-nk)/(by-nk);r=m*.75+(b-m*.75)*Math.sin(t*Math.PI/2);}else{const t=(y-by)/(1-by);r=b+(f-b)*(1-Math.cos(t*Math.PI/2));}}
+    pts.push([r,y*H]);}
+  return {pts,H};}
+function awSVG(w,sz){sz=sz||160;const G=AW_GLAZE[w.glaze]||AW_GLAZE.white,id='aw'+Math.random().toString(36).slice(2,8);let clip,box;
+  if(w.type==='plate'){clip=`<circle cx="80" cy="80" r="66"/>`;box=[14,14,132,132];}
+  else{const P=awProfile(w),top=(160-P.H)/2;const L=P.pts.map(([r,y])=>[80-r,top+y]),Rr=P.pts.map(([r,y])=>[80+r,top+y]).reverse();
+    clip=`<path d="M${L.concat(Rr).map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L')} Z"/>`;const mx=Math.max(...P.pts.map(p=>p[0]));box=[80-mx,top,mx*2,P.H];}
+  const g=w.grid||[];const cw=box[2]/AW_N,ch=box[3]/AW_N;let cells='';
+  for(let i=0;i<AW_N*AW_N;i++){const c=g[i];if(c&&AW_INK[c])cells+=`<rect x="${(box[0]+(i%AW_N)*cw).toFixed(1)}" y="${(box[1]+Math.floor(i/AW_N)*ch).toFixed(1)}" width="${(cw+.4).toFixed(1)}" height="${(ch+.4).toFixed(1)}" fill="${AW_INK[c].c}" opacity=".9"/>`;}
+  return `<svg viewBox="0 0 160 160" width="${sz}" height="${sz}" style="display:block"><defs><clipPath id="${id}">${clip}</clipPath><radialGradient id="${id}g" cx="35%" cy="30%"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity=".15"/></radialGradient></defs>
+    <ellipse cx="80" cy="150" rx="46" ry="5" fill="#000" opacity=".18"/>
+    <g clip-path="url(#${id})"><rect x="0" y="0" width="160" height="160" fill="${G.c}"/>${cells}<rect x="0" y="0" width="160" height="160" fill="url(#${id}g)"/></g>
+    <g fill="none" stroke="${G.e}" stroke-width="1.5">${clip}</g></svg>`;}
+// 값 매기기: 기본 값 × 인지도 × 작가 × 품질 × 유행 × 새로움 × 솜씨 × 글귀
+function awJudge(w){const T=AW_TYPE[w.type],tr=awTrend();const g=w.grid||[];const used=g.filter(Boolean),fill=used.length/(AW_N*AW_N);
+  const cnt={};used.forEach(c=>cnt[c]=(cnt[c]||0)+1);const cols=Object.keys(cnt);const top=cols.sort((a,b)=>cnt[b]-cnt[a])[0];
+  const why=[];let m=1;
+  const q=w.q||80;m*=Math.pow(q/80,2);why.push([q>=90?'good':q<70?'bad':'',`가마에서 ${q}점으로 나왔어요`]);
+  if(w.type===tr.type){m*=1.3;why.push(['good',`요즘 ${T.n}${jo(T.n,'이','가').slice(-1)} 인기예요`]);}
+  if(tr.ink==='blank'){if(fill<.12){m*=1.5;why.push(['good','여백이 시원해요. 딱 요즘 취향이에요']);}else if(fill>.4){m*=.8;why.push(['bad','요즘은 여백을 좋아하는데 무늬가 너무 많아요']);}}
+  else if(top===tr.ink){m*=1.4;why.push(['good',`${AW_INK[tr.ink].n} 무늬가 요즘 유행이죠`]);}else if(cnt[tr.ink]){m*=1.1;why.push(['',`${AW_INK[tr.ink].n}이 조금 들어갔네요`]);}
+  if(tr.ink!=='blank'){if(fill<.05){m*=.7;why.push(['bad','무늬가 거의 없어서 밋밋해요']);}else if(fill>.85){m*=.8;why.push(['bad','빈틈없이 칠해서 답답해요']);}else if(fill>=.15&&fill<=.6){m*=1.1;why.push(['good','무늬와 여백이 알맞아요']);}}
+  if(cols.length>=2&&cols.length<=3){m*=1.08;}else if(cols.length>=5){m*=.88;why.push(['bad','색이 너무 많아 어지러워요']);}
+  // 좌우가 맞으면 단정해 보여요
+  let sym=0,tot=0;for(let y=0;y<AW_N;y++)for(let x=0;x<AW_N/2;x++){const a=g[y*AW_N+x],b=g[y*AW_N+AW_N-1-x];if(a||b){tot++;if(a===b)sym++;}}if(tot>6&&sym/tot>.8){m*=1.12;why.push(['good','좌우가 반듯하게 맞아요']);}
+  const txt=(w.title||'')+' '+(w.poem||'');const th=AW_THEME[tr.theme];if(th.w.some(x=>txt.indexOf(x)>=0)){m*=1.4;why.push(['good',`글귀에 ${th.n.slice(2)} 이야기가 담겨 마음을 울려요`]);}
+  if((w.poem||'').trim().length>=8){m*=1.08;why.push(['',`새긴 글 "${w.poem}"`]);}if(!(w.title||'').trim()){m*=.92;why.push(['bad','작품 이름이 없어요']);}
+  // 새로움: 전에 판 작품과 닮으면 값이 떨어져요
+  const old=(S.works||[]).filter(x=>x.sold&&x.id!==w.id).slice(-6);let sim=0;old.forEach(o=>{let s=0,n=0;for(let i=0;i<AW_N*AW_N;i++){if(o.grid[i]||g[i]){n++;if(o.grid[i]===g[i])s++;}}const v=n?s/n:1;if(v>sim&&o.type===w.type)sim=v;});
+  if(sim>.75){m*=.5;why.push(['bad','전에 본 작품이랑 거의 똑같대요']);}else if(sim>.5){m*=.8;why.push(['bad','전 작품이랑 좀 비슷해요']);}else if(old.length)why.push(['good','새로운 작품이에요']);
+  const fame=1+.6*fameLv(),art=S.artist?1.5:1;
+  const v=Math.round(T.base*fame*art*m/1e6)*1e6;return {v,why,m};}
+function awEditor(){const w=S.awDraft||(S.awDraft={id:nid(),type:'jar',...AW_TYPE.jar.d,glaze:'white',grid:[],title:'',poem:'',ink:'cobalt'});const tr=awTrend();
+  const btn=(k,v,lab,on)=>`<button class="btn sm ${on?'pri':''}" data-ae="${k}" data-v="${v}">${lab}</button>`;
+  const sl=(k,lab)=>`<label class="small" style="display:flex;gap:6px;align-items:center">${lab}<input type="range" min="0" max="1" step=".02" value="${w[k]}" data-ae-r="${k}" style="flex:1;min-width:0"></label>`;
+  let cells='';for(let i=0;i<AW_N*AW_N;i++){const c=w.grid[i];cells+=`<i data-c="${i}" style="background:${c?AW_INK[c].c:'transparent'}"></i>`;}
+  return `<h2>🏺 새 작품 빚기</h2><div class="small acc">이번 경매 유행: ${awTrendTxt(tr)}</div>
+  <div class="row" style="gap:10px;align-items:flex-start;flex-wrap:wrap;margin-top:8px"><div id="awPrev" style="background:#00000010;border-radius:10px">${awSVG(w,140)}</div>
+  <div style="flex:1 1 170px;min-width:0"><div class="small"><b>모양</b></div><div class="row" style="gap:4px;flex-wrap:wrap">${Object.keys(AW_TYPE).map(k=>btn('type',k,AW_TYPE[k].ico+' '+AW_TYPE[k].n,w.type===k)).join('')}</div>
+   ${w.type==='plate'?'':sl('h','높이')+sl('b','배 불룩')+(w.type==='bowl'?'':sl('k','목 길이'))+sl('m','입 넓이')}
+   <div class="small" style="margin-top:6px"><b>유약</b></div><div class="row" style="gap:4px;flex-wrap:wrap">${Object.keys(AW_GLAZE).map(k=>btn('glaze',k,AW_GLAZE[k].n,w.glaze===k)).join('')}</div></div></div>
+  <div class="small" style="margin-top:10px"><b>무늬 그리기</b> <span class="mute">칸을 누르거나 끌어서 칠해요</span></div>
+  <div class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px">${Object.keys(AW_INK).map(k=>`<button class="btn sm ${w.ink===k?'pri':''}" data-ae="ink" data-v="${k}"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${AW_INK[k].c}"></span> ${AW_INK[k].n}</button>`).join('')}${btn('ink','erase','🧽 지우개',w.ink==='erase')}${btn('mirror',1,'↔ 좌우 맞춤 '+(w.mirror?'켜짐':'꺼짐'),w.mirror)}${btn('clear',1,'🗑 다 지우기')}</div>
+  <div id="awGrid" style="display:grid;grid-template-columns:repeat(${AW_N},1fr);width:min(100%,300px);aspect-ratio:1;margin-top:6px;border:1px solid #8885;background:${AW_GLAZE[w.glaze].c};touch-action:none;user-select:none">${cells}</div>
+  <style>#awGrid i{border:1px solid #0001;display:block}</style>
+  <div class="small" style="margin-top:10px"><b>글 새기기</b></div>
+  <input data-ae-t="title" maxlength="14" placeholder="작품 이름 (예: 달빛 머금은 항아리)" value="${esc(w.title)}" style="width:100%;box-sizing:border-box;margin-top:4px">
+  <input data-ae-t="poem" maxlength="30" placeholder="새길 글 한 줄 (예: 파도 소리 담아 두었네)" value="${esc(w.poem)}" style="width:100%;box-sizing:border-box;margin-top:4px">
+  <div class="small mute" style="margin-top:6px">유행에 맞추면 값이 올라요 · 전에 판 작품과 닮으면 값이 떨어져요 · 굽는 데 한 달, 가끔 금이 가요</div>
+  <div class="row" style="margin-top:10px;gap:6px"><button class="btn pri" data-act="awFire" ${S.cash<AW_FIRE?'disabled':''}>🔥 가마에 굽기 ${won(AW_FIRE)}</button><button class="btn" data-act="closeR">나중에 (그대로 둬요)</button></div>`;}
+function awOpen(){openModal(awEditor(),'aw');awBind();}
+function awBind(){const w=S.awDraft;const prev=()=>{const p=document.getElementById('awPrev');if(p)p.innerHTML=awSVG(w,140);};
+  sheet.querySelectorAll('[data-ae]').forEach(b=>b.onclick=()=>{const k=b.dataset.ae,v=b.dataset.v;
+    if(k==='type'){w.type=v;Object.assign(w,AW_TYPE[v].d);}else if(k==='glaze')w.glaze=v;else if(k==='ink')w.ink=v;else if(k==='mirror')w.mirror=!w.mirror;else if(k==='clear')w.grid=[];
+    const st=sheet.scrollTop;sheet.innerHTML=awEditor();sheet.scrollTop=st;awBind();});
+  sheet.querySelectorAll('[data-ae-r]').forEach(r=>r.oninput=()=>{w[r.dataset.aeR]=+r.value;prev();});
+  sheet.querySelectorAll('[data-ae-t]').forEach(t=>t.oninput=()=>{w[t.dataset.aeT]=t.value.slice(0,t.maxLength);});
+  const G=document.getElementById('awGrid');if(!G)return;let down=false;
+  const paint=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);if(!el||el.parentNode!==G||el.dataset.c==null)return;const i=+el.dataset.c;const c=w.ink==='erase'?null:w.ink;
+    const set=j=>{w.grid[j]=c;const x=G.children[j];if(x)x.style.background=c?AW_INK[c].c:'transparent';};set(i);if(w.mirror){const y=Math.floor(i/AW_N),x=i%AW_N;set(y*AW_N+AW_N-1-x);}prev();};
+  G.onpointerdown=e=>{down=true;G.setPointerCapture&&G.setPointerCapture(e.pointerId);paint(e);};G.onpointermove=e=>{if(down)paint(e);};G.onpointerup=G.onpointercancel=()=>{down=false;};}
+function awFire(){const w=S.awDraft;if(!w||S.cash<AW_FIRE)return;if((S.works||[]).some(x=>x.fire))return toast('가마에서 한 작품을 굽는 중이에요. 다음 달에 또 빚어요.');
+  S.cash-=AW_FIRE;S.cur.misc+=AW_FIRE;S.works=S.works||[];S.works.push({...w,grid:w.grid.slice(),fire:true,at:S.month});S.awDraft=null;closeModal();toast(`🔥 "${w.title||'이름 없는 작품'}"${w.title?jo(w.title,'을','를').slice(-1):'을'} 가마에 넣었어요. 다음 달에 나와요.`);}
+function awMonth(R){(S.works||[]).forEach(w=>{if(!w.fire)return;w.fire=false;const crack=chance(S.artist?.08:.18);
+  if(crack){w.broke=true;R.news.push({text:`<span class="bad">💔 가마에서 "${esc(w.title||'이름 없는 작품')}"에 금이 갔어요.</span> 도자기는 가끔 이래요${S.artist?'':' (도예가가 있으면 덜 깨져요)'}.`});return;}
+  w.q=clamp(Math.round(62+Math.random()*30+(S.artist?8:0)+3*techF('thin')),40,100);R.news.push({text:`🏺 "${esc(w.title||'이름 없는 작품')}"이 가마에서 ${w.q}점으로 나왔어요. 공장 탭 → 가마 → 작품 공방에서 경매에 내놓아요.`});});
+  S.works=(S.works||[]).filter(w=>!w.broke).slice(-AW_LEFT);}
+function awAuction(id){const w=(S.works||[]).find(x=>x.id===+id);if(!w||w.fire||w.sold)return;if(S.awAucM===S.month)return toast('경매는 한 달에 한 번 열려요.');
+  const J=awJudge(w);const final=Math.max(1e6,Math.round(J.v*rnd(85,115)/100/1e6)*1e6);S.awAucM=S.month;
+  w.sold=final;w.soldM=S.month;S.cash+=final;S.cur.auction=(S.cur.auction||0)+final;S.totals.artRev=(S.totals.artRev||0)+final;S.totals.rev+=final;
+  fameAdd(Math.round(10+final/1e8*3),'경매 낙찰');
+  const nb=rnd(3,5),who=AW_BID.slice().sort(()=>Math.random()-.5).slice(0,nb);const steps=[];let p=Math.round(final*.35/1e6)*1e6;
+  for(let i=0;i<7;i++){p=Math.round((p+(final-p)*rnd(25,45)/100)/1e6)*1e6;steps.push([who[i%nb],Math.min(p,final)]);}steps.push([who[rnd(0,nb-1)],final]);
+  openModal(`<h2>🔨 경매 · ${esc(w.title||'이름 없는 작품')}</h2><div class="row" style="gap:10px;align-items:flex-start;flex-wrap:wrap"><div>${awSVG(w,150)}</div>
+    <div style="flex:1;min-width:180px"><div class="small mute">${AW_TYPE[w.type].n} · ${AW_GLAZE[w.glaze].n} · 품질 ${w.q}점${w.poem?`<br>"${esc(w.poem)}"`:''}</div><div id="awLog" class="small" style="margin-top:8px;display:grid;gap:3px"></div><div id="awEnd" style="margin-top:8px"></div></div></div>
+    <div id="awWhy" class="small" style="margin-top:8px;display:none">${J.why.map(([c,t])=>`<div class="${c}">· ${esc(t)}</div>`).join('')}</div>
+    <div class="row" style="margin-top:10px"><button class="btn pri" data-act="closeR">닫기</button></div>`,'auc');
+  let i=0;const tick=()=>{const L=document.getElementById('awLog');if(!L)return;if(i<steps.length){const [n,v]=steps[i];L.insertAdjacentHTML('beforeend',`<div>🙋 ${esc(n)} <b class="num">${won(v)}</b></div>`);i++;if(typeof sfx==='function')sfx('click');setTimeout(tick,i===steps.length?900:450);}
+    else{document.getElementById('awEnd').innerHTML=`<div class="acc"><b>🔨 낙찰! ${won(final)}</b> · ${esc(steps[steps.length-1][0])}</div>`;document.getElementById('awWhy').style.display='block';if(typeof sfx==='function')sfx('fanfare');}};setTimeout(tick,400);}
+function awSecHTML(){if(!S.stage10Done)return '';const tr=awTrend();const W=S.works||[];
+  let h=`<section class="sec"><h2>🎨 작품 공방 · 경매</h2><div class="card"><div class="small">사장님이 직접 모양을 잡고, 무늬를 그리고, 글을 새겨 구워요. 다 구운 작품은 경매에 내놓아요 (한 달에 한 번).</div>
+    <div class="small acc" style="margin-top:4px">이번 경매 유행 (${6-S.month%6}달 남음): ${awTrendTxt(tr)}</div>
+    <div class="row" style="margin-top:8px;gap:6px"><button class="btn sm pri" data-act="awNew" ${W.some(x=>x.fire)?'disabled':''}>🏺 ${S.awDraft?'빚던 작품 이어서':'새 작품 빚기'}</button>${W.some(x=>x.fire)?'<span class="small mute">가마에서 굽는 중 · 다음 달에 나와요</span>':''}</div></div>`;
+  const ready=W.filter(w=>!w.fire&&!w.sold),sold=W.filter(w=>w.sold);
+  if(ready.length)h+=`<div class="grid g2" style="margin-top:6px">${ready.map(w=>`<div class="card row" style="gap:8px">${awSVG(w,80)}<div style="flex:1"><b>${esc(w.title||'이름 없는 작품')}</b><div class="small mute">${AW_TYPE[w.type].n} · ${AW_GLAZE[w.glaze].n} · ${w.q}점</div>
+    <button class="btn sm pri" data-act="awAuc" data-id="${w.id}" ${S.awAucM===S.month?'disabled':''} style="margin-top:4px">🔨 경매에 내놓기</button></div></div>`).join('')}</div>`;
+  if(sold.length)h+=`<div class="card" style="margin-top:6px"><b>판 작품</b> <span class="small mute">경매 매출 ${won(sold.reduce((a,w)=>a+w.sold,0))}</span><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${sold.slice().reverse().map(w=>`<div style="text-align:center;width:84px">${awSVG(w,70)}<div class="small" style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(w.title||'이름 없음')}</div><div class="small num acc">${won(w.sold)}</div></div>`).join('')}</div></div>`;
+  return h+'</section>';}
 const UCL_COST=1.5e9, UCL_RENT=1e7, VEND_COST=5e7, GOAL10_REV=1e10, GOAL10_REP=95;
 const semiCyc=()=>1+.4*Math.sin(2*Math.PI*(S.month-(S.semiT0||0))/30);
 const semiKo=()=>{const c=semiCyc();return c>1.2?'🔥 호황':c<.8?'🥶 불황':c>=1?'↗ 좋아지는 중':'↘ 나빠지는 중';};
@@ -714,6 +827,72 @@ function semiSecHTML(){if(!S.stage9Done)return '';const r=vendReady();const row=
   h+=`<div class="small mute" style="margin-top:6px">만드는 것: 웨이퍼 운반 통 (청정실 사출기 · 깨끗한 재료) · 칩 운반 판 (청정실 사출기 · 정전기 방지) · 식각 장비 세라믹 링 (가마 · 아주 단단한 세라믹). 반도체 회사는 불량에 아주 엄격해요.</div>`;
   return h+'</section>';}
 const vendOdds=()=>clamp(.45+.08*(qcTeam().length-2)+(S.smart?.05:0)+(fameLv()>=4?.05:0),.1,.9);
+// 인공지능 반도체 (연구 갈래): 칩 쌓기 → 파운드리 → 액침 냉각 → 우리 인공지능 칩 → 데이터센터. 근본은 반도체 회사예요
+const PKG_COST=3e10, PKG_MAX=3, PKG_CAP=20000, PKG_PRICE=300000, PKG_UNIT=190000, PKG_RENT=5e8;
+const FAB_COST=1e11, FAB_LINE=5e10, FAB_MAX=3, FAB_CAP=2000, FAB_PRICE=8e6, FAB_UNIT=3e6, FAB_RENT=1e9, FAB_POWER=1.5e9;
+const AICHIP_W=2.4e7, AI_DEM=500, DC_COST=1.5e11, DC_MAX=3, DC_FILL=300, DC_REV=1.6e10, DC_POWER=6e9, DC_RENT=1e9;
+const aiOpen=()=>!!S.stage9Done;
+const aiCool=()=>hasTech('immerse')?1-.4*techF('immerse')/1:1;
+const aiTrend=()=>1+Math.min(1,Math.max(0,S.month-(S.aiT0||S.month))/60); // 인공지능 붐: 5년 동안 두 배까지
+const fabYield=()=>clamp(.55+(S.ucl?.2:0)+.03*Math.min(4,qcTeam().length)+.05*techF('predict')+.04*techF('yield'),.3,.95);
+const aiAssets=()=>S.ai?[S.ai.pkg,S.ai.fab,S.ai.dc].filter(Boolean):[];
+const aiRent=()=>S.ai?(S.ai.pkg?PKG_RENT*S.ai.pkg.lines:0)+(S.ai.fab?FAB_RENT*S.ai.fab.lines:0)+(S.ai.dc?DC_RENT*S.ai.dc.lines:0):0;
+function aiMonth(R,fin){const A=S.ai;if(!A)return;const news=[];let rev=0,cogs=0,pw=0;
+  if(A.pkg){const u=Math.round(PKG_CAP*A.pkg.lines*clamp(semiCyc()*aiTrend()*.7,.5,1.2));const r=Math.round(u*PKG_PRICE*fameP());rev+=r;cogs+=u*PKG_UNIT;A.pkg.last={u,r};
+    news.push(`🧱 쌓은 메모리 ${ea(u)} → ${won(r)}`);}
+  if(A.fab){const cap=FAB_CAP*A.fab.lines,mix=hasTech('aichip')?(A.mix||0):0,y=fabYield();
+    const util=clamp(semiCyc(),.5,1),wf=Math.round(cap*(1-mix)*util),wa=Math.round(cap*mix);
+    const gf=Math.round(wf*y),r=Math.round(gf*FAB_PRICE*fameP());rev+=r;cogs+=(wf+wa)*FAB_UNIT;pw+=FAB_POWER*A.fab.lines;
+    const ga=Math.round(wa*y);A.chips=(A.chips||0)+ga;
+    news.push(`🏭 파운드리 웨이퍼 ${wf.toLocaleString()}장 (수율 ${Math.round(y*100)}%) → ${won(r)}${wa?` · 우리 칩 웨이퍼 ${ga.toLocaleString()}장어치 만듦`:''}`);
+    A.fab.last={wf,wa,gf,ga,r,y};}
+  if(A.dc){const need=A.dc.lines*DC_FILL,have=A.dc.fill||0;if(have<need){const put=Math.min(need-have,A.chips||0);A.dc.fill=have+put;A.chips-=put;if(put)news.push(`🖥 데이터센터에 우리 칩 ${put}장어치를 꽂았어요`);}
+    const f=Math.min(1,(A.dc.fill||0)/need),r=Math.round(DC_REV*A.dc.lines*f*aiTrend()*.75);rev+=r;pw+=DC_POWER*A.dc.lines*Math.max(.3,f);A.dc.last={f,r};
+    news.push(`🖥 데이터센터 ${Math.round(f*100)}% 채움 → 계산 빌려주기 ${won(r)}`);}
+  if(A.chips>0&&hasTech('aichip')){const dem=Math.round(AI_DEM*(1+.35*fameLv())*aiTrend()*rnd(80,120)/100);const sold=Math.min(dem,Math.floor(A.chips));
+    const r=Math.round(sold*AICHIP_W*fameP());A.chips-=sold;rev+=r;A.sold=(A.sold||0)+sold;if(sold){news.push(`🧠 우리 인공지능 칩 ${sold}장어치 판매 → ${won(r)}${A.chips>0?` · 남은 칩 ${Math.floor(A.chips)}장어치`:''}`);fameAdd(sold*.05,'인공지능 칩');}}
+  pw=Math.round(pw*aiCool());
+  S.cash+=rev-cogs-pw;fin.rev+=rev;fin.cogs+=cogs;fin.power+=pw;S.totals.rev+=rev;S.totals.semiRev=(S.totals.semiRev||0)+rev;S.totals.aiRev=(S.totals.aiRev||0)+rev;
+  if(news.length)R.news.push({text:`<b>💾 인공지능 반도체</b> · 매출 ${won(rev)} · 재료 ${won(cogs)} · 전기 ${won(pw)}${hasTech('immerse')?' (액침 냉각)':''}<br><span class="small">${news.join('<br>')}</span>`});}
+function aiSecHTML(){if(!aiOpen())return '';const A=S.ai||{};const lk=(k,t)=>hasTech(k)?'':`<div class="small mute">🔒 연구소에서 "${(RES.find(r=>r.k===k)||{}).n}" 연구를 끝내면 ${t}</div>`;
+  let h=`<section class="sec"><h2>💾 인공지능 반도체</h2><div class="guide small">반도체 부품을 대던 우리가 이제 칩을 직접 다뤄요. 연구소 → <b>인공지능 반도체</b> 갈래를 차례로 연구하면 하나씩 열려요. 초청정실이 있어야 지을 수 있어요.</div>`;
+  const ucl=S.ucl?'':'<div class="small warn">초청정실이 있어야 지어요 (청정실 칸에서 올려요)</div>';
+  // 적층 패키징
+  h+=`<div class="card" style="margin-top:6px"><b>🧱 적층 패키징 라인</b> <span class="small mute">칩을 위로 쌓아 인공지능 메모리를 만들어요 · 한 라인 한 달 ${ea(PKG_CAP)} · 유지비 라인마다 ${won(PKG_RENT)}</span>`;
+  if(!hasTech('stack'))h+=lk('stack','지을 수 있어요');
+  else if(!A.pkg)h+=ucl||`<div class="row" style="margin-top:6px">${buyBtns('aiBuy','적층 패키징 라인',PKG_COST,'짓기').replace(/data-id="(cash|inst)"/g,'data-id="pkg|$1"')}</div>`;
+  else{h+=`<div class="small">라인 ${A.pkg.lines}/${PKG_MAX}개${A.pkg.last?` · 지난달 ${ea(A.pkg.last.u)} → <b>${won(A.pkg.last.r)}</b>`:''}</div>`;
+    if(A.pkg.lines<PKG_MAX)h+=`<div class="row" style="margin-top:6px">${buyBtns('aiBuy','패키징 라인 하나 더',PKG_COST*.6,'늘리기').replace(/data-id="(cash|inst)"/g,'data-id="pkg|$1"')}</div>`;}
+  h+='</div>';
+  // 파운드리
+  h+=`<div class="card" style="margin-top:6px"><b>🏭 파운드리 (위탁 생산)</b> <span class="small mute">남이 설계한 칩을 대신 찍어요 · 한 라인 한 달 웨이퍼 ${FAB_CAP.toLocaleString()}장 · 한 장 ${won(FAB_PRICE)} · 전기 라인마다 ${won(FAB_POWER)}</span>`;
+  if(!hasTech('fab'))h+=lk('fab','지을 수 있어요');
+  else if(!A.fab)h+=ucl||`<div class="row" style="margin-top:6px">${buyBtns('aiBuy','파운드리 공장',FAB_COST,'짓기').replace(/data-id="(cash|inst)"/g,'data-id="fab|$1"')}</div>`;
+  else{const L=A.fab.last;h+=`<div class="small">라인 ${A.fab.lines}/${FAB_MAX}개 · 수율 <b class="${fabYield()>=.8?'good':fabYield()>=.65?'':'warn'}">${Math.round(fabYield()*100)}%</b> <span class="mute">(초청정실 · 품질팀 · 불량 센서 · 자동 검사로 올라요)</span>${L?` · 지난달 ${won(L.r)}`:''}</div>
+      <div class="small mute">반도체 경기 ${semiKo()} · 경기가 나쁘면 맡기는 물량이 줄어요</div>`;
+    if(hasTech('aichip'))h+=`<div class="row" style="margin-top:6px;gap:4px"><span class="small">우리 칩에 쓸 몫</span>${[0,.25,.5,.75,1].map(v=>`<button class="btn sm ${(A.mix||0)===v?'pri':''}" data-act="aiMix" data-id="${v}">${v*100}%</button>`).join('')}</div>`;
+    if(A.fab.lines<FAB_MAX)h+=`<div class="row" style="margin-top:6px">${buyBtns('aiBuy','파운드리 라인 하나 더',FAB_LINE,'늘리기').replace(/data-id="(cash|inst)"/g,'data-id="fab|$1"')}</div>`;}
+  h+='</div>';
+  // 우리 칩
+  h+=`<div class="card" style="margin-top:6px"><b>🧠 우리 인공지능 칩</b> <span class="small mute">파운드리에서 우리 칩을 찍어 팔아요 · 웨이퍼 한 장어치 ${won(AICHIP_W)} · 인지도가 높을수록 많이 사 가요</span>`;
+  h+=!hasTech('aichip')?lk('aichip','파운드리에서 우리 칩을 찍어요'):!A.fab?'<div class="small mute">파운드리를 지으면 찍어요</div>':`<div class="small">창고 ${Math.floor(A.chips||0)}장어치 · 지금까지 ${(A.sold||0).toLocaleString()}장어치 팔았어요 · 조립에서 <b>인공지능 서버</b>도 만들어요</div>`;
+  h+='</div>';
+  // 액침 냉각
+  h+=`<div class="card" style="margin-top:6px"><b>🛁 액침 냉각</b> <span class="small mute">서버를 전기 안 통하는 기름에 담가 식혀요</span>${hasTech('immerse')?`<div class="small good">인공지능 시설 전기료 −${Math.round((1-aiCool())*100)}% · 조립에서 냉각 탱크를 만들어 팔아요</div>`:lk('immerse','전기료가 줄고 냉각 탱크를 팔아요')}</div>`;
+  // 데이터센터
+  h+=`<div class="card" style="margin-top:6px"><b>🖥 인공지능 데이터센터</b> <span class="small mute">우리 칩 ${DC_FILL}장어치로 한 동을 채워 계산 능력을 빌려줘요 · 한 동 한 달 최대 ${won(DC_REV)} · 전기 ${won(DC_POWER)}</span>`;
+  if(!hasTech('dc'))h+=lk('dc','지을 수 있어요');
+  else if(!A.dc)h+=`<div class="row" style="margin-top:6px">${buyBtns('aiBuy','데이터센터 한 동',DC_COST,'짓기').replace(/data-id="(cash|inst)"/g,'data-id="dc|$1"')}</div>`;
+  else{h+=`<div class="small">${A.dc.lines}/${DC_MAX}동 · 칩 ${A.dc.fill||0}/${A.dc.lines*DC_FILL}장어치 채움${A.dc.last?` · 지난달 ${won(A.dc.last.r)}`:''}${(A.dc.fill||0)<A.dc.lines*DC_FILL?' <span class="warn">파운드리에서 우리 칩 몫을 늘려 채워요</span>':''}${hasTech('immerse')?'':' <span class="warn">액침 냉각이 없으면 전기료가 무거워요</span>'}</div>`;
+    if(A.dc.lines<DC_MAX)h+=`<div class="row" style="margin-top:6px">${buyBtns('aiBuy','데이터센터 한 동 더',DC_COST,'늘리기').replace(/data-id="(cash|inst)"/g,'data-id="dc|$1"')}</div>`;}
+  h+=`</div><div class="small mute" style="margin-top:6px">인공지능 반도체 매출 ${won(S.totals.aiRev||0)}</div>`;
+  return h+'</section>';}
+function aiBuy(id){const [k,how]=id.split('|');S.ai=S.ai||{};const A=S.ai;
+  const T={pkg:['적층 패키징 라인',PKG_COST,PKG_COST*.6,PKG_MAX,'stack',1],fab:['파운드리',FAB_COST,FAB_LINE,FAB_MAX,'fab',1],dc:['데이터센터',DC_COST,DC_COST,DC_MAX,'dc',0]}[k];if(!T||!hasTech(T[4])||(T[5]&&!S.ucl))return;
+  const cur=A[k];if(cur&&cur.lines>=T[3])return;const c=cur?T[2]:T[1];if(!payEquip(T[0],c,how))return;
+  if(!S.aiT0)S.aiT0=S.month;
+  if(cur){cur.lines++;cur.cost+=c;cur.book+=c;}else A[k]={name:T[0],cost:c,book:c,lines:1};
+  toast(`${T[0]} ${A[k].lines>1?A[k].lines+(k==='dc'?'동':'개 라인')+'이 됐어요':'을 지었어요'}! 다음 달부터 돌아가요.`);fameAdd(k==='dc'?40:20,T[0]);}
 // 7단계 방탄 세라믹: 소결 가마 + 냉간 등방압 프레스(세라믹 판) + 금속 분말 사출 성형(사출기에 금속용 스크루)
 PROD.plate={name:'방탄 조끼 판',need:'light',w:2.5,cap:600,price:90000,thick:true,mold:20000000,cer:true};
 PROD.vplate={name:'차량 방탄판',need:'armor',w:8,cap:300,price:160000,thick:true,mold:25000000,cer:true};
@@ -1207,7 +1386,7 @@ function genOptF(){const o={};FILMS.forEach(p=>['pe','pp'].forEach(m=>{
 function hansolOffer(){return{id:nid(),cust:'두솔식품',prod:'snack',qty:4000,price:30000,months:4,terms:1,need:'shiny',
   hint:'과자가 잘 보이게 투명하고 빳빳해야 해요. 바스락 소리가 나야 바삭해 보이거든요.',story:true,strict:true,keep:true};}
 function rentNow(){const own=(S.hq?Math.round(S.hq.book*.001):0)+(S.rpark?S.rpark.lv*3e6:0);return Math.round((rentRaw()-own)*govRentF()*(isKing('land')?.9:1))+own;}
-function rentRaw(){return (S.lease||0)+(S.port&&S.port.bldg?0:RENT)+(S.annex?EXT_RENT:0)+(cleanOn()?CLEAN_RENT+CLEAN_EXT_RENT*cleanExt():0)+(S.shop?SHOP_RENT:0)+(S.forge?FORGE_RENT+(S.forgeExt||0)*FORGE_EXT_RENT:0)+(S.lab?LAB_RENT:0)+(S.secZone?SEC_RENT:0)+(S.asm?ASM_RENT*S.asm.lines:0)+(S.arm?ARM_RENT*S.arm.lines:0)+(S.hq?Math.round(S.hq.book*.001):0)+(S.rpark?S.rpark.lv*3e6:0)+(S.kiln?(S.kilnExt||0)*KILN_EXT_RENT:0)+(S.kiln?KILN_RENT:0)+(S.ucl?UCL_RENT:0)+luxUp()+brUp();}
+function rentRaw(){return (S.lease||0)+(S.port&&S.port.bldg?0:RENT)+(S.annex?EXT_RENT:0)+(cleanOn()?CLEAN_RENT+CLEAN_EXT_RENT*cleanExt():0)+(S.shop?SHOP_RENT:0)+(S.forge?FORGE_RENT+(S.forgeExt||0)*FORGE_EXT_RENT:0)+(S.lab?LAB_RENT:0)+(S.secZone?SEC_RENT:0)+(S.asm?ASM_RENT*S.asm.lines:0)+aiRent()+(S.arm?ARM_RENT*S.arm.lines:0)+(S.hq?Math.round(S.hq.book*.001):0)+(S.rpark?S.rpark.lv*3e6:0)+(S.kiln?(S.kilnExt||0)*KILN_EXT_RENT:0)+(S.kiln?KILN_RENT:0)+(S.ucl?UCL_RENT:0)+luxUp()+brUp();}
 function zeroCur(){return{test:0,ad:0,maint:0,repair:0,penalty:0,theft:0,misc:0,tax:0,baddebt:0};}
 function newGame(name){
   S={v:1,company:name||'쫄보산업',month:1,cash:22000000,deposit:10000000,loan:0,rep:10,
@@ -1228,7 +1407,7 @@ const curLv=()=>LV[lvIdx()];
 function payNow(){return (S.pay||[]).reduce((a,r)=>a+r.amount,0);}
 function worth(){const w=worth0();w.inst=instNow();w.equity-=w.inst;return w;}
 function worth0(){const recv=S.recv.reduce((a,r)=>a+r.amount,0);const inv=Object.keys(S.inv).reduce((a,k)=>a+(S.inv[k].val||0),0);
-  const mach=S.machines.concat(S.ext||[],S.clean?[S.clean]:[],S.cnc||[],S.shop?[S.shop]:[],S.forge?[S.forge]:[],S.lab?[S.lab]:[],S.secZone?[S.secZone]:[],S.kiln?[S.kiln]:[],S.asm?[S.asm]:[],S.arm?[S.arm]:[],(S.stored||[]).map(x=>x.m)).reduce((a,m)=>a+m.book,0);const molds=Object.values(S.molds).reduce((a,m)=>a+m.book,0)+Object.keys(S.wip||{}).filter(k=>k[0]!=='o').reduce((a,k)=>a+S.wip[k].spent,0);
+  const mach=S.machines.concat(S.ext||[],S.clean?[S.clean]:[],S.cnc||[],S.shop?[S.shop]:[],S.forge?[S.forge]:[],S.lab?[S.lab]:[],S.secZone?[S.secZone]:[],S.kiln?[S.kiln]:[],S.asm?[S.asm]:[],S.arm?[S.arm]:[],aiAssets(),(S.stored||[]).map(x=>x.m)).reduce((a,m)=>a+m.book,0);const molds=Object.values(S.molds).reduce((a,m)=>a+m.book,0)+Object.keys(S.wip||{}).filter(k=>k[0]!=='o').reduce((a,k)=>a+S.wip[k].spent,0);
   const subs=(S.subs||[]).reduce((a,x)=>a+x.book+(x.owed||0),0)+portV()+(S.ipo&&S.ipo.treas?Math.round(S.ipo.cap*S.ipo.treas):0);
   const assets=S.cash+recv+inv+mach+molds+subs+S.deposit;const extra=(S.pLoan||0)+(S.ceoLoan||0)+(S.taxOwe||0)+(S.taxPlan?S.taxPlan.left:0)+(S.wageOwe||0);
   return{recv,inv,mach,molds,subs,assets,extra,equity:assets-S.loan-payNow()-extra};}
@@ -1558,7 +1737,7 @@ function overHTML(){return `<div class="wrap intro"><div class="card">
 
 /* 공장 탭 */
 // 공장 탭 바로가기 줄: 맨 위 고정 칸에 붙어 있어서 언제든 눌러요
-function subList(){return [['mach','사출기'],S.stageDone&&!(S.biz&&S.biz.film)?['ext','압출기']:0,S.stage2Done?['clean','청정실']:0,['mold','금형'],S.stage4Done?['forge','단조']:0,S.stage6Done?['kiln','가마']:0,S.stage7Done?['asm','조립']:0,S.stage4Done?['lab','연구소']:0,S.stage5Done?['def','보안']:0,['stock','창고']].filter(Boolean);}
+function subList(){return [['mach','사출기'],S.stageDone&&!(S.biz&&S.biz.film)?['ext','압출기']:0,S.stage2Done?['clean','청정실']:0,['mold','금형'],S.stage4Done?['forge','단조']:0,S.stage6Done?['kiln','가마']:0,S.stage7Done?['asm','조립']:0,S.stage9Done?['ai','인공지능']:0,S.stage4Done?['lab','연구소']:0,S.stage5Done?['def','보안']:0,['stock','창고']].filter(Boolean);}
 function subsFor(t){if(t==='factory')return subList();
   if(t==='people')return [['staff','직원'],['hire','면접'],['gwan','관상 수첩']].concat(internTab()?[['intern','인턴']]:[]);
   if(t==='books'){const L=[...(finJobs().length?[['todo','할 일']]:[]),['pl','손익'],['bs','재산'],['bank','은행']];if(investOpen()||S.stage5Done)L.push(['inv','투자 · 상장']);if(S.stageDone)L.push(['crisis','위기 넘기기']);return L;}return [];}
@@ -1594,8 +1773,9 @@ function factoryHTML(){
     <td>${md?`<span class="good">있음</span>${md.q!=null?` <span class="small ${md.q>=90?'good':md.q>=80?'mute':'bad'}">${Math.round(md.q)}점</span>`:''}${md.cav===2?' <span class="pill acc">두 칸</span>':''}${md.q!=null&&md.q<80?` <button class="btn sm" data-act="fixMold" data-id="${p}">고치기 ${won(fixCost(p))}</button>`:''}`:`${P.ownMold?'<span class="small mute">직접 깎아야 해요</span>':`<button class="btn sm" data-act="buyMold" data-id="${p}">맞추기 ${won(moldCost(p))}</button>`}`}</td></tr>`;}).join('')}
   </table></details></section>`;if(S.stage3Done)h+=shopSecHTML();}
   else if(sub==='forge')h+=forgeSecHTML(c);
-  else if(sub==='kiln')h+=kilnSecHTML(c)+artSecHTML();
+  else if(sub==='kiln')h+=kilnSecHTML(c)+artSecHTML()+awSecHTML();
   else if(sub==='lab')h+=labSecHTML();
+  else if(sub==='ai')h+=aiSecHTML();
   else if(sub==='asm')h+=asmSecHTML()+(S.stage8Done?armSecHTML():'');
   else if(sub==='def')h+=defSecHTML();
   else if(sub==='stock')h+=`<section class="sec"><h2>창고 ${hq('stock')}</h2><div class="card">${invHTML()}</div>
@@ -1610,7 +1790,7 @@ function asmSecHTML(){let h=`<section class="sec"><h2>🚚 조립 공장 ${hq('a
     ${cr<need?`<div class="small warn">라인 하나에 조립공 ${LINE_CREW}명이 필요해요. 직원 탭에서 뽑아요.${ac?` (장갑차 라인에 ${ac}명이 먼저 가 있어요)`:''}</div>`:''}
     <div class="row" style="margin-top:6px"><span class="small">생산</span>${['멈춤','반만','가득'].map((t,i)=>`<button class="btn sm ${A.run===i?'pri':''}" data-act="asmRun" data-id="${i}">${t}</button>`).join('')}</div>
     ${Object.keys(MODELS).some(k=>k!=='truck'&&mOpen(k))?Array.from({length:A.lines},(_,i)=>`<div class="row" style="margin-top:6px;gap:4px"><span class="small">라인 ${i+1}</span>${Object.keys(MODELS).filter(mOpen).map(k=>`<button class="btn sm ${lineM(i)===k?'pri':''}" data-act="lineModel" data-id="${i}|${k}">${MODELS[k].ico} ${MODELS[k].n}</button>`).join('')}<span class="small mute">한 달 ${Math.round(lineCap(i)*10)/10}대</span></div>`).join(''):''}
-    ${A.lines<MAX_LINE?`<div class="row" style="margin-top:6px">${buyBtns('buyLine','조립 라인 하나 더',ASM_LINE,'늘리기')}</div>`:''}</div>`;
+    ${A.lines<MAX_LINE?`<div class="row" style="margin-top:6px">${buyBtns('buyLine','조립 라인 하나 더',ASM_LINE,'늘리기')}</div><div class="small mute">라인 ${A.lines}/${MAX_LINE}개 · 하나 늘리면 조립공 ${LINE_CREW}명 더 필요해요</div>`:`<div class="small mute" style="margin-top:6px">조립 라인은 ${MAX_LINE}개가 최대예요.</div>`}</div>`;
   h+=`<div class="card" style="margin-top:8px"><b>부품 어디서 받을까</b> <span class="small mute">바깥 82점 · 자회사 20% 싸요 · 우리 공장 40% 싸요</span>`;
   PARTS.forEach(P=>{const cur=partInfo(P);const sbA=partSubAny(P),sb=partSub(P);const ownOk=P.own();
     const btn=(src,label,ok,extra)=>`<button class="btn sm ${cur.src===src?'pri':''}" data-act="asmSrc" data-id="${P.k}|${src}" ${ok?'':'disabled'}>${label}</button>${extra||''}`;
@@ -1653,7 +1833,7 @@ function armSecHTML(){let h=`<section class="sec"><h2>🪖 장갑차 ${hq('arm')
     ${A.susp&&A.susp>S.month?`<div class="small bad">보안 사고로 ${A.susp-S.month}달 동안 조립이 멈춰 있어요</div>`:''}
     ${cap*C.months<C.qty-C.done?'<div class="small bad">이대로면 기한을 못 지켜요. 조립공을 채우거나 라인을 늘려요.</div>':''}
     <div class="small bad">못 지키면 위약금 ${won((C.qty-C.done)*C.price*.5)}</div>`;}
-  h+=`<div class="row" style="margin-top:6px">${A.lines<ARM_MAXL?buyBtns('buyArmLine','장갑차 라인 하나 더',ARM_LINE,'늘리기'):''}</div></div>`;
+  h+=`<div class="row" style="margin-top:6px">${A.lines<ARM_MAXL?buyBtns('buyArmLine','장갑차 라인 하나 더',ARM_LINE,'늘리기'):`<span class="small mute">장갑차 라인은 ${ARM_MAXL}개가 최대예요.</span>`}</div></div>`;
   h+=`<div class="card" style="margin-top:8px"><div class="row between"><b>장갑차 부품</b><span class="small num">한 대 ${won(uc)} · 품질 <b class="${q>=85?'good':q<75?'bad':''}">${q}점</b></span></div>`;
   APARTS.forEach(P=>{const cur=armInfo(P);const sbA=partSubAny(P),sb=partSub(P);const ownOk=P.own();
     const btn=(src,label,ok)=>`<button class="btn sm ${cur.src===src?'pri':''}" data-act="armSrc" data-id="${P.k}|${src}" ${ok?'':'disabled'}>${label}</button>`;
@@ -2796,7 +2976,7 @@ function booksHTML(){
   h+=`<section class="sec"><h2>지난달 손익 <small>${L?dateKo(L.m):'아직 한 달도 안 지났어요'}</small>${hq('pl')}</h2>`;
   if(L){const rows=[['매출 (납품한 만큼)',L.rev,1],['팔린 제품의 재료비',-L.cogs],['불량으로 버린 재료',-L.scrap],['전기료',-L.power],['월급',-L.wage],['잔업 · 밤 근무 수당',-(L.otpay||0)],['창고 월세',-L.rent],
       ['감가상각 (기계·금형 값을 나눠서 비용 처리)',-L.dep],['대출 이자 · 할부 이자',-L.interest],['시운전 비용',-L.test],['구인 광고비',-L.ad],
-      ['정비 · 수리비',-L.maint-L.repair],['위약금',-L.penalty],['떼인 외상값 (거래처 부도)',-(L.baddebt||0)],['법인세',-(L.tax||0)],['도난 · 횡령 손실',-L.theft],['연구비 (우리 몫)',-(L.resc||0)],['기타',-L.misc],['떨이로 판 돈',L.dumpRev||0],['사업 판 이익 (판 값 − 장부값)',L.gain||0],['자회사 배당',L.subInc||0],['해외 법인 이익',L.brInc||0],['정부 지원금',L.grant||0],['특허료',L.royalty||0],['상표 사용료 (자회사)',L.brand||0],['환급 · 고철 판 돈',L.refund||0],['장비 판 손실 (판 값 − 장부값)',L.equip||0],['투자 수익 (오르내림 포함)',L.invest||0],['떨이 · 폐기한 재고의 재료비',-(L.writeOff||0)],['폐기물 처리비',-(L.disposal||0)]].filter(r=>r[1]!==0||r[2]);
+      ['정비 · 수리비',-L.maint-L.repair],['위약금',-L.penalty],['떼인 외상값 (거래처 부도)',-(L.baddebt||0)],['법인세',-(L.tax||0)],['도난 · 횡령 손실',-L.theft],['연구비 (우리 몫)',-(L.resc||0)],['기타',-L.misc],['떨이로 판 돈',L.dumpRev||0],['🔨 경매 낙찰',L.auction||0],['사업 판 이익 (판 값 − 장부값)',L.gain||0],['자회사 배당',L.subInc||0],['해외 법인 이익',L.brInc||0],['정부 지원금',L.grant||0],['특허료',L.royalty||0],['상표 사용료 (자회사)',L.brand||0],['환급 · 고철 판 돈',L.refund||0],['장비 판 손실 (판 값 − 장부값)',L.equip||0],['투자 수익 (오르내림 포함)',L.invest||0],['떨이 · 폐기한 재고의 재료비',-(L.writeOff||0)],['폐기물 처리비',-(L.disposal||0)]].filter(r=>r[1]!==0||r[2]);
     h+=`<div class="card tbl"><table>${rows.map(r=>`<tr><td>${r[0]}</td><td class="r num ${r[1]<0?'bad':''}">${won(r[1])}</td></tr>`).join('')}
       <tr><td><b>이번 달 이익</b></td><td class="r num"><b class="${L.profit>=0?'good':'bad'}">${won(L.profit)}</b></td></tr>
       <tr><td class="mute">실제로 통장에서 바뀐 돈</td><td class="r num ${L.cashEnd-L.cashStart>=0?'good':'bad'}">${won(L.cashEnd-L.cashStart)}</td></tr></table>
@@ -2813,7 +2993,7 @@ function booksHTML(){
   // 재무상태표
   const recv=S.recv.reduce((a,r)=>a+r.amount,0);
   const invV=Object.keys(S.inv).reduce((a,k)=>a+(S.inv[k].val||0),0);
-  const mach=S.machines.concat(S.ext||[],S.clean?[S.clean]:[],S.cnc||[],S.shop?[S.shop]:[],S.forge?[S.forge]:[],S.lab?[S.lab]:[],S.secZone?[S.secZone]:[],S.kiln?[S.kiln]:[],S.asm?[S.asm]:[],S.arm?[S.arm]:[],(S.stored||[]).map(x=>x.m)).reduce((a,m)=>a+m.book,0);const molds=Object.values(S.molds).reduce((a,m)=>a+m.book,0)+Object.keys(S.wip||{}).filter(k=>k[0]!=='o').reduce((a,k)=>a+S.wip[k].spent,0);
+  const mach=S.machines.concat(S.ext||[],S.clean?[S.clean]:[],S.cnc||[],S.shop?[S.shop]:[],S.forge?[S.forge]:[],S.lab?[S.lab]:[],S.secZone?[S.secZone]:[],S.kiln?[S.kiln]:[],S.asm?[S.asm]:[],S.arm?[S.arm]:[],aiAssets(),(S.stored||[]).map(x=>x.m)).reduce((a,m)=>a+m.book,0);const molds=Object.values(S.molds).reduce((a,m)=>a+m.book,0)+Object.keys(S.wip||{}).filter(k=>k[0]!=='o').reduce((a,k)=>a+S.wip[k].spent,0);
   const subsV=(S.subs||[]).reduce((a,x)=>a+x.book+(x.owed||0),0);
   const assets=S.cash+recv+invV+mach+molds+subsV+portV()+S.deposit;const pay=payNow();const inst=instNow();const equity=worth().equity;
   h+=`<section class="sec"><h2>지금 회사 재산 <small>재무상태표</small>${hq('bs')}</h2><div class="grid g2">
@@ -3010,6 +3190,11 @@ function act(a,id,el){
   case 'otToggle':S.ot=!S.ot;toast(S.ot?'잔업을 켰어요. 생산직이 하루 12시간 일해요. 수당이 나가고 피곤해서 불량이 조금 늘어요.':'잔업을 껐어요. 하루 8시간만 일해요.');render();break;
   case 'buyAsm':{if(S.asm||!S.stage7Done)break;if(!payEquip('조립 공장',ASM_COST,id))break;S.asm={name:'조립 공장',cost:ASM_COST,book:ASM_COST,lines:1,run:2,price:1,stock:0,src:{}};
     toast('조립 공장을 지었어요! 조립공을 뽑고 부품을 어디서 받을지 정해요.');render();break;}
+  case 'awNew':{if(S.stage10Done)awOpen();break;}
+  case 'awFire':{awFire();render();break;}
+  case 'awAuc':{awAuction(id);render();break;}
+  case 'aiBuy':{aiBuy(id);render();break;}
+  case 'aiMix':{if(S.ai){S.ai.mix=+id;toast(`파운드리 ${Math.round(+id*100)}%를 우리 칩에 써요.`);}render();break;}
   case 'buyLine':{const A=S.asm;if(!A||A.lines>=MAX_LINE)break;if(!payEquip('조립 라인',ASM_LINE,id))break;A.lines++;A.cost+=ASM_LINE;A.book+=ASM_LINE;toast(`조립 라인이 ${A.lines}개가 됐어요. 조립공이 ${A.lines*LINE_CREW}명 필요해요.`);render();break;}
   case 'asmRun':{if(S.asm){S.asm.run=+id;render();}break;}
   case 'tPrice':{if(S.asm){S.asm.price=+id;S.asm.mp=S.asm.mp||{};S.asm.mp.truck=+id;render();}break;}
@@ -3553,7 +3738,7 @@ function endMonth(){
   fin.cogs=Math.round(fin.cogs);
   if(hasTech('energy'))fin.power=Math.round(fin.power*(1-.2*techF('energy')));if(S.loc==='rural')fin.power=Math.round(fin.power*.9);if(S.green)fin.power=Math.round(fin.power*.9);fin.power=Math.round(fin.power*(S.powerF||1));
   S.cash-=fin.matSpent+fin.power+fin.wage+(fin.otpay||0)+fin.rent+fin.interest;
-  S.machines.concat(S.ext||[],S.clean?[S.clean]:[],S.cnc||[],S.shop?[S.shop]:[],S.forge?[S.forge]:[],S.lab?[S.lab]:[],S.secZone?[S.secZone]:[],S.kiln?[S.kiln]:[],S.asm?[S.asm]:[],S.arm?[S.arm]:[],(S.stored||[]).map(x=>x.m)).forEach(m=>{const d=Math.min(m.book,Math.round(m.cost/60));m.book-=d;fin.dep+=d;});
+  S.machines.concat(S.ext||[],S.clean?[S.clean]:[],S.cnc||[],S.shop?[S.shop]:[],S.forge?[S.forge]:[],S.lab?[S.lab]:[],S.secZone?[S.secZone]:[],S.kiln?[S.kiln]:[],S.asm?[S.asm]:[],S.arm?[S.arm]:[],aiAssets(),(S.stored||[]).map(x=>x.m)).forEach(m=>{const d=Math.min(m.book,Math.round(m.cost/60));m.book-=d;fin.dep+=d;});
   Object.values(S.molds).forEach(md=>{const d=Math.min(md.book,Math.round(md.cost/24));md.book-=d;fin.dep+=d;});
   // 5) 사람 소식
   const fresh=S.staff.slice();
@@ -3588,7 +3773,7 @@ function endMonth(){
     if(S.lab.prog[r.k]>=r.need){S.lab.cur=null;S.lab.fund=null;const o=resOdds();let x=Math.random(),t=0;while(t<3&&x>o[t]){x-=o[t];t++;}
       if(t===0){S.lab.prog[r.k]=Math.round(r.need*.4);R.news.push({text:`<span class="bad">💥 쪽박! "${r.n}" 연구가 실패했어요.</span> 배운 게 있어서 40%부터 다시 할 수 있어요.`});}
       else{const v0=resVis().length;S.tech=S.tech||{};S.tech[r.k]=t;const nv=resVis().length-v0;const roy=t>=2?Math.round(r.need*PAT_PT*(r.roy||1)*(t===3?2.5:1)):0;if(roy)S.royalty=(S.royalty||0)+roy;
-        {const md=Object.keys(MODELS).find(k=>MODELS[k].tech===r.k);if(md)R.news.push({text:`<span class="acc">${MODELS[md].ico} 새 차 "${MODELS[md].n}"을 조립할 수 있어요!</span> 공장 탭 → 조립에서 라인마다 차 종류를 골라요.${roy?' 다른 회사도 이 기술을 쓰고 싶어서 특허료를 내요.':''}`});}
+        {const md=Object.keys(MODELS).find(k=>MODELS[k].tech===r.k);if(md)R.news.push({text:`<span class="acc">${MODELS[md].ico} 새 ${MODELS[md].kind||'차'} "${MODELS[md].n}"${jo(MODELS[md].n,'을','를').slice(-1)} 조립할 수 있어요!</span> 공장 탭 → 조립에서 라인마다 차 종류를 골라요.${roy?' 다른 회사도 이 기술을 쓰고 싶어서 특허료를 내요.':''}`});}
         fameAdd(t===3?30:t===2?12:0,r.n+' '+TIER[t].t);R.news.push({text:`<span class="${TIER[t].c}">${TIER[t].ico} ${TIER[t].t}! "${r.n}" 완성!</span> ${r.d}${t===1?' · 효과가 기대보다 약해요 (60%) · 특허는 못 냈어요':t===3?' · 효과 140%!':''}${roy?` · 특허를 내서 매달 특허료 ${won(roy)}`:''}`});if(nv>0)R.news.push({text:`<span class="acc">🔬 연구소에서 새 연구 과제 ${nv}개를 찾아냈어요!</span> 공장 탭 → 연구소`});}}
     else if(f.gov&&S.month>=f.until){f.gov=false;R.news.push({text:`<span class="bad">🏛 정부 과제 "${r.n}" 기한이 지났어요.</span> 정부 지원이 끊겨서 이제 연구비를 우리가 다 내요.`});}}
   if(S.royalty){S.cash+=S.royalty;S.cur.royalty=(S.cur.royalty||0)+S.royalty;}
@@ -3616,6 +3801,7 @@ function endMonth(){
     {const rk=Object.keys(MODELS).filter(k=>k!=='air'&&mOpen(k)).find(k=>{const qq=mQ(k),th=recThr(k),tot=k==='truck'?Math.max(S.totals.trucks||0,(A.mtot||{}).truck||0):((A.mtot||{})[k]||0);return qq<th&&tot>20&&chance((th-qq)/60);});
      if(rk){const M=MODELS[rk];const tot=rk==='truck'?(S.totals.trucks||0):A.mtot[rk];const n=Math.min(tot,200);const cst=Math.round(n*Math.max(5e5,mPrice(rk,mPi(rk))*.012)/1e4)*1e4;S.cash-=cst;S.cur.penalty+=cst;S.rep=Math.max(0,S.rep-5);const f=fameHit(30*(1+mPi(rk)),M.n+' 리콜');
       R.news.push({text:`<span class="bad">🔧 리콜! ${M.n} ${n}대를 불러들여 고쳐야 해요. ${won(cst)} · 평판 −5${mPi(rk)===2?' · 비싸게 판 만큼 손님들 실망이 커요':''}${f?` · 우리를 아는 사람 중 ${bigN(f*1000)}명이 등을 돌렸어요`:''}</span>`});}}}
+  aiMonth(R,fin);awMonth(R);
   // 5-6) 장갑차: 시제품 시험 · 입찰 · 납품
   if(S.arm){const A=S.arm;
     APARTS.forEach(P=>{const s0=A.src[P.k];if(s0==='sub'&&!partSub(P)){A.src[P.k]='out';R.news.push({text:`<span class="warn">장갑차 ${P.n}을 대 주던 자회사가 멈춰서 바깥에서 사 와요.</span>`});}
@@ -3791,7 +3977,7 @@ function endMonth(){
   if(S.rep>50)S.rep--; // 손님은 금방 잊어요
   // 7) 장부
   const cu=S.cur;
-  const profit=fin.rev-fin.cogs-fin.scrap-fin.power-fin.wage-(fin.otpay||0)-fin.rent-fin.dep-fin.interest-cu.test-cu.ad-cu.maint-cu.repair-cu.penalty-cu.theft-cu.misc-(cu.resc||0)-(cu.tax||0)-(cu.baddebt||0)+(cu.gain||0)+(cu.subInc||0)+(cu.brInc||0)+(cu.grant||0)+(cu.invest||0)+(cu.royalty||0)+(cu.brand||0)+(cu.refund||0)+(cu.equip||0)+(cu.dumpRev||0)-(cu.writeOff||0)-(cu.disposal||0);
+  const profit=fin.rev-fin.cogs-fin.scrap-fin.power-fin.wage-(fin.otpay||0)-fin.rent-fin.dep-fin.interest-cu.test-cu.ad-cu.maint-cu.repair-cu.penalty-cu.theft-cu.misc-(cu.resc||0)-(cu.tax||0)-(cu.baddebt||0)+(cu.gain||0)+(cu.subInc||0)+(cu.brInc||0)+(cu.grant||0)+(cu.invest||0)+(cu.royalty||0)+(cu.brand||0)+(cu.refund||0)+(cu.equip||0)+(cu.dumpRev||0)+(cu.auction||0)-(cu.writeOff||0)-(cu.disposal||0);
   // 7-2) 직원 만족도 · 이직
   {const cw=crew();S.staff.forEach(s=>{const f=[];if(s.sat==null)s.sat=60;
     const fair=ROLE[s.role].base+(s.traits.skill-50)*15000;const r=s.salary/fair;
@@ -3900,11 +4086,11 @@ function showReport(R,fin,profit,emergency,stage,cashStart){
     ${n.choice&&S.staff.find(x=>x.id===n.choice)?`<div class="row" style="margin-top:6px"><button class="btn sm red" data-act="fireR" data-id="${n.choice}">해고하기</button><button class="btn sm" data-act="keepR" data-id="${n.choice}">한 번 봐주기</button></div>`:''}</div></div>`).join('')+'</div>';}
   if(stage===8)h+=`<div class="guide" style="margin-top:14px"><b class="acc">8단계 완료!</b><p class="small" style="margin:6px 0 0">우리 상표 트럭이 길거리에 굴러다녀요! 군에서 "트럭 만드는 회사가 장갑차도 만들어 볼래요?" 하고 연락이 왔어요.</p>
     <p class="small" style="margin:6px 0 0"><b>9단계 "장갑차"가 열렸어요.</b> 공장 탭 → 조립 아래에 장갑차 라인을 지어요. 시제품으로 군 시험을 통과하고 입찰에 붙어야 해요. 단조 공장을 자회사로 넘기면 차축 · 차체를 대 줘요 (사업 지도 탭 → 사업 정리)</p></div>`;
-  if(stage===9)h+=`<div class="guide" style="margin-top:14px"><b class="acc">9단계 완료!</b><p class="small" style="margin:6px 0 0">우리 장갑차가 국군의 날 행진에 나왔어요! 한결 반도체에서 "청정실 · 정밀 금형 · 세라믹을 다 가진 회사는 드물어요" 하고 연락이 왔어요.</p>
+  else if(stage===9)h+=`<div class="guide" style="margin-top:14px"><b class="acc">9단계 완료!</b><p class="small" style="margin:6px 0 0">우리 장갑차가 국군의 날 행진에 나왔어요! 한결 반도체에서 "청정실 · 정밀 금형 · 세라믹을 다 가진 회사는 드물어요" 하고 연락이 왔어요.</p>
     <p class="small" style="margin:6px 0 0"><b>10단계 "반도체 부품"이 열렸어요.</b> 공장 탭 → 청정실에서 초청정실로 올리고, 품질 인증 · 품질팀 2명을 갖춰 협력사 심사를 받아요. 새 재료 피크 · 정전기 방지 수지가 열렸어요. 반도체는 호황 · 불황이 크게 오가요!</p></div>`;
-  if(stage===10)h+=`<div class="guide" style="margin-top:14px"><b class="acc">10단계 완료!</b><p class="small" style="margin:6px 0 0">우리 부품 없이는 반도체 공장이 안 돌아가요! 동네 떡집 용기에서 시작한 작은 공장이 나라를 대표하는 소재 · 부품 회사가 됐어요.</p>
+  else if(stage===10)h+=`<div class="guide" style="margin-top:14px"><b class="acc">10단계 완료!</b><p class="small" style="margin:6px 0 0">우리 부품 없이는 반도체 공장이 안 돌아가요! 동네 떡집 용기에서 시작한 작은 공장이 나라를 대표하는 소재 · 부품 회사가 됐어요.</p>
     <p class="small" style="margin:6px 0 0"><b>11단계 "도자기"가 열렸어요.</b> 기술의 정점에 올랐으니, 이제 그릇에 예술을 담아요. 신나 호텔에서 하얀 식기를 부탁했어요. 공장 탭 → 가마에서 새 재료 백자토 · 청자토로 구워요.${!handedOff()?' <span class="good">🦄 아무 사업도 떼어 내지 않고 여기까지 왔어요!</span>':''}</p></div>`;
-  if(stage===11)h+=`<div class="guide" style="margin-top:14px"><b class="acc">11단계 완료! 🏺</b><p class="small" style="margin:6px 0 0">떡집 용기를 찍던 작은 공장이 반도체를 거쳐 달항아리를 빚는 회사가 됐어요. 기술의 정점에서 예술을 담았어요. 사장님, 그동안 정말 고생 많으셨어요!</p></div>`;
+  else if(stage===11)h+=`<div class="guide" style="margin-top:14px"><b class="acc">11단계 완료! 🏺</b><p class="small" style="margin:6px 0 0">떡집 용기를 찍던 작은 공장이 반도체를 거쳐 달항아리를 빚는 회사가 됐어요. 기술의 정점에서 예술을 담았어요. 사장님, 그동안 정말 고생 많으셨어요!</p></div>`;
   else if(stage===7)h+=`<div class="guide" style="margin-top:14px"><b class="acc">7단계 완료!</b><p class="small" style="margin:6px 0 0">소결 기술까지 손에 넣었어요. 이제 부품만 파는 회사가 아니라 <b>우리 이름을 단 완제품</b>을 만들 때예요.</p>
     <p class="small" style="margin:6px 0 0"><b>8단계 "우리 상표 완제품"이 열렸어요.</b> 공장 탭 → 조립에서 조립 공장을 지어요. 큰돈이 들어서 상장이나 새 주식 팔기로 모으면 좋아요. 부품은 자회사에 제안해서 받아 와요!</p></div>`;
   else if(stage===6)h+=`<div class="guide" style="margin-top:14px"><b class="acc">6단계 완료!</b><p class="small" style="margin:6px 0 0">보안 인증 실적을 손에 넣었어요. 든든 방탄에서 "세라믹 방탄판을 구워 볼 생각 없으세요?" 하고 물어 왔어요.</p>
