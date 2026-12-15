@@ -329,7 +329,7 @@ PROD.gear={name:'변속기 기어',need:'tough',w:4,cap:10000,price:1500,thick:t
 PROD.bolt={name:'바퀴 볼트',need:'tough',w:1,cap:40000,price:320,thick:false,mold:6000000,auto:true,forge:true};
 PROD.flens={name:'김 안 서리는 렌즈',need:'clear',w:2.1,cap:14000,price:1700,thick:true,mold:15000000,auto:true,ownMold:true,tech:'flens'};
 PROD.brkt={name:'받침 쇠',need:'cheapm',w:2,cap:30000,price:400,thick:false,mold:5000000,auto:true,forge:true};
-const FORGE_COST=70000000, FORGE_RENT=1500000, PRESS_COST=40000000, MAX_PRESS=3, FORGE_EXT_COST=50000000, FORGE_EXT_RENT=700000, MAX_FORGE_EXT=2, FORGE_POWER=800000, GOAL5_UNITS=800000, GOAL5_REP=80;
+const FORGE_COST=70000000, FORGE_RENT=1500000, PRESS_COST=40000000, MAX_PRESS=3, FORGE_EXT_COST=50000000, FORGE_EXT_RENT=700000, MAX_FORGE_EXT=2, FORGE_POWER=2000000, GOAL5_UNITS=800000, GOAL5_REP=80;
 const kindOf=p=>PROD[p].tf?'tf':PROD[p].forge?'forge':PROD[p].cer?'cip':'inj';
 const matOpen=k=>{const M=MAT[k];return !M.metal&&!M.powder&&!M.cer&&(!M.late||(M.late===4?!!S.stage4Done:M.late===10?!!S.stage9Done:!!S.stage2Done));};
 function autoOffer(){return{id:nid(),cust:'다온 부품',prod:'lens',qty:30000,price:1000,months:5,terms:2,need:'clear',
@@ -559,7 +559,7 @@ const AIR_CERT=5e9;
 const mOpen=k=>!MODELS[k].tech||hasTech(MODELS[k].tech);
 const lineM=i=>{const A=S.asm;const k=(A.lm||[])[i]||'truck';return mOpen(k)?k:'truck';};
 const mPi=k=>{const A=S.asm;return A.mp&&A.mp[k]!=null?A.mp[k]:k==='truck'?(A.price!=null?A.price:1):1;};
-const mPrice=(k,i)=>k==='truck'?tPrice(i):MODELS[k].price[i];
+const mPrice=(k,i)=>Math.round((k==='truck'?tPrice(i):MODELS[k].price[i])*ageF('m_'+k));
 const mCost=k=>Math.round(truckCost()*MODELS[k].cost);
 const mQ=k=>truckQ()-(k==='air'?6:k==='bus'?2:0);
 function mDem(k){const A=S.asm;const M=MODELS[k];const q=mQ(k);
@@ -835,7 +835,7 @@ const vendOdds=()=>clamp(.45+.08*(qcTeam().length-2)+(S.smart?.05:0)+(fameLv()>=
 // 인공지능 반도체 (연구 갈래): 칩 쌓기 → 파운드리 → 액침 냉각 → 우리 인공지능 칩 → 데이터센터. 근본은 반도체 회사예요
 const PKG_COST=3e10, PKG_MAX=3, PKG_CAP=20000, PKG_PRICE=300000, PKG_UNIT=190000, PKG_RENT=5e8;
 const FAB_COST=1e11, FAB_LINE=5e10, FAB_MAX=3, FAB_CAP=2000, FAB_PRICE=8e6, FAB_UNIT=3e6, FAB_RENT=1e9, FAB_POWER=1.5e9;
-const AICHIP_W=2.4e7, AI_DEM=500, DC_COST=1.5e11, DC_MAX=3, DC_FILL=300, DC_REV=1.6e10, DC_POWER=6e9, DC_RENT=1e9;
+const AICHIP_W=1.4e7, AI_DEM=500, DC_COST=1.5e11, DC_MAX=3, DC_FILL=300, DC_REV=1.0e10, PKG_LAB=3e8, FAB_LAB=2e9, DSN_LAB=5e9, DC_LAB=5e8, DC_POWER=6e9, DC_RENT=1e9;
 const aiOpen=()=>!!S.stage9Done;
 const aiCool=()=>(hasTech('immerse')?1-.4*techF('immerse'):1)*(hasTech('thermo')?1-.15*techF('thermo'):1);
 const aiTrend=()=>1+Math.min(1,Math.max(0,S.month-(S.aiT0||S.month))/60); // 인공지능 붐: 5년 동안 두 배까지
@@ -857,8 +857,10 @@ function aiMonth(R,fin){const A=S.ai;if(!A)return;const news=[];let rev=0,cogs=0
   if(A.chips>0&&hasTech('aichip')){const dem=Math.round(AI_DEM*(1+.35*fameLv())*aiTrend()*rnd(80,120)/100);const sold=Math.min(dem,Math.floor(A.chips));
     const r=Math.round(sold*AICHIP_W*fameP());A.chips-=sold;rev+=r;A.sold=(A.sold||0)+sold;if(sold){news.push(`🧠 우리 인공지능 칩 ${sold}장어치 판매 → ${won(r)}${A.chips>0?` · 남은 칩 ${Math.floor(A.chips)}장어치`:''}`);fameAdd(sold*.05,'인공지능 칩');}}
   pw=Math.round(pw*aiCool());
-  S.cash+=rev-cogs-pw;fin.rev+=rev;fin.cogs+=cogs;fin.power+=pw;S.totals.rev+=rev;S.totals.semiRev=(S.totals.semiRev||0)+rev;S.totals.aiRev=(S.totals.aiRev||0)+rev;
-  if(news.length)R.news.push({text:`<b>💾 인공지능 반도체</b> · 매출 ${won(rev)} · 재료 ${won(cogs)} · 전기 ${won(pw)}${hasTech('immerse')||hasTech('thermo')?` (−${Math.round((1-aiCool())*100)}%)`:''}<br><span class="small">${news.join('<br>')}</span>`});}
+  // 엔지니어 · 설계팀 인건비: 반도체는 사람이 많이 들어요
+  const lab=(A.pkg?PKG_LAB*A.pkg.lines:0)+(A.fab?FAB_LAB*A.fab.lines:0)+(A.fab&&hasTech('aichip')&&(A.mix||0)>0?DSN_LAB:0)+(A.dc?DC_LAB*A.dc.lines:0);fin.wage+=lab;
+  S.cash+=rev-cogs-pw-lab;fin.rev+=rev;fin.cogs+=cogs;fin.power+=pw;S.totals.rev+=rev;S.totals.semiRev=(S.totals.semiRev||0)+rev;S.totals.aiRev=(S.totals.aiRev||0)+rev;
+  if(news.length)R.news.push({text:`<b>💾 인공지능 반도체</b> · 매출 ${won(rev)} · 재료 ${won(cogs)} · 엔지니어 인건비 ${won(lab)} · 전기 ${won(pw)}${hasTech('immerse')||hasTech('thermo')?` (−${Math.round((1-aiCool())*100)}%)`:''}<br><span class="small">${news.join('<br>')}</span>`});}
 function aiSecHTML(){if(!aiOpen())return '';const A=S.ai||{};const lk=(k,t)=>hasTech(k)?'':`<div class="small mute">🔒 연구소에서 "${(RES.find(r=>r.k===k)||{}).n}" 연구를 끝내면 ${t}</div>`;
   let h=`<section class="sec"><h2>💾 인공지능 반도체</h2><div class="guide small">반도체 부품을 대던 우리가 이제 칩을 직접 다뤄요. 연구소 → <b>인공지능 반도체</b> 갈래를 차례로 연구하면 하나씩 열려요. 초청정실이 있어야 지을 수 있어요.</div>`;
   const ucl=S.ucl?'':'<div class="small warn">초청정실이 있어야 지어요 (청정실 칸에서 올려요)</div>';
@@ -905,7 +907,7 @@ PROD.plate={name:'방탄 조끼 판',need:'light',w:2.5,cap:600,price:90000,thic
 PROD.vplate={name:'차량 방탄판',need:'armor',w:8,cap:300,price:160000,thick:true,mold:25000000,cer:true};
 PROD.mpart={name:'총기 작은 부품',need:'mim',w:1,cap:20000,price:2500,thick:false,mold:15000000,mim:true};
 PROD.surg={name:'수술 가위 날',need:'mim',w:.8,cap:25000,price:1800,thick:false,mold:12000000,mim:true};
-const KILN_COST=80000000, KILN_RENT=1200000, KILN_POWER=1000000, CIP_COST=50000000, MAX_CIP=2, KILN_EXT_COST=60000000, KILN_EXT_RENT=800000, MAX_KILN_EXT=2, MIM_UP=10000000, GOAL7_REV=3000000000, GOAL7_REP=85;
+const KILN_COST=80000000, KILN_RENT=1200000, KILN_POWER=3000000, CIP_COST=50000000, MAX_CIP=2, KILN_EXT_COST=60000000, KILN_EXT_RENT=800000, MAX_KILN_EXT=2, MIM_UP=10000000, GOAL7_REV=3000000000, GOAL7_REP=85;
 function armorOffer(){return{id:nid(),cust:'든든 방탄',prod:'plate',qty:1500,price:95000,months:6,terms:2,need:'light',
   hint:'병사가 하루 종일 입는 조끼에 넣어요. 가볍고 아주 단단해야 해요.',story:true,strict:true,def:true,keep:true};}
 const ZONES=[['공급부','알갱이를 밀어 넣어요'],['압축부','여기서 다 녹여요'],['계량부','고르게 섞어 보내요'],['다이','얇게 펴서 불어요']];
@@ -1711,8 +1713,8 @@ function render(){
 function forecastHTML(){const c=crew();let u=0,unk=0,rl=0;S.machines.forEach((m,i)=>{const p=machinePlan(i,c);if(!p.ok)return;if(tried(m.job))u+=p.units;else unk++;});
   (S.ext||[]).forEach((e,k)=>{const p=extPlan(k,c);if(!p.ok)return;if(tried(e.job))rl+=p.units;else unk++;});
   const wage=S.staff.reduce((a,s)=>a+s.salary,0)+internWage();
-  const fixed=rentNow()+wage+Math.round(S.loan*rateNow())+instMonthly();
-  return `이번 달 예상 생산 <b class="num">${ea(u)}</b>${rl?` · <b class="num">${rl.toLocaleString()}롤</b>`:''}${unk?` <span class="warn">+ 시운전 안 한 기계 ${unk}대</span>`:''}<br>고정으로 나갈 돈 <b class="num">${won(fixed)}</b> <span class="small">(월세 · 월급 · 이자${S.inst&&S.inst.length?' · 할부':''})</span>${taxDue()?` · <span class="warn">법인세 ${won(taxDue())}</span>`:''}`;}
+  const fixed=rentNow()+wage+ovhNow(wage)+facPower()+Math.round(S.loan*rateNow())+instMonthly();
+  return `이번 달 예상 생산 <b class="num">${ea(u)}</b>${rl?` · <b class="num">${rl.toLocaleString()}롤</b>`:''}${unk?` <span class="warn">+ 시운전 안 한 기계 ${unk}대</span>`:''}<br>고정으로 나갈 돈 <b class="num">${won(fixed)}</b> <span class="small">(월세 · 월급 · 보험 · 관리비 · 설비 전기 · 이자${S.inst&&S.inst.length?' · 할부':''})</span>${taxDue()?` · <span class="warn">법인세 ${won(taxDue())}</span>`:''}`;}
 
 function introHTML(){const has=loadSave();
   return `<div class="wrap intro"><div class="card">
@@ -2386,7 +2388,17 @@ const rateNow=()=>Math.max(.002,RATE-(S.rateCut||0)-fameLv()*.0003-(govRateOn()?
 const staffById=id=>S.staff.find(x=>x.id===id);
 function satAdd(s,v,why){s.sat=clamp((s.sat==null?60:s.sat)+v,0,100);s.ev=(s.ev||[]).concat([[v,why]]);}
 const satFace=v=>v>=70?'😊':v>=40?'😐':'😠';
-function applyCut(){S.offers.forEach(o=>{if(!o.cut&&S.custCut&&S.custCut[o.cust]){o.price=Math.round(o.price*S.custCut[o.cust]);o.cut=1;}if(!o.rvd&&!o.story&&PROD[o.prod]){o.rvd=1;o.price=Math.round(o.price*fameP()*rvMult(o.prod)*specP(o.prod)*(o.exp&&luxHas('yacht')?1.03:1)*(!o.exp&&luxHas('home')?1.03:1)*(o.exp&&brOn('busan')?1.02:1)*(o.exp&&brOn('us')?1.05:1)*(PROD[o.prod].art&&luxHas('art')?1.05:1));const qm=offQ(o.prod);if(qm>1){o.qty=Math.round(o.qty*qm/10)*10;o.months=Math.max(o.months,Math.ceil(o.qty/(PROD[o.prod].cap*1.5))+1);}if(PROD[o.prod].semi){const c=semiCyc();o.qty=Math.max(100,Math.round(o.qty*c/100)*100);o.price=Math.round(o.price*(.9+.1*c));o.months=Math.max(o.months,Math.ceil(o.qty/(PROD[o.prod].cap*1.5))+1);}}});}
+// 규모 따라 커지는 비용: 설비 전기 · 유지보수 · 관리비 · 경쟁으로 단가 하락 (현실 회사 이익률에 맞춰요)
+const CLEAN_POWER=2e7, CLEAN_EXT_POWER=5e6, UCL_POWER=1.5e8, ASM_POWER=1e7, ARM_POWER=2e7, MAINT_RATE=.0015, WELF_RATE=[.03,.1,.15,.18], OFFICE_RATE=[0,.01,.02,.03], LIST_FEE=3e7, SEC_FEE=2e7, VEND_FEE=5e7;
+const facPower=()=>(cleanOn()?CLEAN_POWER+CLEAN_EXT_POWER*cleanExt():0)+(S.ucl?UCL_POWER:0)+(S.asm?ASM_POWER*S.asm.lines*[0,.5,1][S.asm.run]:0)+(S.arm?ARM_POWER*S.arm.lines:0);
+const dutyFee=()=>(S.ipo?LIST_FEE:0)+(S.secure?SEC_FEE:0)+(S.vendor?VEND_FEE:0);
+// 4대 보험 · 퇴직금 (월급의 3~18%, 회사가 클수록) + 사무 · 관리직 인건비 (회사가 크면 매출의 1~3%) + 상장 · 방산 · 반도체 의무 비용
+const ovhParts=w=>{const L=Math.min(3,sizeLv());return {welf:Math.round(w*WELF_RATE[L]),office:Math.round(avgRev()*OFFICE_RATE[L]),duty:dutyFee()};};
+const ovhNow=w=>{const o=ovhParts(w);return o.welf+o.office+o.duty;};
+// 같은 제품을 2년 넘게 팔면 경쟁사가 따라와서 해마다 5%씩, 최대 30%까지 값이 내려가요
+const ageF=k=>{const f=S.pFirst&&S.pFirst[k];if(f==null)return 1;const y=(S.month-f)/12;return y<2?1:Math.max(.7,1-.05*(y-2));};
+const ageMark=k=>{S.pFirst=S.pFirst||{};if(S.pFirst[k]==null)S.pFirst[k]=S.month;};
+function applyCut(){S.offers.forEach(o=>{if(!o.cut&&S.custCut&&S.custCut[o.cust]){o.price=Math.round(o.price*S.custCut[o.cust]);o.cut=1;}if(!o.rvd&&!o.story&&PROD[o.prod]){o.rvd=1;if(!PROD[o.prod].semi&&!PROD[o.prod].art)ageMark(o.prod);o.price=Math.round(o.price*(PROD[o.prod].semi||PROD[o.prod].art?1:ageF(o.prod))*fameP()*rvMult(o.prod)*specP(o.prod)*(o.exp&&luxHas('yacht')?1.03:1)*(!o.exp&&luxHas('home')?1.03:1)*(o.exp&&brOn('busan')?1.02:1)*(o.exp&&brOn('us')?1.05:1)*(PROD[o.prod].art&&luxHas('art')?1.05:1));const qm=offQ(o.prod);if(qm>1){o.qty=Math.round(o.qty*qm/10)*10;o.months=Math.max(o.months,Math.ceil(o.qty/(PROD[o.prod].cap*1.5))+1);}if(PROD[o.prod].semi){const c=semiCyc();o.qty=Math.max(100,Math.round(o.qty*c/100)*100);o.price=Math.round(o.price*(.9+.1*c));o.months=Math.max(o.months,Math.ceil(o.qty/(PROD[o.prod].cap*1.5))+1);}}});}
 function openPool(){return CUST.filter(c=>S.rep>=c.rep&&(!c.exp||fameLv()>=3)&&(!c.film||(S.ext&&S.ext.length))&&(!c.pharma||(S.stage2Done&&cleanOn()))&&(!c.cert||S.cert)&&(!c.auto||S.stage4Done)&&(!c.def||S.secure)&&(!c.s7||S.stage6Done)&&(!c.semi||S.vendor)&&(!c.art||S.stage10Done)&&c.prods.some(p=>!gone(p)));}
 function doSched(k){const A=SCHED.find(x=>x.k===k);if(!A)return;if(!S.schedDone||S.schedDone.m!==S.month)S.schedDone={m:S.month,list:[]};
   const L=S.schedDone.list;if(L.includes(k)||L.length>=schedSlots()||(A.lv&&sizeLv()<A.lv))return;
@@ -2983,7 +2995,7 @@ function booksHTML(){
   h+=`<section class="sec"><h2>지난달 손익 <small>${L?dateKo(L.m):'아직 한 달도 안 지났어요'}</small>${hq('pl')}</h2>`;
   if(L){const rows=[['매출 (납품한 만큼)',L.rev,1],['팔린 제품의 재료비',-L.cogs],['불량으로 버린 재료',-L.scrap],['전기료',-L.power],['월급',-L.wage],['잔업 · 밤 근무 수당',-(L.otpay||0)],['창고 월세',-L.rent],
       ['감가상각 (기계·금형 값을 나눠서 비용 처리)',-L.dep],['대출 이자 · 할부 이자',-L.interest],['시운전 비용',-L.test],['구인 광고비',-L.ad],
-      ['정비 · 수리비',-L.maint-L.repair],['위약금',-L.penalty],['떼인 외상값 (거래처 부도)',-(L.baddebt||0)],['법인세',-(L.tax||0)],['도난 · 횡령 손실',-L.theft],['연구비 (우리 몫)',-(L.resc||0)],['기타',-L.misc],['떨이로 판 돈',L.dumpRev||0],['🔨 경매 낙찰',L.auction||0],['사업 판 이익 (판 값 − 장부값)',L.gain||0],['자회사 배당',L.subInc||0],['해외 법인 이익',L.brInc||0],['정부 지원금',L.grant||0],['특허료',L.royalty||0],['상표 사용료 (자회사)',L.brand||0],['환급 · 고철 판 돈',L.refund||0],['장비 판 손실 (판 값 − 장부값)',L.equip||0],['투자 수익 (오르내림 포함)',L.invest||0],['떨이 · 폐기한 재고의 재료비',-(L.writeOff||0)],['폐기물 처리비',-(L.disposal||0)]].filter(r=>r[1]!==0||r[2]);
+      ['4대 보험 · 퇴직금 · 사무 관리직 · 의무 비용',-(L.ovh||0)],['정비 · 수리비 · 설비 보험',-L.maint-L.repair],['위약금',-L.penalty],['떼인 외상값 (거래처 부도)',-(L.baddebt||0)],['법인세',-(L.tax||0)],['도난 · 횡령 손실',-L.theft],['연구비 (우리 몫)',-(L.resc||0)],['기타',-L.misc],['떨이로 판 돈',L.dumpRev||0],['🔨 경매 낙찰',L.auction||0],['사업 판 이익 (판 값 − 장부값)',L.gain||0],['자회사 배당',L.subInc||0],['해외 법인 이익',L.brInc||0],['정부 지원금',L.grant||0],['특허료',L.royalty||0],['상표 사용료 (자회사)',L.brand||0],['환급 · 고철 판 돈',L.refund||0],['장비 판 손실 (판 값 − 장부값)',L.equip||0],['투자 수익 (오르내림 포함)',L.invest||0],['떨이 · 폐기한 재고의 재료비',-(L.writeOff||0)],['폐기물 처리비',-(L.disposal||0)]].filter(r=>r[1]!==0||r[2]);
     h+=`<div class="card tbl"><table>${rows.map(r=>`<tr><td>${r[0]}</td><td class="r num ${r[1]<0?'bad':''}">${won(r[1])}</td></tr>`).join('')}
       <tr><td><b>이번 달 이익</b></td><td class="r num"><b class="${L.profit>=0?'good':'bad'}">${won(L.profit)}</b></td></tr>
       <tr><td class="mute">실제로 통장에서 바뀐 돈</td><td class="r num ${L.cashEnd-L.cashStart>=0?'good':'bad'}">${won(L.cashEnd-L.cashStart)}</td></tr></table>
@@ -3638,7 +3650,7 @@ function endMonth(){
     R.prod.push({name:e.name,prod:P.name,k:e.job.prod,mat:MAT[e.job.mat].name,units,defects,escaped,broke,rc,rate});
   });
   fin.matSpent=Math.round(fin.matSpent);fin.scrap=Math.round(fin.scrap);S.scrapPool=Math.min(3e7,Math.round((S.scrapPool||0)+fin.scrap*.3));
-  fin.power=100000+Math.round(400000*totalShifts);
+  fin.power=100000+Math.round(400000*totalShifts)+facPower();
   S.machines.forEach((m,i)=>{if(m.kind==='forge'&&machinePlan(i,c).ok)fin.power+=FORGE_POWER;if((m.kind==='cip'||(m.job.prod&&(PROD[m.job.prod].mim||PROD[m.job.prod].cer)))&&machinePlan(i,c).ok)fin.power+=KILN_POWER;});
   S.machines.forEach((m,i)=>{const md=m.job.prod&&S.molds[m.job.prod];if(!md||md.q==null||!machinePlan(i,c).ok)return;const b=md.q;
     md.q=Math.max(40,Math.round((md.q-(md.steel==='mild'?1.5:md.own?.3:.5))*10)/10);
@@ -3744,8 +3756,9 @@ function endMonth(){
   S.haggled=0;
   fin.cogs=Math.round(fin.cogs);
   if(hasTech('energy'))fin.power=Math.round(fin.power*(1-.2*techF('energy')));if(hasTech('thermo'))fin.power=Math.round(fin.power*(1-.1*techF('thermo')));if(S.loc==='rural')fin.power=Math.round(fin.power*.9);if(S.green)fin.power=Math.round(fin.power*.9);fin.power=Math.round(fin.power*(S.powerF||1));
-  S.cash-=fin.matSpent+fin.power+fin.wage+(fin.otpay||0)+fin.rent+fin.interest;
-  S.machines.concat(S.ext||[],S.clean?[S.clean]:[],S.cnc||[],S.shop?[S.shop]:[],S.forge?[S.forge]:[],S.lab?[S.lab]:[],S.secZone?[S.secZone]:[],S.kiln?[S.kiln]:[],S.asm?[S.asm]:[],S.arm?[S.arm]:[],aiAssets(),(S.stored||[]).map(x=>x.m)).forEach(m=>{const d=Math.min(m.book,Math.round(m.cost/60));m.book-=d;fin.dep+=d;});
+  S.cash-=fin.matSpent+fin.power+fin.wage+(fin.otpay||0)+fin.rent+fin.interest;let mbase=0;
+  S.machines.concat(S.ext||[],S.clean?[S.clean]:[],S.cnc||[],S.shop?[S.shop]:[],S.forge?[S.forge]:[],S.lab?[S.lab]:[],S.secZone?[S.secZone]:[],S.kiln?[S.kiln]:[],S.asm?[S.asm]:[],S.arm?[S.arm]:[],aiAssets(),(S.stored||[]).map(x=>x.m)).forEach(m=>{const d=Math.min(m.book,Math.round(m.cost/60));m.book-=d;fin.dep+=d;mbase+=m.cost||0;});
+  {const mt=Math.round(mbase*MAINT_RATE);S.cash-=mt;S.cur.maint=(S.cur.maint||0)+mt;const ov=ovhNow(fin.wage);S.cash-=ov;S.cur.ovh=(S.cur.ovh||0)+ov;}
   Object.values(S.molds).forEach(md=>{const d=Math.min(md.book,Math.round(md.cost/24));md.book-=d;fin.dep+=d;});
   // 5) 사람 소식
   const fresh=S.staff.slice();
@@ -3797,7 +3810,7 @@ function endMonth(){
     Object.keys(MODELS).forEach(k=>{const M=MODELS[k];const mm=mk[k]||0;const st0=A.ms[k]||0;if(!mm&&!st0)return;
       const uc=mCost(k);if(mm){const pc=mm*uc;S.cash-=pc;fin.cogs+=pc;PARTS.forEach(P=>{const sb=partSub(P);if(sb&&A.src[P.k]==='sub')sb.supM=(sb.supM||0)+mm*partInfo(P).cost*M.cost;});}
       const dem=Math.max(0,rr(mDem(k)*rnd(80,120)/100));const have=st0+mm;const sold=Math.min(have,dem);A.ms[k]=have-sold;soldAll+=sold;demAll+=dem;
-      const rev=sold*mPrice(k,mPi(k));if(rev){fin.rev+=rev;S.totals.rev+=rev;S.cash+=rev;}
+      if(sold)ageMark('m_'+k);const rev=sold*mPrice(k,mPi(k));if(rev){fin.rev+=rev;S.totals.rev+=rev;S.cash+=rev;}
       if(A.ms[k]){const sc=Math.round(A.ms[k]*Math.max(1e5,uc*.005));S.cash-=sc;S.cur.misc+=sc;}
       if(sold){if(!S.fameOn){S.fameOn=true;S.fame=S.fame||30;}fameAdd(sold*M.fame*(q>=85?1.3:1),M.n+' 판매');}
       A.mlast[k]={made:mm,sold,dem};A.mtot=A.mtot||{};A.mtot[k]=(A.mtot[k]||0)+sold;
@@ -3984,7 +3997,7 @@ function endMonth(){
   if(S.rep>50)S.rep--; // 손님은 금방 잊어요
   // 7) 장부
   const cu=S.cur;
-  const profit=fin.rev-fin.cogs-fin.scrap-fin.power-fin.wage-(fin.otpay||0)-fin.rent-fin.dep-fin.interest-cu.test-cu.ad-cu.maint-cu.repair-cu.penalty-cu.theft-cu.misc-(cu.resc||0)-(cu.tax||0)-(cu.baddebt||0)+(cu.gain||0)+(cu.subInc||0)+(cu.brInc||0)+(cu.grant||0)+(cu.invest||0)+(cu.royalty||0)+(cu.brand||0)+(cu.refund||0)+(cu.equip||0)+(cu.dumpRev||0)+(cu.auction||0)-(cu.writeOff||0)-(cu.disposal||0);
+  const profit=fin.rev-fin.cogs-fin.scrap-fin.power-fin.wage-(fin.otpay||0)-fin.rent-fin.dep-fin.interest-cu.test-cu.ad-cu.maint-cu.repair-cu.penalty-cu.theft-cu.misc-(cu.ovh||0)-(cu.resc||0)-(cu.tax||0)-(cu.baddebt||0)+(cu.gain||0)+(cu.subInc||0)+(cu.brInc||0)+(cu.grant||0)+(cu.invest||0)+(cu.royalty||0)+(cu.brand||0)+(cu.refund||0)+(cu.equip||0)+(cu.dumpRev||0)+(cu.auction||0)-(cu.writeOff||0)-(cu.disposal||0);
   // 7-2) 직원 만족도 · 이직
   {const cw=crew();S.staff.forEach(s=>{const f=[];if(s.sat==null)s.sat=60;
     const fair=ROLE[s.role].base+(s.traits.skill-50)*15000;const r=s.salary/fair;
