@@ -531,7 +531,7 @@ const LUX=[
   {k:'car',ico:'🏎',n:'수입 스포츠카',c:3e8,up:3e6,fame:20,sell:.6,d:'거래처 미팅에 타고 가요 · 의뢰 +1 · 물량 +10%'},
   {k:'home',ico:'🏠',n:'강가 펜트하우스',c:80e8,up:3e7,fame:60,sell:1,d:'집들이 접대 · 국내 의뢰 단가 +3% · 부동산왕 점수에 들어가요',land:1},
   {k:'yacht',ico:'🛥',n:'요트',c:50e8,up:8e7,fame:80,sell:.5,d:'큰손 접대 · 해외 의뢰 단가 +3%'},
-  {k:'art',ico:'🏺',n:'경매 달항아리',c:100e8,up:0,fame:100,sell:1.1,d:'되팔면 10% 남아요 · 도자기 의뢰 단가 +5%'},
+  {k:'art',ico:'🏺',n:'경매 달항아리',c:100e8,up:0,fame:100,sell:1.1,d:'되팔면 10% 남아요'},
   {k:'space',ico:'🚀',n:'우주 여행 표',c:300e8,up:0,fame:300,sell:0,d:'한 번 다녀오면 끝 · 뉴스에 나와서 평판 +5',once:1},
   {k:'jet',ico:'✈',n:'전용기',c:500e8,up:5e8,fame:200,sell:.6,d:'해외 의뢰가 매달 하나 더'},
   {k:'club',ico:'⚽',n:'프로 축구단',c:1500e8,up:20e8,fame:400,sell:.8,d:'직원 만족 +10 · 인지도가 매달 조금씩 ↑'},
@@ -702,11 +702,19 @@ PROD.moon={name:'작가 달항아리',need:'white',w:12,cap:40,price:9000000,thi
 const GOAL11_REV=3e10, ART_FEE=5e8, ARTIST='솔뫼';
 function artOffer(){return{id:nid(),cust:'신나 호텔',prod:'dish',qty:2000,price:65000,months:4,terms:1,need:'white',
   hint:'호텔 식당에 올릴 하얀 식기예요. 반도체 부품 만드는 솜씨면 그릇도 남다르겠죠? 맑고 고운 흰빛이 나야 해요.',story:true,keep:true};}
+// 도자기는 공방에서 직접 빚어 경매로만 팔아요. 예전 저장에 남은 공장 도자기(금형 · 재고 · 의뢰)는 정리하고 값을 돌려줘요.
+function dropArt(){const art=p=>PROD[p]&&PROD[p].art;let back=0;
+  Object.keys(S.molds||{}).forEach(p=>{if(art(p)){back+=S.molds[p].book||0;delete S.molds[p];}});
+  S.machines.concat((S.stored||[]).map(x=>x.m)).forEach(m=>{if(!m||!m.job)return;if(m.job.prod&&art(m.job.prod)){m.job.prod=null;m.trial=null;}if(MAT[m.job.mat]&&MAT[m.job.mat].late===11)m.job.mat=m.kind==='cip'||m.kind==='forge'?'alu':'pp';});
+  S.offers=(S.offers||[]).filter(o=>!art(o.prod));S.orders=(S.orders||[]).filter(o=>!art(o.prod));
+  Object.keys(S.inv||{}).forEach(k=>{if(art(k.split('|')[0])){back+=S.inv[k].val||0;delete S.inv[k];}});
+  if(back>0){S.cash+=back;S.artBack=(S.artBack||0)+back;}}
 function artSecHTML(){if(!S.stage10Done)return '';let h=`<section class="sec"><h2>🏺 도자기 ${hq('art')}</h2><div class="card">`;
-  h+=`<div class="small">가마로 호텔 식기 · 청자 꽃병을 구워요. 새 재료 <b>백자토 · 청자토</b>가 열렸어요. 금형을 깎고 등방압 프레스로 빚어서 가마에서 구워요.</div>`;
-  h+=S.artist?`<div class="small good" style="margin-top:6px">🎨 도예가 ${ARTIST} 선생과 함께해요. 달항아리 의뢰가 들어와요.</div>`:
-    `<div class="row between" style="margin-top:6px;gap:6px"><span class="small">🎨 도예가 ${ARTIST} 선생 모시기 · 달항아리가 열려요 · 인지도 ↑</span><button class="btn sm pri" data-act="artist" ${S.cash<ART_FEE?'disabled':''}>모시기 ${won(ART_FEE)}</button></div>`;
-  h+=`<div class="small mute" style="margin-top:6px">도자기 매출 ${won(S.totals.artRev||0)} / ${won(GOAL11_REV)} · 인지도 ★${fameLv()} / ★5</div>`;
+  h+=`<div class="small">도자기는 공장에서 찍어 내지 않아요. 아래 <b>작품 공방</b>에서 사장님이 직접 빚어 경매로 팔아요. 돈은 반도체로 벌고, 도자기는 이름을 남기는 일이에요.</div>`;
+  if(S.artBack)h+=`<div class="small mute" style="margin-top:6px">예전 공장 도자기 금형 · 재고는 정리해서 ${won(S.artBack)}을 돌려받았어요.</div>`;
+  h+=S.artist?`<div class="small good" style="margin-top:6px">🎨 도예가 ${ARTIST} 선생과 함께해요. 작품이 덜 깨지고 더 잘 나와요.</div>`:
+    `<div class="row between" style="margin-top:6px;gap:6px"><span class="small">🎨 도예가 ${ARTIST} 선생 모시기 · 작품 금 ↓ · 솜씨 ↑ · 인지도 ↑</span><button class="btn sm pri" data-act="artist" ${S.cash<ART_FEE?'disabled':''}>모시기 ${won(ART_FEE)}</button></div>`;
+  h+=`<div class="small mute" style="margin-top:6px">경매 매출 ${won(S.totals.artRev||0)} / ${won(GOAL11_REV)} · 인지도 ★${fameLv()} / ★5</div>`;
   return h+'</div></section>';}
 // 작품 공방 · 경매: 사장님이 모양 · 무늬 · 글귀를 직접 정해 빚고, 경매에서 팔아요
 const AW_N=12, AW_FIRE=3e7, AW_LEFT=24;
@@ -929,7 +937,7 @@ const MAT={
   celadon:{name:'청자토',cost:600,kg:0,props:['철분이 살짝 섞인 흙이에요','유약을 입혀 구우면 비췻빛이 나요','불 조절이 까다로워요'],px:'#9fbfae',tag:'celadon',cer:true,late:11},
   pp:{name:'폴리프로필렌',cost:35,kg:900,props:['열에 강해요 (전자레인지 괜찮음)','단단해요','조금 비싸요','녹이려면 적당한 온도가 필요해요'],px:'#bcd9ec',tag:'pp'},
 };
-const cerOk=k=>MAT[k].late!==11||!!S.stage10Done;
+const cerOk=k=>MAT[k].late!==11; // 백자토 · 청자토는 공방 작품에만 써요 (공장 대량 생산 없음)
 const suits=(mat,need)=>need==='white'?mat==='kaolin':need==='jade'?mat==='celadon':need==='pure'?mat==='peek':need==='static'?mat==='esd':need==='plasma'?mat==='sic':need==='clear'?mat==='pc':need==='tough'?mat==='as':need==='cheapm'?(mat==='cs'||mat==='as'):need==='light'?mat==='sic':need==='armor'?(mat==='alu'||mat==='sic'):need==='mim'?mat==='ss':MAT[mat]&&(MAT[mat].metal||MAT[mat].powder||MAT[mat].cer)?false:need==='heat'||need==='shiny'||need==='hard'||need==='steril'?mat==='pp':need==='soft'?mat==='pe':need==='moist'?mat==='pe'||mat==='pet':need==='barrier'?mat==='pet':true;
 function wrongMsg(o){if(o.prod==='dish'||o.prod==='moon')return '구웠더니 누렇고 거칠어요. 맑은 흰빛이 안 나요!';if(o.prod==='vase')return '빛깔이 탁해요. 비췻빛이 하나도 안 나요!';if(o.prod==='foup')return '통에서 가루가 떨어져서 웨이퍼가 몽땅 불량 났대요!';if(o.prod==='tray')return '정전기가 튀어서 칩이 타 버렸대요!';if(o.prod==='ring')return '장비 안 플라스마에 링이 금방 깎여 나갔대요!';if(o.prod==='plate'||o.prod==='vplate')return '시험 사격에서 판이 뚫렸대요!';
   if(o.prod==='mpart'||o.prod==='surg')return '재료가 안 맞아서 부품이 부서졌대요!';if(o.prod==='lens'||o.prod==='cover'||o.prod==='flens'||o.prod==='mwin')return '햇빛에 누렇게 변하고 돌에 맞아 금이 갔대요!';
@@ -991,11 +999,6 @@ const CUST=[
   {names:['사막 방위청'],prods:['plate','vplate'],q:[3,8],pm:1.3,dl:[4,6],terms:[3],rep:90,strict:true,def:true,s7:true,exp:true},
   {names:['바른 의료기기'],prods:['surg'],q:[20,60],pm:1.0,dl:[2,3],terms:[1],rep:60,strict:true,s7:true},
   {names:['한누리 그룹'],prods:['ttok','banchan','lid','cup'],q:[80,160],pm:1.08,dl:[3,4],terms:[2],rep:60,strict:true,cert:true},
-  {names:['신나 호텔','아난디 호텔'],prods:['dish'],q:[2,5],pm:1.0,dl:[2,4],terms:[1,2],rep:80,art:true},
-  {names:['미래 백화점','구세계 백화점'],prods:['vase'],q:[2,6],qm:100,pm:1.0,dl:[3,5],terms:[1,2],rep:80,art:true},
-  {names:['프리미엄 아울렛'],prods:['dish'],q:[3,6],pm:.9,dl:[2,4],terms:[1],rep:75,art:true},
-  {names:['명가 화랑'],prods:['moon'],q:[2,5],qm:10,pm:1.1,dl:[3,5],terms:[1],rep:85,art:true},
-  {names:['르뮈에르 갤러리'],prods:['vase'],q:[1,3],qm:100,pm:1.4,dl:[4,6],terms:[2],rep:90,art:true,exp:true},
   {names:['한결 반도체','미르 반도체'],prods:['foup','tray','ring'],q:[2,6],pm:1.0,dl:[2,4],terms:[2],rep:85,strict:true,semi:true},
   {names:['타이항 파운드리'],prods:['foup','ring'],q:[4,10],pm:1.2,dl:[3,5],terms:[3],rep:95,strict:true,semi:true,exp:true},
   {names:['큰솔 제약'],prods:['pill','crcap','syr','blister'],q:[150,300],pm:1.08,dl:[3,4],terms:[2],rep:70,strict:true,pharma:true,cert:true},
@@ -1143,7 +1146,7 @@ const MAP=[
   {n:'우리 상표 완제품',tech:'조립 · 상표',d:'우리 이름을 단 작은 전기 트럭, 부품은 자회사에서'},
   {n:'장갑차',tech:'방산 조립 · 입찰',d:'군 시험과 입찰을 넘어 장갑차를 납품해요'},
   {n:'반도체 부품',tech:'청정 + 정밀 + 세라믹',d:'지금까지 모은 기술이 전부 있어야 열려요'},
-  {n:'도자기',tech:'예술을 담다',d:'기술의 정점에서 이제 예술을 담아요. 호텔 식기 · 청자 · 달항아리'},
+  {n:'도자기',tech:'예술을 담다',d:'기술의 정점에서 이제 예술을 담아요. 직접 빚은 작품을 경매로'},
 ];
 
 /* ───────── 픽셀 얼굴 ───────── */
@@ -1931,7 +1934,7 @@ function kilnSecHTML(c){let h=`<section class="sec"><h2>소결 가마 ${hq('kiln
   if(nm&&S.machines.some(m=>m.mim&&!m.clean))h+=`<h3 style="margin:10px 0 4px">⚙ 금속용 사출기</h3><div class="grid g2">${S.machines.map((m,i)=>m.mim&&!m.clean?machineHTML(m,i,c):'').join('')}</div>`;
   if(nc)h+=`<h3 style="margin:10px 0 4px">🧱 등방압 프레스</h3><div class="grid g2">${S.machines.map((m,i)=>m.kind==='cip'?machineHTML(m,i,c):'').join('')}</div>`;
   return h+`<div class="row" style="margin-top:8px">${nc<maxCip()?buyBtns('buyCip',nc?'등방압 프레스 한 대 더':'냉간 등방압 프레스 (방탄판)',cipCost()):(S.kilnExt||0)<MAX_KILN_EXT?buyBtns('kilnExt',`가마 한 칸 더 (프레스 자리 +2 · 유지비 +${won(KILN_EXT_RENT)})`,KILN_EXT_COST,'늘리기'):'<span class="small mute">가마를 더 늘릴 수 없어요.</span>'}</div></section>`;}
-function moldProds(){return Object.keys(PROD).filter(p=>(S.molds[p]||!gone(p))&&!PROD[p].film&&(!PROD[p].clean||S.stage2Done)&&(!PROD[p].auto||S.stage4Done)&&(!PROD[p].tech||hasTech(PROD[p].tech))&&(!PROD[p].artist||S.artist)&&(!PROD[p].def||S.stage5Done)&&(!(PROD[p].cer||PROD[p].mim)||S.stage6Done)&&(!PROD[p].semi||S.stage9Done)&&(!PROD[p].art||S.stage10Done));}
+function moldProds(){return Object.keys(PROD).filter(p=>(S.molds[p]||!gone(p))&&!PROD[p].film&&!PROD[p].art&&(!PROD[p].clean||S.stage2Done)&&(!PROD[p].auto||S.stage4Done)&&(!PROD[p].tech||hasTech(PROD[p].tech))&&(!PROD[p].artist||S.artist)&&(!PROD[p].def||S.stage5Done)&&(!(PROD[p].cer||PROD[p].mim)||S.stage6Done)&&(!PROD[p].semi||S.stage9Done)&&(!PROD[p].art||S.stage10Done));}
 function cleanSecHTML(c){
   let h=`<section class="sec"><h2>청정실 ${hq('clean')}</h2>`;
   if(!S.clean)return h+`<div class="guide small"><b class="acc">약은 먼지 한 톨도 안 돼요.</b> 청정실을 지어야 제약 제품을 만들어요. 사출기 두 대 자리 · 유지비 매달 +${won(CLEAN_RENT)}</div><div class="row" style="margin-top:8px">${buyBtns('buyClean','청정실',cleanCost(),'짓기')}</div></section>`;
@@ -2307,8 +2310,8 @@ function helpHTML(){
     +chips(['생산직: 맡은 기계 생산량 · 불량','품질: 개선 · 놓친 불량','인사: 직원 만족 · 그만둔 사람','구매: 아낀 원료값','판매: 따 온 의뢰 · 흥정','금형: 깎는 속도 · 정밀도','연구: 연구 점수'])+chips(['성과는 매달 실제로 한 일로 매겨요','시세보다 짜면 불만','성과 낮은데 월급 많으면 깎기'],'warn'));
   h+=sec('store','안 쓰는 장비',flow('치우기','창고 한쪽에 보관','다시 꺼내기 또는 팔기')+chips(['자리 차지 안 해요','닳지 않아요','장부값은 그대로 줄어요','팔면 장부값의 60%','청정실은 닫아 두기 · 다시 열 때 대청소']));
   if(S.stage4Done)h+=sec('hq','본사 사옥 · 연구 단지',`<div class="hgrid">${HQ.map(x=>tile(`<div class="big">${x.ico}</div>`,x.n,won(x.c))).join('')}</div>`+chips(['인재 ↑ · 바라는 월급 ↓ · 인지도 ↑ · 직원 만족 ↑','관리비는 장부값의 0.1%','연구 단지: 연구 점수 +30%씩 · 대박 ↑']));
-  if(S.stage10Done)h+=sec('art','도자기',flow('반도체 완료','백자토 · 청자토','가마에서 굽기','호텔 · 백화점 · 아울렛 · 화랑 · 해외 갤러리')+chips(['🍽 호텔 백자 식기 → 백자토','🏺 청자 꽃병 → 청자토','🌕 작가 달항아리 → 백자토 · 도예가를 모시면'],'')
-    +chips(['목표: 도자기 · 경매 매출 300억 · 인지도 ★5','경매 달항아리를 가지면 도자기 단가 +5%'],''));
+  if(S.stage10Done)h+=sec('art','도자기',flow('반도체 완료','작품 공방에서 직접 빚기','가마에서 굽기','경매')+chips(['공장 대량 주문은 없어요','돈은 반도체로 · 도자기는 이름을 남겨요','도예가를 모시면 덜 깨지고 더 잘 나와요'],'')
+    +chips(['목표: 도자기 · 경매 매출 300억 · 인지도 ★5','경매 달항아리를 가지면 인지도 ↑'],''));
   if(S.stage4Done)h+=sec('lux','사장님 쇼핑',chips(['번 돈으로 시계 · 차 · 요트 · 전용기 · 축구단 · 섬','사면 인지도 ↑ (지금 인지도가 클수록 더) · 물건마다 혜택이 달라요 · 강소기업이면 정기 채용 인턴이 더 와요 (인사 담당 한 명당 5명까지) · 유지비는 매달 나가요','팔면 일부를 돌려받아요 (달항아리는 10% 남아요)'],'')
     +chips(['🛥 요트: 해외 의뢰 단가 +3%','✈ 전용기: 해외 의뢰 매달 +1','⚽ 축구단: 직원 만족 · 인지도 매달 ↑','🏠 펜트하우스 · 🏝 섬: 부동산왕'],''));
   if(S.stageDone)h+=sec('br','지사 · 해외 법인',flow('판매 담당','지사장으로 보내기','지사 운영')+chips(['국내 지사: 의뢰 매달 +1 · 지역마다 덤','해외 법인: 해외 의뢰 · 단가 · 현지 공장 이익','지사장은 본사 판매 담당 수에서 빠져요','지사장이 그만두면 지사가 멈춰요 → 다시 보내기'],'')
@@ -3109,7 +3112,7 @@ function mapHTML(){
   </div><div class="small mute" style="margin-top:6px">반도체 경기: ${semiKo()}</div></section>`;}
   else{const ar=S.totals.artRev||0;const a=Math.min(1,ar/GOAL11_REV),b=Math.min(1,fameLv()/5);
   h=`<section class="sec"><h2>11단계 목표 <small>${S.stage11Done?'달성! 떡 용기에서 달항아리까지 왔어요':'기술의 정점에서 이제 예술을 담아요'}</small></h2><div class="grid g2">
-    <div class="card"><div class="row between small"><span>도자기 매출</span><span class="num">${won(ar)} / ${won(GOAL11_REV)}</span></div><div class="bar"><i style="width:${a*100}%"></i></div></div>
+    <div class="card"><div class="row between small"><span>경매 매출</span><span class="num">${won(ar)} / ${won(GOAL11_REV)}</span></div><div class="bar"><i style="width:${a*100}%"></i></div></div>
     <div class="card"><div class="row between small"><span>인지도</span><span class="num">★${fameLv()} / ★5</span></div><div class="bar"><i style="width:${b*100}%"></i></div></div>
   </div></section>`;}
   h+=`<section class="sec"><h2>사업 지도 <small>단계마다 기술 하나를 손에 넣고, 그 기술 때문에 다음 손님이 찾아와요</small></h2><div class="map">`;
@@ -3169,7 +3172,8 @@ function act(a,id,el){
     Object.values(S.molds).forEach(md=>{if(md.q==null)md.q=85;});
     if(S.stage4Done&&!S.m5){S.m5=true;S.offers.unshift(autoOffer());}
     if(S.stage5Done&&!S.m6){S.m6=true;S.offers.unshift(defOffer());}
-    if(S.stage10Done&&!S.m11){S.m11=true;S.offers.unshift(artOffer());}
+    if(S.stage10Done&&!S.m11){S.m11=true;}
+    dropArt();
     if(S.stage9Done&&!S.m10){S.m10=true;S.semiT0=S.semiT0||S.month;S.offers.unshift(semiOffer());}
     if(S.stage6Done&&!S.m7){S.m7=true;S.offers.unshift(armorOffer());}}render();break;
   case 'test3':{newGame('시험산업');Object.assign(S,{month:37,cash:150000000,rep:72,stageDone:true,stage2Done:true,ph3:true,annex:true,filmStart:13});
@@ -3350,7 +3354,7 @@ function act(a,id,el){
     S.alumni=S.alumni.filter(x=>x!==c);
     S.staff.push(Object.assign(c,{salary:scoutPay(c),hiredMonth:S.month,revealed:true,revealAt:0,kept:false,sat:72}));
     toast(`${c.name}씨가 스카웃 제안을 받아들였어요! ${ROLE[c.role].ko}으로 일해요.`);render();break;}
-  case 'test11':{act('test10');Object.assign(S,{month:260,cash:5e11,stage10Done:true,fameOn:true,fame:900});S.totals.semiRev=1e10;S.m11=true;S.offers.unshift(artOffer());render();break;}
+  case 'test11':{act('test10');Object.assign(S,{month:260,cash:5e11,stage10Done:true,fameOn:true,fame:900});S.totals.semiRev=1e10;S.m11=true;render();break;}
   case 'test10':{act('test9');Object.assign(S,{month:200,cash:2e10,rep:95,stage9Done:true,semiT0:200});S.totals.armor=50;S.m10=true;S.offers.unshift(semiOffer());render();break;}
   case 'test9':{act('test8');Object.assign(S,{month:175,cash:6e9,rep:93,stage8Done:true,fame:560});S.totals.trucks=520;
     S.asm={name:'조립 공장',cost:ASM_COST,book:ASM_COST,lines:1,run:2,price:1,stock:0,src:{}};
@@ -4061,7 +4065,7 @@ function endMonth(){
   else if(S.stage6Done&&!S.stage7Done&&(S.totals.cerRev||0)>=GOAL7_REV&&S.rep>=GOAL7_REP){S.stage7Done=true;stage=7;}
   else if(S.stage7Done&&!S.stage8Done&&(S.totals.trucks||0)>=GOAL8_TRUCKS&&fameLv()>=GOAL8_FAME){S.stage8Done=true;stage=8;}
   else if(S.stage8Done&&!S.stage9Done&&(S.totals.armor||0)>=GOAL9_ARM&&S.rep>=GOAL9_REP){S.stage9Done=true;stage=9;S.semiT0=S.month;S.m10=true;S.offers.unshift(semiOffer());}
-  else if(S.stage9Done&&!S.stage10Done&&(S.totals.semiRev||0)>=GOAL10_REV&&S.rep>=GOAL10_REP){S.stage10Done=true;stage=10;S.m11=true;S.offers.unshift(artOffer());}
+  else if(S.stage9Done&&!S.stage10Done&&(S.totals.semiRev||0)>=GOAL10_REV&&S.rep>=GOAL10_REP){S.stage10Done=true;stage=10;S.m11=true;}
   else if(S.stage10Done&&!S.stage11Done&&(S.totals.artRev||0)>=GOAL11_REV&&fameLv()>=5){S.stage11Done=true;stage=11;}
   else if(S.stage3Done&&!S.stage4Done&&(S.totals.molds||0)>=GOAL4_MOLDS&&S.rep>=GOAL4_REP){S.stage4Done=true;stage=4;S.m5=true;S.offers.unshift(autoOffer());}
   if(stage&&stage<9)S.guideQ=stage;
@@ -4110,7 +4114,7 @@ function showReport(R,fin,profit,emergency,stage,cashStart){
   else if(stage===9)h+=`<div class="guide" style="margin-top:14px"><b class="acc">9단계 완료!</b><p class="small" style="margin:6px 0 0">우리 장갑차가 국군의 날 행진에 나왔어요! 한결 반도체에서 "청정실 · 정밀 금형 · 세라믹을 다 가진 회사는 드물어요" 하고 연락이 왔어요.</p>
     <p class="small" style="margin:6px 0 0"><b>10단계 "반도체 부품"이 열렸어요.</b> 공장 탭 → 청정실에서 초청정실로 올리고, 품질 인증 · 품질팀 2명을 갖춰 협력사 심사를 받아요. 새 재료 피크 · 정전기 방지 수지가 열렸어요. 반도체는 호황 · 불황이 크게 오가요!</p></div>`;
   else if(stage===10)h+=`<div class="guide" style="margin-top:14px"><b class="acc">10단계 완료!</b><p class="small" style="margin:6px 0 0">우리 부품 없이는 반도체 공장이 안 돌아가요! 동네 떡집 용기에서 시작한 작은 공장이 나라를 대표하는 소재 · 부품 회사가 됐어요.</p>
-    <p class="small" style="margin:6px 0 0"><b>11단계 "도자기"가 열렸어요.</b> 기술의 정점에 올랐으니, 이제 그릇에 예술을 담아요. 신나 호텔에서 하얀 식기를 부탁했어요. 공장 탭 → 가마에서 새 재료 백자토 · 청자토로 구워요.${!handedOff()?' <span class="good">🦄 아무 사업도 떼어 내지 않고 여기까지 왔어요!</span>':''}</p></div>`;
+    <p class="small" style="margin:6px 0 0"><b>11단계 "도자기"가 열렸어요.</b> 기술의 정점에 올랐으니, 이제 그릇에 예술을 담아요. 공장 탭 → 가마 → <b>작품 공방</b>에서 직접 빚어 경매에 내요. 돈은 계속 반도체로 벌어요.${!handedOff()?' <span class="good">🦄 아무 사업도 떼어 내지 않고 여기까지 왔어요!</span>':''}</p></div>`;
   else if(stage===11)h+=`<div class="guide" style="margin-top:14px"><b class="acc">11단계 완료! 🏺</b><p class="small" style="margin:6px 0 0">떡집 용기를 찍던 작은 공장이 반도체를 거쳐 달항아리를 빚는 회사가 됐어요. 기술의 정점에서 예술을 담았어요. 사장님, 그동안 정말 고생 많으셨어요!</p></div>`;
   else if(stage===7)h+=`<div class="guide" style="margin-top:14px"><b class="acc">7단계 완료!</b><p class="small" style="margin:6px 0 0">소결 기술까지 손에 넣었어요. 이제 부품만 파는 회사가 아니라 <b>우리 이름을 단 완제품</b>을 만들 때예요.</p>
     <p class="small" style="margin:6px 0 0"><b>8단계 "우리 상표 완제품"이 열렸어요.</b> 공장 탭 → 조립에서 조립 공장을 지어요. 큰돈이 들어서 상장이나 새 주식 팔기로 모으면 좋아요. 부품은 자회사에 제안해서 받아 와요!</p></div>`;
