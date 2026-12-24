@@ -1,5 +1,5 @@
 # 게임들을 깃허브에 올릴 모양으로 만들어요 (홈 화면 앱 + 인터넷 없이 돌아가기)
-# 사용법: python 올리기.py   → 그다음 모음배포 폴더와 검대장간/배포 폴더에서 각각 커밋하고 push
+# 사용법: python 올리기.py   (하나만: python 올리기.py kuma)   → 그다음 모음배포 폴더와 검대장간/배포 폴더에서 각각 커밋하고 push
 import os, re, hashlib, json, subprocess, sys
 from PIL import Image
 
@@ -12,6 +12,7 @@ GAMES = [
     ('재료연구소.html', os.path.join(HERE, 'lab'), '재료 연구소', '재료연구소', '🪨', '#14110f', ('#6b4e2e', '#2a1d12'), 'any', 'lab'),
     ('괴짜경주/괴짜대경주.html', os.path.join(HERE, 'race'), '괴짜 대경주', '괴짜대경주', '🏁', '#cfe8f3', ('#4f9dff', '#1d2f7a'), 'any', 'race'),
     ('쫄보사장/쫄보사장님.html', os.path.join(HERE, 'boss'), '쫄보 사장님', '쫄보사장님', '🏭', '#191d22', ('#ffc94d', '#b86a12'), 'any', 'boss'),
+    ('쿠마_산책길/공유용/쿠마의산책길.html', os.path.join(HERE, 'kuma'), '쿠마의 산책길', '쿠마의산책길', '🐩', '#1f2a2c', ('#ffc9d6', '#c8607f'), 'landscape', 'kuma'),
     ('검대장간/벼림.html', os.path.join(GAME, '검대장간', '배포'), '벼림 — 나만의 검', '벼림', '⚔️', '#1b1613', ('#ff8a3d', '#5a1d08'), 'any', 'byeorim'),
 ]
 
@@ -69,7 +70,9 @@ def head_tags(name, short, bg, html):
           "<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>"]
     return '\n'.join(t) + '\n'
 
+ONLY = [a for a in sys.argv[1:] if not a.startswith('--')]
 for src, folder, name, short, emoji, bg, (c1, c2), orient, key in GAMES:
+    if ONLY and key not in ONLY: continue
     os.makedirs(folder, exist_ok=True)
     html = open(os.path.join(GAME, src), encoding='utf-8').read()
     tags = head_tags(name, short, bg, html)
