@@ -1,5 +1,5 @@
 // 한 번 열면 휴대폰에 저장해 두고, 인터넷이 없을 때 꺼내 써요. 인터넷이 되면 늘 새 판을 받아요.
-const P = 'kuma-', C = P + '26f96cec7e';
+const P = 'kuma-', C = P + '0a23df0adb';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(['./', './manifest.webmanifest', './icon-192.png', './icon-512.png'])));
   self.skipWaiting();
