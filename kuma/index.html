@@ -1718,14 +1718,14 @@ const GEAR = [
   { id: 'cap', name: '갈색 모자', from: 1, info: '모자 주인이 산책 친구가 됐어요. 시작 화면에서 여자와 산책할 수 있어요.' },
   { id: 'hat', name: '후크 모자', from: 2, info: '선장 쿠마! 필살기 사자후를 쓰고, 스킬과 스탯을 키울 수 있어요.' },
   { id: 'leash', name: '유대의 리드줄', from: 3, info: '주인과 마음이 통해요. 멍멍포가 훨씬 빨리 모이고, 회피 무적이 길어지고, 더 자주 피할 수 있어요.' },
-  { id: 'lion', name: '사자탈 옷', from: 4, info: '받는 데미지가 25% 줄고, 때린 적에게 데미지를 되돌려줘요. 한 번 더 누르면 겉모습만 입고 벗어요.' },
-  { id: 'bag', name: '똥봉투', from: 5, info: '모든 공격이 20% 확률로 치명타(1.8배)! 멍멍포에 맞은 적은 4초 동안 독 데미지를 입어요.' },
+  { id: 'lion', name: '사자탈 옷', from: 4, info: '받는 데미지가 25% 줄고, 절반의 확률로 맞은 만큼 되돌려줘요. 한 번 더 누르면 겉모습만 입고 벗어요.' },
+  { id: 'bag', name: '똥봉투', from: 5, info: '모든 공격이 20% 확률로 치명타(2배)! 확률은 스탯으로 더 올려요. 멍멍포에 맞은 적은 4초 동안 독 데미지를 입어요.' },
   { id: 'ring', name: '금반지', from: 6, info: '셋이 함께 산책해요. 기를 두 배까지 모을 수 있고, 꽉 채우면 필살기 2 폭풍 물어뜯기가 나가요.' },
   { id: 'fang', name: '비브라늄 송곳니', from: 7, info: '입으로 무는 공격(돌진 물기, 폭풍 물어뜯기)으로 준 데미지의 20%만큼 체력을 회복해요.' },
 ];
 const own = id => cleared >= GEAR.find(q => q.id === id).from, gMax = () => own('ring') ? 200 : 100;
 let lionOn = true, pairNext = false; try { lionOn = localStorage.getItem('kumaLion') !== '0'; } catch (e) {}
-const CRIT = { rate: .2, mult: 1.8 }, POISON = { time: 4, tick: .5, dmg: 5 }, GUARD = .75, REFLECT = .5, DRAIN = .2;
+const CRIT = { rate: .2, mult: 2 }, POISON = { time: 4, tick: .5, dmg: 5 }, GUARD = .75, REFLECT = .5, DRAIN = .2; const critRate = () => CRIT.rate + stat('crit') * .03;   // REFLECT는 되돌려줄 확률
 
 /* ── 쿠마 옷 ── */
 {
@@ -1763,7 +1763,7 @@ function drawGear(c, id, x, y, s = 1, r = 0) {
 /* ── 보물 효과 ── */
 // 버티는 중(armor)으로 쳐서, 적의 동작을 끊지 않고 데미지만 줘요
 function chipHit(f, damage, color) { if (!foeOn(f) || mode !== 'fight') return; const a = f.armor; f.armor = 1; landHit(f, 'light', { dir: Math.sign(f.x - hero.x) || 1, damage, push: 0, hitstun: 0, stop: 0, lean: .03, shake: 0, spark: 3, size: 20, color, plain: true }, 1); if (foeOn(f)) f.armor = a; }
-function reflect(dmg, dir) { if (!own('lion')) return; const f = foes.filter(q => foeOn(q) && Math.abs(q.x - hero.x) < 420).sort((a, b) => Math.abs(a.x - hero.x) - Math.abs(b.x - hero.x) + ((a.x - hero.x) * dir > 0 ? 200 : 0) - ((b.x - hero.x) * dir > 0 ? 200 : 0))[0]; if (!f) return; Hit.sparks(hero.x, GY - 60, -dir, 10, '#ffcf6b'); chipHit(f, Math.max(1, Math.round(dmg * REFLECT * power())), '#ffcf6b'); }
+function reflect(dmg, dir) { if (!own('lion') || Math.random() >= REFLECT) return; const f = foes.filter(q => foeOn(q) && Math.abs(q.x - hero.x) < 420).sort((a, b) => Math.abs(a.x - hero.x) - Math.abs(b.x - hero.x) + ((a.x - hero.x) * dir > 0 ? 200 : 0) - ((b.x - hero.x) * dir > 0 ? 200 : 0))[0]; if (!f) return; Hit.sparks(hero.x, GY - 60, -dir, 10, '#ffcf6b'); chipHit(f, Math.max(1, Math.round(dmg)), '#ffcf6b'); }
 function poison(f, lv) { if (own('bag') && foeOn(f)) f.poison = { t: POISON.time, n: POISON.tick, d: Math.round((POISON.dmg + lv * 2) * power()) }; }
 function updatePoison(dt) { for (const f of [...foes]) if (f.poison) { if (!foeOn(f)) { f.poison = null; continue; } const p = f.poison; p.t -= dt; if ((p.n -= dt) <= 0) { p.n = POISON.tick; chipHit(f, p.d, '#9be05a'); if (mode !== 'fight') return; } if (p.t <= 0) f.poison = null; } }
 function drawPoison(t) { for (const f of foes) if (f.poison && alive(f)) for (let i = 0; i < 5; i++) { const u = (t * .9 + i * .21) % 1; g.globalAlpha = .8 * (1 - u); Stage.ell(g, f.x + Math.sin(i * 2.3 + t * 2) * f.K.half * .7, GY + f.body.h + f.lift - f.K.tall * (.35 + u * .8), 4 + i % 3 * 2, 4 + i % 3 * 2, i % 2 ? '#8fd64a' : '#5f9e2c'); g.globalAlpha = 1; } }
@@ -1887,6 +1887,7 @@ const SKILLS = [
 const STATS = [
   { id: 'pow', name: '힘', info: '모든 공격 데미지 +6%', now: n => `데미지 +${n * 6}%` }, { id: 'hp', name: '체력', info: '최대 체력 +10', now: n => `체력 ${100 + n * 10}` },
   { id: 'agi', name: '날쌤', info: '이동 속도 +3%, 회피 간격 -4%', now: n => `속도 +${n * 3}%` }, { id: 'ki', name: '기운', info: '사자후 막대가 12% 더 빨리 참', now: n => `충전 +${n * 12}%` },
+  { id: 'crit', name: '치명타', need: 'bag', info: '치명타 확률 +3%. 치명타는 데미지가 2배예요.', now: n => `확률 ${Math.round(CRIT.rate * 100) + n * 3}%` },
 ];
 let G = { sp: 1, st: 1, sk: {}, stat: {} };                                                         // 처음 배울 때 한 개씩 선물
 try { const v = JSON.parse(localStorage.getItem('kumaGrow')); if (v) { G.sp = Math.max(0, v.sp | 0); G.st = Math.max(0, v.st | 0); for (const s of SKILLS) if (v.sk && v.sk[s.id]) G.sk[s.id] = s.up && v.sk[s.id] > 1 ? 2 : 1; for (const s of STATS) G.stat[s.id] = clamp(v.stat && v.stat[s.id] | 0, 0, STAT_MAX); } } catch (e) {}
@@ -1968,15 +1969,15 @@ const putCp = v => { cp = v; try { v ? localStorage.setItem('kumaCp', JSON.strin
 if (cp) setStage(cp.stage);
 function resume() { const c = cp; start(true); wave = c.wave; hero.x = WAVES[wave - 1].x + 60; ownerX = hero.x - 135; cam = clamp(hero.x - VW * .4, 0, END - VW); hero.hp = hero.chip = clamp(c.hp, maxHp() * .5, maxHp()); gauge = c.gauge || 0; stats = { ...stats, ...c.stats }; if (WAVES[wave].treat) later(1.2, throwTreat); banner = { text: `${stage + 1}. ${ST.name}`, sub: `이어하기: ${wave + 1}번째 싸움부터`, t: 2.4 }; }
 
-/* ── 기록 옮기기 ── 깬 스테이지, 포인트, 스킬, 스탯, 이어하기 자리를 11글자로. 서버 없이 코드 안에 다 들어 있어요 */
-const ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', FIELDS = () => [[cleared, 3], [Math.min(G.sp, 63), 6], [Math.min(G.st, 63), 6], [SKILLS.reduce((a, s, i) => a | (G.sk[s.id] ? 1 << i : 0), G.sk.bark > 1 ? 512 : 0), 10], ...STATS.map(s => [G.stat[s.id] | 0, 4]), [cp ? cp.stage : 0, 3], [cp ? cp.wave : 0, 2]], sumOf = n => { let s = 77n; for (let i = 0; i < 6; i++) s = (s * 31n + (n >> BigInt(i * 8) & 255n)) % 509n; return s; };
-function makeCode() { let n = 0n; for (const [v, b] of FIELDS()) n = n << BigInt(b) | BigInt(v); n = n << 9n | sumOf(n); let s = ''; for (let i = 0; i < 11; i++) { s = ABC[Number(n & 31n)] + s; n >>= 5n; } return s; }
+/* ── 기록 옮기기 ── 깬 스테이지, 포인트, 스킬, 스탯, 이어하기 자리를 12글자로. 치명타 스탯이 없던 때의 11글자 코드도 읽어요. 서버 없이 코드 안에 다 들어 있어요 */
+const ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', FIELDS = () => [[cleared, 3], [Math.min(G.sp, 63), 6], [Math.min(G.st, 63), 6], [SKILLS.reduce((a, s, i) => a | (G.sk[s.id] ? 1 << i : 0), G.sk.bark > 1 ? 512 : 0), 10], ...STATS.slice(0, 4).map(s => [G.stat[s.id] | 0, 4]), [cp ? cp.stage : 0, 3], [cp ? cp.wave : 0, 2], [G.stat.crit | 0, 4]], sumOf = (n, len = 7) => { let s = 77n; for (let i = 0; i < len; i++) s = (s * 31n + (n >> BigInt(i * 8) & 255n)) % 509n; return s; };
+function makeCode() { let n = 0n; for (const [v, b] of FIELDS()) n = n << BigInt(b) | BigInt(v); n = n << 9n | sumOf(n); let s = ''; for (let i = 0; i < 12; i++) { s = ABC[Number(n & 31n)] + s; n >>= 5n; } return s; }
 function readCode(s) {
-  s = String(s).toUpperCase().replace(/[^0-9A-Z]/g, ''); if (s.length !== 11 || [...s].some(c => !ABC.includes(c))) return null; let n = 0n; for (const c of s) n = n << 5n | BigInt(ABC.indexOf(c)); const sum = n & 511n; n >>= 9n; if (sumOf(n) !== sum) return null;
-  const v = FIELDS().map(f => f[1]).reverse().map(b => { const x = Number(n & (1n << BigInt(b)) - 1n); n >>= BigInt(b); return x; }).reverse(); if (v[0] > 7 || v.slice(4, 8).some(x => x > STAT_MAX)) return null; return v;
+  s = String(s).toUpperCase().replace(/[^0-9A-Z]/g, ''); const old = s.length === 11; if (!old && s.length !== 12 || [...s].some(c => !ABC.includes(c))) return null; let n = 0n; for (const c of s) n = n << 5n | BigInt(ABC.indexOf(c)); const sum = n & 511n; n >>= 9n; if (sumOf(n, old ? 6 : 7) !== sum) return null;
+  const v = FIELDS().slice(0, old ? 10 : 11).map(f => f[1]).reverse().map(b => { const x = Number(n & (1n << BigInt(b)) - 1n); n >>= BigInt(b); return x; }).reverse(); if (old) v.push(0); if (n || v[0] > 7 || [...v.slice(4, 8), v[10]].some(x => x > STAT_MAX)) return null; return v;
 }
 function applyCode(v) {
-  cleared = v[0]; try { localStorage.setItem('kumaClear', cleared); } catch (e) {} G = { sp: v[1], st: v[2], sk: {}, stat: {} }; SKILLS.forEach((s, i) => { if (v[3] >> i & 1) G.sk[s.id] = 1; }); if (G.sk.bark && v[3] & 512) G.sk.bark = 2; STATS.forEach((s, i) => { G.stat[s.id] = v[4 + i]; }); saveGrow(); if (!cleared) who = 'man';
+  cleared = v[0]; try { localStorage.setItem('kumaClear', cleared); } catch (e) {} G = { sp: v[1], st: v[2], sk: {}, stat: {} }; SKILLS.forEach((s, i) => { if (v[3] >> i & 1) G.sk[s.id] = 1; }); if (G.sk.bark && v[3] & 512) G.sk.bark = 2; STATS.forEach((s, i) => { G.stat[s.id] = v[i < 4 ? 4 + i : 10]; }); saveGrow(); if (!cleared) who = 'man';
   putCp(v[9] && v[8] <= Math.min(cleared, LAST) ? { stage: v[8], wave: v[9], hp: 100, gauge: 0, stats: {} } : null); toTitle();
 }
 const $ = id => document.getElementById(id), saveBox = $('save'), SITE = 'https://yoojun0405-coder.github.io/games/kuma/', msg = s => { $('msg').textContent = s; }; let saveOpen = false, sure = '';
@@ -2199,7 +2200,7 @@ function strike(f, m, n, D, k2 = 1) {
 }
 // 실제로 맞히기. 쿠마 기술과 사자후가 같이 써요
 function landHit(f, kind, o, D) {
-  if (own('bag') && !o.plain && o.damage > 0 && Math.random() < CRIT.rate) { o.damage = Math.round(o.damage * CRIT.mult); o.color = '#ff4f8f'; o.size = (o.size || 24) + 12; o.spark = (o.spark || 8) + 8; Hit.number(f.x, GY - f.K.tall - 56 + f.body.h, '치명타!', { size: 20, color: '#ff9dc0', dir: D }); }
+  if (own('bag') && !o.plain && o.damage > 0 && Math.random() < critRate()) { o.damage = Math.round(o.damage * CRIT.mult); o.color = '#ff4f8f'; o.size = (o.size || 24) + 12; o.spark = (o.spark || 8) + 8; Hit.number(f.x, GY - f.K.tall - 56 + f.body.h, '치명타!', { size: 20, color: '#ff9dc0', dir: D }); }
   const last = foes.filter(alive).length === 1 && !timers.some(t => t.wave), beat = f.body.hp - o.damage <= 0; if (!last) o.slow = 0;
   if (beat) { o.stop = last ? .16 : .09; o.launch = 520; o.push = 200; o.spin = 2; o.shake = last ? .8 : .45; if (f.K.escape) { kind = 'crit'; o.damage = Math.max(0, f.body.hp - 1); o.stun = 1.2; o.slow = .45; o.weight = 1; } }
   if (!f.body.take(kind, o)) return false;
@@ -2214,10 +2215,10 @@ function heroHurt(kind, dmg, dir, o = {}) {
   if (mode !== 'fight' || hero.hp <= 0 || ult) return false;
   if (pierce && kuma.oneT > .08) return false;
   if (dodgeT > 0) { if (hb.inv <= 0 && !hero.perfect) { hero.perfect = true; stats.dodge++; if (has('counter')) { counterT = 3; gauge = Math.min(gMax(), gauge + 25); } Motion.slowmo(.3, .16); Hit.number(hero.x, GY - 130, '회피!', { size: 26, color: '#a8f0d0', dir: -dir }); Sound.beep(1250, .12); } return false; }
-  const raw = dmg; if (own('lion')) dmg = Math.max(1, Math.round(dmg * GUARD));
+  if (own('lion')) dmg = Math.max(1, Math.round(dmg * GUARD));
   if (!hb.take(kind, { dir, damage: dmg, color: '#ff8a7a', push: o.push || 70, launch: o.launch || 0, spin: 0, stop: o.stop || .07 })) return false;
   Motion.stopTweens(hero); move = null; path = ''; jumping = false; combo = 0; stats.hurt += dmg; if (canRoar()) gauge = Math.min(gMax(), gauge + 7); hero.hp = Math.max(0, hero.hp - dmg); hero.chipT = .4; flash = 1; Sound.whine(1); hero.dir = kuma.dir = -dir;
-  aim = pierce = null; if (hero.hp <= 0) { setMode('down'); Motion.slowmo(.3, .5); kuma.play('bang'); say('owner', '쿠마!!', 2); Sound.music(null); foes.forEach(f => { if (alive(f)) { interrupt(f); f.state = 'rest'; f.t = 99; } }); } else { kuma.play('hurt'); reflect(raw, dir); }
+  aim = pierce = null; if (hero.hp <= 0) { setMode('down'); Motion.slowmo(.3, .5); kuma.play('bang'); say('owner', '쿠마!!', 2); Sound.music(null); foes.forEach(f => { if (alive(f)) { interrupt(f); f.state = 'rest'; f.t = 99; } }); } else { kuma.play('hurt'); reflect(dmg, dir); }
   return true;
 }
 function updateHero(dt) {
@@ -2410,7 +2411,7 @@ function render() {
   if (mode === 'title') titleScreen(t);
   if (mode === 'down' && modeT > 1) { g.fillStyle = `rgba(25,16,14,${.6 * clamp((modeT - 1) * 2, 0, 1)})`; g.fillRect(0, 0, VW, VH); text('쿠마가 지쳤어요', VW / 2, 200, 48, '#fff6e2'); if (modeT > 1.7) text(touch ? '화면을 누르면 여기서부터 다시!' : 'Z를 누르면 여기서부터 다시!', VW / 2, 250, 22, '#ffce3a'); }
   if (mode === 'win' && modeT > winAt) {
-    const a = clamp((modeT - winAt) * 2, 0, 1), N = GEAR.find(q => q.id === gift), P = gift === 'cap' ? ['새 산책 친구!', '이제 시작 화면에서 여자로도 산책할 수 있어요'] : gift === 'hat' ? ['필살기 사자후를 배웠어요!', touch ? '노란 막대가 차면 사자후! 오른쪽 위 성장도 눌러 보세요' : '노란 막대가 차면 V! 이제 T를 눌러 스킬과 스탯도 키워요'] : N && first ? [N.name + '!', { leash: '멍멍포가 더 빨리 모이고, 회피가 더 좋아졌어요', lion: '덜 아프고, 맞으면 데미지를 되돌려줘요', bag: '치명타가 생기고, 멍멍포에 독이 묻어요', ring: '셋이 함께 산책! 기를 두 배로 모으면 필살기 2', fang: '무는 공격을 하면 체력이 차요' }[gift] + (stats.gift ? ' (+뼈다귀 2)' : '')] : [ST.name + ' 완료!', stage < LAST ? '다음 산책길로 가 볼까요?' : '온 동네가 쿠마의 산책길!'];
+    const a = clamp((modeT - winAt) * 2, 0, 1), N = GEAR.find(q => q.id === gift), P = gift === 'cap' ? ['새 산책 친구!', '이제 시작 화면에서 여자로도 산책할 수 있어요'] : gift === 'hat' ? ['필살기 사자후를 배웠어요!', touch ? '노란 막대가 차면 사자후! 오른쪽 위 성장도 눌러 보세요' : '노란 막대가 차면 V! 이제 T를 눌러 스킬과 스탯도 키워요'] : N && first ? [N.name + '!', { leash: '멍멍포가 더 빨리 모이고, 회피가 더 좋아졌어요', lion: '덜 아프고, 맞으면 절반의 확률로 되돌려줘요', bag: '치명타가 생기고, 멍멍포에 독이 묻어요', ring: '셋이 함께 산책! 기를 두 배로 모으면 필살기 2', fang: '무는 공격을 하면 체력이 차요' }[gift] + (stats.gift ? ' (+뼈다귀 2)' : '')] : [ST.name + ' 완료!', stage < LAST ? '다음 산책길로 가 볼까요?' : '온 동네가 쿠마의 산책길!'];
     g.globalAlpha = a; g.fillStyle = 'rgba(43,29,26,.85)'; g.beginPath(); g.roundRect(VW / 2 - 235, 34, 470, 178, 18); g.fill(); text(P[0], VW / 2, 78, 31, '#ffce3a'); text(P[1], VW / 2, 110, 16, '#fff', 'center', null); const m = Math.floor(stats.t / 60), sec = Math.floor(stats.t % 60);
     text(`${m}분 ${sec}초    최고 ${stats.best}콤보    완벽 회피 ${stats.dodge}번    다시 도전 ${stats.retry}번`, VW / 2, 146, 16, '#ffe9a8', 'center', null); if (Math.floor(clock * 1.7) % 3) text((touch ? '화면을' : 'Z를') + ' 누르면 ' + (stage < LAST ? `다음: ${STAGES[stage + 1].name}` : '처음으로'), VW / 2, 188, 19, '#fff', 'center', null); g.globalAlpha = 1;
   }
@@ -2444,8 +2445,8 @@ function titleScreen(t) {
   if (!touch) text('← → 이동    ↑ 점프    Z 약    X 강    C 돌진 물기    Shift 피하기' + (canRoar() ? '    V 사자후' : ''), VW / 2, 522, 16, '#fff');
 }
 /* ── 성장 화면 ── T로 열고 닫아요. 화살표로 고르고 Z로 찍기, 눌러서 찍기도 돼요 */
-let grow = false, sel = 4, growMsg = '', growMsgT = 0, demoT = 0; const demo = Dog.create({ scale: .92 }), SX = 44, KX = 372, BOX = [[KX, 118], [KX + 186, 118], [KX + 372, 118], [KX, 212], [KX + 186, 212], [KX + 372, 212]].map(([x, y]) => [x, y, 176, 84]).slice();
-const cells = [...STATS.map((s, i) => [SX, 118 + i * 62, 292, 54]), ...BOX, [SX, 372, 292, 34], [VW - 84, 24, 56, 44], ...GEAR.map((q, i) => [SX + i * 42, 432, 40, 40])], GEAR0 = 12, RESET = 10, CLOSE = 11;
+const K0 = STATS.length, RESET = K0 + SKILLS.length, CLOSE = RESET + 1, GEAR0 = RESET + 2; let grow = false, sel = K0, growMsg = '', growMsgT = 0, demoT = 0; const demo = Dog.create({ scale: .92 }), SX = 44, KX = 372, BOX = [[KX, 118], [KX + 186, 118], [KX + 372, 118], [KX, 212], [KX + 186, 212], [KX + 372, 212]].map(([x, y]) => [x, y, 176, 84]).slice();
+const cells = [...STATS.map((s, i) => [SX, 116 + i * 50, 292, 45]), ...BOX, [SX, 372, 292, 34], [VW - 84, 24, 56, 44], ...GEAR.map((q, i) => [SX + i * 42, 432, 40, 40])];
 const growChip = () => { const n = G.sp + G.st, x = VW - 142; g.fillStyle = n && Math.floor(performance.now() / 350) % 2 ? '#ffce3a' : 'rgba(43,29,26,.8)'; const on = g.fillStyle === '#ffce3a'; g.beginPath(); g.roundRect(x, 38, 126, 28, 10); g.fill(); text(n ? `${touch ? '' : 'T '}성장 (${n})` : (touch ? '' : 'T ') + '성장', x + 63, 58, 15, on ? '#3b2618' : '#fff', 'center', null); };
 function openGrow() { if (!canRoar() || ['intro', 'down'].includes(mode) || ult) return; grow = true; aim = null; for (const k in held) held[k] = false; demoT = 0; growMsg = ''; Sound.beep(740, .06); }
 function closeGrow() { grow = false; if (mode === 'walk' || mode === 'fight' || mode === 'loot') paused = true; Sound.beep(520, .06); }
@@ -2453,8 +2454,8 @@ const tell = s => { growMsg = s; growMsgT = 2.2; };
 function buy(i) {
   if (i === CLOSE) return closeGrow(); if (i >= GEAR0) { const q = GEAR[i - GEAR0]; if (!own(q.id)) return tell(`${q.from}번째 산책길의 보스가 가지고 있어요`); if (q.id === 'lion') { lionOn = !lionOn; try { localStorage.setItem('kumaLion', lionOn ? '1' : '0'); } catch (e) {} wearHat(); Sound.beep(700, .07); return tell(lionOn ? '사자탈 옷을 입었어요' : '겉모습만 벗었어요. 효과는 그대로예요'); } return tell('이미 갖고 있어요. 항상 효과가 있어요'); }
   if (i === RESET) { let n = 0, m = 0; for (const s of SKILLS) if (G.sk[s.id]) n += s.cost + (G.sk[s.id] > 1 ? s.up.cost : 0); for (const s of STATS) m += G.stat[s.id] | 0; if (!n && !m) return tell('아직 찍은 게 없어요'); G.sp += n; G.st += m; G.sk = {}; G.stat = {}; hero.hp = Math.min(hero.hp, maxHp()); hero.chip = hero.hp; saveGrow(); Sound.beep(420, .15); return tell('포인트를 모두 돌려받았어요'); }
-  if (i < 4) { const s = STATS[i], n = G.stat[s.id] | 0; if (n >= STAT_MAX) return tell('이미 끝까지 키웠어요'); if (G.st < 1) { Sound.beep(200, .12); return tell('스탯 포인트가 모자라요. 불독이나 보스가 왕고기를 떨궈요'); } G.st--; G.stat[s.id] = n + 1; if (s.id === 'hp') hero.hp += 10; tell(`${s.name} ${n + 1}단계!`); }
-  else { const s = SKILLS[i - 4], n = nextOf(s); if (!n) return tell('이미 배웠어요'); if (G.sp < n.cost) { Sound.beep(200, .12); return tell(`스킬 포인트가 ${n.cost - G.sp}개 모자라요. 불독이나 보스가 황금 뼈다귀를 떨궈요`); } G.sp -= n.cost; G.sk[s.id] = (G.sk[s.id] | 0) + 1; tell(`${n.name} 배웠다!`); }
+  if (i < K0) { const s = STATS[i], n = G.stat[s.id] | 0; if (s.need && !own(s.need)) return tell('5번째 보스의 똥봉투를 찾으면 찍을 수 있어요'); if (n >= STAT_MAX) return tell('이미 끝까지 키웠어요'); if (G.st < 1) { Sound.beep(200, .12); return tell('스탯 포인트가 모자라요. 불독이나 보스가 왕고기를 떨궈요'); } G.st--; G.stat[s.id] = n + 1; if (s.id === 'hp') hero.hp += 10; tell(`${s.name} ${n + 1}단계!`); }
+  else { const s = SKILLS[i - K0], n = nextOf(s); if (!n) return tell('이미 배웠어요'); if (G.sp < n.cost) { Sound.beep(200, .12); return tell(`스킬 포인트가 ${n.cost - G.sp}개 모자라요. 불독이나 보스가 황금 뼈다귀를 떨궈요`); } G.sp -= n.cost; G.sk[s.id] = (G.sk[s.id] | 0) + 1; tell(`${n.name} 배웠다!`); }
   saveGrow(); Sound.fanfare([76, 81, 88]);
 }
 function growKey(c) {
@@ -2464,17 +2465,17 @@ function growKey(c) {
 }
 function growTap(x, y) { const i = cells.findIndex(([a, b, w, h]) => x >= a && x <= a + w && y >= b && y <= b + h); if (i < 0) return; if (i === sel || i === CLOSE) buy(i); else { sel = i; demoT = 0; Sound.beep(820, .03); } }                          // 한 번 누르면 설명, 한 번 더 누르면 찍기
 function drawGrow(dt) {
-  growMsgT -= dt; demoT -= dt; const S0 = sel >= 4 && sel < 10 ? SKILLS[sel - 4] : null; if (demoT <= 0) { demoT = 2; demo.stop(); if (S0) demo.play(S0.act); } dress(demo); demo.loop(S0 ? 'idle' : 'pant'); demo.update(dt);
+  growMsgT -= dt; demoT -= dt; const S0 = sel >= K0 && sel < RESET ? SKILLS[sel - K0] : null; if (demoT <= 0) { demoT = 2; demo.stop(); if (S0) demo.play(S0.act); } dress(demo); demo.loop(S0 ? 'idle' : 'pant'); demo.update(dt);
   g.fillStyle = 'rgba(24,17,22,.93)'; g.fillRect(0, 0, VW, VH); text('쿠마 키우기', SX, 58, 32, '#ffce3a', 'left'); drawDrop(g, 'meat', 268, 47, .8); text(`스탯 포인트 ${G.st}`, 294, 54, 19, '#fff', 'left'); drawDrop(g, 'bone', 470, 47, .85); text(`스킬 포인트 ${G.sp}`, 496, 54, 19, '#fff', 'left');
   text('스탯', SX, 104, 17, '#ffe9a8', 'left', null); text('스킬', KX, 104, 17, '#ffe9a8', 'left', null);
   const frame = (i, bg) => { const [x, y, w, h] = cells[i]; g.fillStyle = bg; g.beginPath(); g.roundRect(x, y, w, h, 12); g.fill(); g.strokeStyle = sel === i ? '#ffce3a' : 'rgba(255,255,255,.14)'; g.lineWidth = sel === i ? 4 : 2; g.stroke(); return [x, y, w, h]; };
-  STATS.forEach((s, i) => { const n = G.stat[s.id] | 0, [x, y, w] = frame(i, '#3a2c33'); text(s.name, x + 14, y + 24, 18, '#fff', 'left', null); text(s.now(n), x + w - 52, y + 23, 14, '#d8c8c0', 'right', null); for (let q = 0; q < STAT_MAX; q++) { g.fillStyle = q < n ? '#ff8f6b' : '#5c4a50'; g.beginPath(); g.roundRect(x + 14 + q * 22.5, y + 34, 19, 9, 3); g.fill(); } const ok = G.st > 0 && n < STAT_MAX; g.fillStyle = ok ? '#ffce3a' : '#5c4a50'; g.beginPath(); g.arc(x + w - 24, y + 27, 15, 0, 7); g.fill(); text('+', x + w - 24, y + 34, 22, ok ? '#3b2618' : '#8d7a7f', 'center', null); });
-  SKILLS.forEach((s, i) => { const own = !!G.sk[s.id], n = nextOf(s), ok = n && G.sp >= n.cost, [x, y, w] = frame(i + 4, own ? '#3f5a3c' : '#3a2c33'), bx = own ? x + 76 : x + 32; text(s.name, x + 14, y + 32, 19, own ? '#c8f0b8' : '#fff', 'left', null); if (!n) text(s.up ? '2단계 완성!' : '배웠어요', x + 14, y + 64, 15, '#c8f0b8', 'left', null); else { if (own) text('2단계', x + 14, y + 63, 14, '#ffe9a8', 'left', null); for (let q = 0; q < n.cost; q++) { g.globalAlpha = q < G.sp ? 1 : .35; drawDrop(g, 'bone', bx + q * (own ? 34 : 42), y + 58, own ? .6 : .72); g.globalAlpha = 1; } } if (ok && (own || n.cost < 3)) text(own ? '가능' : '찍기 가능', x + w - 10, y + 63, 13, '#ffce3a', 'right', null); });
+  STATS.forEach((s, i) => { const shut = s.need && !own(s.need), n = G.stat[s.id] | 0, [x, y, w] = frame(i, shut ? '#2e2329' : '#3a2c33'); text(s.name, x + 14, y + 20, 17, shut ? '#8d7a7f' : '#fff', 'left', null); text(shut ? '똥봉투 필요' : s.now(n), x + w - 52, y + 19, 14, '#d8c8c0', 'right', null); for (let q = 0; q < STAT_MAX; q++) { g.fillStyle = q < n ? '#ff8f6b' : '#5c4a50'; g.beginPath(); g.roundRect(x + 14 + q * 22.5, y + 28, 19, 8, 3); g.fill(); } const ok = G.st > 0 && n < STAT_MAX && !shut; g.fillStyle = ok ? '#ffce3a' : '#5c4a50'; g.beginPath(); g.arc(x + w - 24, y + 22, 14, 0, 7); g.fill(); text('+', x + w - 24, y + 29, 22, ok ? '#3b2618' : '#8d7a7f', 'center', null); });
+  SKILLS.forEach((s, i) => { const own = !!G.sk[s.id], n = nextOf(s), ok = n && G.sp >= n.cost, [x, y, w] = frame(i + K0, own ? '#3f5a3c' : '#3a2c33'), bx = own ? x + 76 : x + 32; text(s.name, x + 14, y + 32, 19, own ? '#c8f0b8' : '#fff', 'left', null); if (!n) text(s.up ? '2단계 완성!' : '배웠어요', x + 14, y + 64, 15, '#c8f0b8', 'left', null); else { if (own) text('2단계', x + 14, y + 63, 14, '#ffe9a8', 'left', null); for (let q = 0; q < n.cost; q++) { g.globalAlpha = q < G.sp ? 1 : .35; drawDrop(g, 'bone', bx + q * (own ? 34 : 42), y + 58, own ? .6 : .72); g.globalAlpha = 1; } } if (ok && (own || n.cost < 3)) text(own ? '가능' : '찍기 가능', x + w - 10, y + 63, 13, '#ffce3a', 'right', null); });
   { const [x, y, w] = frame(RESET, '#2e2329'); text('모두 되돌리기 (공짜)', x + w / 2, y + 23, 15, '#d8c8c0', 'center', null); } { const [x, y, w] = frame(CLOSE, '#2e2329'); text('✕', x + w / 2, y + 30, 22, '#fff', 'center', null); }
   text('보물', SX, 425, 15, '#ffe9a8', 'left', null); GEAR.forEach((q, i) => { const [x, y, w, z] = frame(GEAR0 + i, own(q.id) ? '#5a4630' : '#2e2329'); if (own(q.id)) drawGear(g, q.id, x + w / 2, y + z / 2, .62); else text('?', x + w / 2, y + 28, 20, '#7a686d', 'center', null); });
   // 고른 것 설명과 쿠마 시범
   g.fillStyle = '#2e2329'; g.beginPath(); g.roundRect(KX, 312, 548, 160, 14); g.fill(); g.save(); g.beginPath(); g.roundRect(KX, 312, 190, 160, 14); g.clip(); const q = g.createLinearGradient(0, 312, 0, 472); q.addColorStop(0, '#a9d8e0'); q.addColorStop(1, '#8fbf72'); g.fillStyle = q; g.fillRect(KX, 312, 190, 160); demo.scale = .8; Stage.ell(g, KX + 88, 452, 48, 7, 'rgba(50,38,28,.25)'); demo.draw(g, KX + 88, 452); g.restore();
-  const N0 = S0 && G.sk[S0.id] && S0.up || S0, T = S0 ? [N0.name, words(N0.how), N0.info] : sel < 4 ? [STATS[sel].name, '한 번 찍을 때마다', STATS[sel].info] : sel === RESET ? ['모두 되돌리기', '언제든 공짜', '찍은 스킬과 스탯을 전부 포인트로 돌려받아요. 마음껏 바꿔 보세요.'] : sel >= GEAR0 ? (q => own(q.id) ? [q.name, '보스에게서 되찾은 보물', q.info] : ['???', '아직 못 찾은 보물', `${q.from}번째 산책길의 보스가 가지고 있어요.`])(GEAR[sel - GEAR0]) : ['닫기', '', '게임으로 돌아가요.']; text(T[0], KX + 208, 346, 22, '#ffce3a', 'left', null); text(T[1], KX + 208, 372, 16, '#a8f0d0', 'left', null);
+  const N0 = S0 && G.sk[S0.id] && S0.up || S0, T = S0 ? [N0.name, words(N0.how), N0.info] : sel < K0 ? [STATS[sel].name, STATS[sel].need && !own(STATS[sel].need) ? '똥봉투(5번째 보스)를 찾으면 열려요' : '한 번 찍을 때마다', STATS[sel].info] : sel === RESET ? ['모두 되돌리기', '언제든 공짜', '찍은 스킬과 스탯을 전부 포인트로 돌려받아요. 마음껏 바꿔 보세요.'] : sel >= GEAR0 ? (q => own(q.id) ? [q.name, '보스에게서 되찾은 보물', q.info] : ['???', '아직 못 찾은 보물', `${q.from}번째 산책길의 보스가 가지고 있어요.`])(GEAR[sel - GEAR0]) : ['닫기', '', '게임으로 돌아가요.']; text(T[0], KX + 208, 346, 22, '#ffce3a', 'left', null); text(T[1], KX + 208, 372, 16, '#a8f0d0', 'left', null);
   g.font = `700 15px ${FONT}`; let line = '', y = 398; for (const w of T[2].split(' ')) { if (g.measureText(line + w).width > 322) { text(line, KX + 208, y, 15, '#fff', 'left', null); y += 23; line = ''; } line += w + ' '; } text(line, KX + 208, y, 15, '#fff', 'left', null);
   text(growMsgT > 0 ? growMsg : '불독이나 보스를 이기면 30% 확률로 포인트를 떨궈요', VW / 2, 503, 16, growMsgT > 0 ? '#ffce3a' : '#d8c8c0', 'center', null); text(touch ? '한 번 누르면 설명, 한 번 더 누르면 찍기' : '화살표로 고르고 Z로 찍기    T 닫기', VW / 2, 527, 14, '#a99aa0', 'center', null);
 }
