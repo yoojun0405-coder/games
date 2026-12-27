@@ -1451,7 +1451,7 @@ const Sound = (() => {
 </script>
 <script>
 /* 배경(벚꽃 핀 강변 산책길), 산책 나온 사람, 해적선, 간식 그림 */
-const VW = 960, VH = 540, GY = 440, END = 5150;
+const VW = 960, VH = 540, GY = 440, END = 8190;
 const Stage = (() => {
   const TAU = Math.PI * 2, S = Math.sin, C = Math.cos, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, p) => a + (b - a) * p;
   const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -1550,7 +1550,7 @@ const Stage = (() => {
   const panel = n => sprite('panel' + n, 250, 330, g => { const q = g.createLinearGradient(0, 0, 250, 0); q.addColorStop(0, '#46537a'); q.addColorStop(1, '#374265'); g.fillStyle = q; g.fillRect(0, 0, 248, 330); g.strokeStyle = 'rgba(10,15,35,.5)'; g.lineWidth = 3; g.strokeRect(12, 14, 224, 140); g.strokeRect(12, 168, 224, 150); if (n) { g.fillStyle = '#101736'; g.beginPath(); g.roundRect(34, 34, 180, 100, 8); g.fill(); g.strokeStyle = n > 1 ? '#ff6b8a' : '#5ff0c0'; g.lineWidth = 3; g.beginPath(); for (let x = 44; x < 206; x += 6) g.lineTo(x, 84 + 30 * S(x * .11 * n) * S(x * .03)); g.stroke(); } for (const [x, y] of [[20, 22], [228, 22], [20, 310], [228, 310]]) ell(g, x, y, 3, 3, '#8c9ac4'); });
   function backLab(g, cam, t) { let q = g.createLinearGradient(0, 0, 0, 400); q.addColorStop(0, '#0d1330'); q.addColorStop(1, '#2c3866'); g.fillStyle = q; g.fillRect(-60, -60, VW + 120, 470); each(g, cam, 250, 0, 260, (x, i) => stamp(g, panel((i % 3 + 3) % 3), x, 62), .5); g.fillStyle = '#1c2547'; g.fillRect(-60, 40, VW + 120, 26); each(g, cam, 180, 0, 40, (x, i) => { const on = .5 + .5 * S(t * 3 + i); g.fillStyle = `rgba(176,107,255,${.35 + .5 * on})`; g.fillRect(x, 49, 90, 7); }, .5); }
   function groundLab(g, cam, t) { each(g, cam, 420, 90, 140, (x, i) => { const c = ['176,107,255', '79,216,255', '155,224,90'][i % 3]; glowAt(g, x + 65, 260, 170, c); stamp(g, tank(i % 3), x, 150); for (let j = 0; j < 5; j++) { const u = (t * .35 + j * .2 + i * .13) % 1; ell(g, x + 40 + j * 13 + 4 * S(t * 3 + j), 360 - u * 170, 3 + j % 2 * 2, 3 + j % 2 * 2, 'rgba(255,255,255,.55)'); } });
-    if (cam + VW > 4200) { const x = 4560 - cam, k = .6 + .4 * S(t * 4); glowAt(g, x, 210, 250, '176,107,255'); for (const z of [150, 128]) { g.strokeStyle = z > 140 ? '#5b6892' : `rgba(200,150,255,${k})`; g.lineWidth = z > 140 ? 20 : 8; g.beginPath(); g.arc(x, 230, z, 0, TAU); g.stroke(); } for (let i = 0; i < 8; i++) { const a = i * .785 + t * .5; ell(g, x + 150 * C(a), 230 + 150 * S(a), 9, 9, '#d9cbff'); } }
+    if (cam + VW > 7240) { const x = 7600 - cam, k = .6 + .4 * S(t * 4); glowAt(g, x, 210, 250, '176,107,255'); for (const z of [150, 128]) { g.strokeStyle = z > 140 ? '#5b6892' : `rgba(200,150,255,${k})`; g.lineWidth = z > 140 ? 20 : 8; g.beginPath(); g.arc(x, 230, z, 0, TAU); g.stroke(); } for (let i = 0; i < 8; i++) { const a = i * .785 + t * .5; ell(g, x + 150 * C(a), 230 + 150 * S(a), 9, 9, '#d9cbff'); } }
     floor(g, '#8793b8', '#525d86', '#b06bff'); each(g, cam, 130, 0, 60, (x, i) => { line(g, 'rgba(20,28,60,.35)', 2.5, [x, 399], [x - 30, 494]); if (i % 3 === 0) { g.fillStyle = 'rgba(176,107,255,.45)'; g.beginPath(); g.moveTo(x + 24, 446); g.lineTo(x + 74, 446); g.lineTo(x + 68, 454); g.lineTo(x + 18, 454); g.fill(); } }); }
   const dark = (g, y, h, a = .5) => { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgba(48,56,128,${a + .28})`; g.fillRect(-60, y, VW + 120, h); g.restore(); };
   function back(g, cam, t, k) {
@@ -1784,7 +1784,7 @@ function updateStorm(dt) {
   while (ult && ult.n < STORM.n && u >= .08 + ult.n * STORM.gap + (ult.n === STORM.n - 1 ? .16 : 0)) {
     if (!ult.f || !foeOn(ult.f)) ult.f = stormFoe(); const f = ult.f, i = ult.n++, last = i === STORM.n - 1; if (!f) { ult.n = STORM.n; break; }
     if (i % 2 === 0) { ult.side = -(ult.side || (hero.x > f.x ? -1 : 1)); let x = f.x + ult.side * (f.K.half * .8 + 52); if (x < heroB[0] || x > heroB[1]) { ult.side *= -1; x = f.x + ult.side * (f.K.half * .8 + 52); } warp(x); } hero.dir = kuma.dir = f.x > hero.x ? 1 : -1; kuma.play('bite', { speed: last ? 1.5 : 3 });
-    const D = hero.dir, y = foeY(f), dmg = Math.round((last ? STORM.last : STORM.bite) * power() * (has('roar2') ? 1.3 : 1)); chomp(f.x + rand(-24, 24), y + rand(-24, 24), last ? 2.1 : 1.15); Sound.play(last ? 'crit' : i % 2 ? 'light' : 'heavy'); Motion.shake(last ? 1 : .32); f.armor = 0; f.poise = 0;
+    const D = hero.dir, y = foeY(f), dmg = Math.round((last ? STORM.last : STORM.bite) * power() * (has('roar2') ? 1.3 + .1 * plus('roar2') : 1)); chomp(f.x + rand(-24, 24), y + rand(-24, 24), last ? 2.1 : 1.15); Sound.play(last ? 'crit' : i % 2 ? 'light' : 'heavy'); Motion.shake(last ? 1 : .32); f.armor = 0; f.poise = 0;
     if (landHit(f, last ? 'launch' : 'light', last ? { dir: D, damage: dmg, push: 260, launch: 560, spin: 2, stop: .14, blink: 2, spark: 30, size: 46, color: '#ff5a8a', shake: 0 } : { dir: D, damage: dmg, push: 3, hitstun: .5, stop: .012, vibrate: 8, spark: 9, shake: 0, size: 26, color: '#ffb0c8' }, D)) drain(dmg); if (mode !== 'fight') return;
   }
   if (ult && u > 1.75) { ult = null; ownerPose = 'worry'; }
@@ -1828,7 +1828,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 </script>
 <script>
 /* 대전모드: 둘이서 싸우기. 한 키보드로 같이 하거나, 방 번호로 폰/컴퓨터 두 대를 이어요.
-   서버는 없어요. 처음 서로를 찾을 때만 공개 연결 서비스(PeerJS)를 쓰고, 그다음엔 두 기기가 직접 주고받아요.
+   우리 서버는 없어요. 공개 연결 서비스(PeerJS)로 서로를 찾아 두 기기가 직접 주고받고, 직접 안 닿으면 공개 우편함(MQTT)을 거쳐요.
    방을 만든 쪽(host)이 싸움을 전부 계산해서 보내고, 들어온 쪽(guest)은 버튼만 보내고 받은 대로 그려요.
    숫자를 바꾸고 싶으면 RULE만, 캐릭터는 CHARS만 보면 돼요. 능력은 모두 같고 모습만 달라요 */
 const VS = (() => {
@@ -1839,7 +1839,7 @@ const VS = (() => {
   const COL = ['#4f9dff', '#ff5f6d'], WHO = ['man', 'woman'], HALF = 45, TALL = 118, CAM = 1900, LO = 60, HI = 900, VER = 1, ID = 'kuma-walk-vs-', BITS = ['L', 'R', 'Up', 'Z', 'X', 'C', 'S', 'V'];
   // 한 키보드: 왼쪽 사람과 오른쪽 사람
   const KEYS2 = { KeyA: [0, 'L'], KeyD: [0, 'R'], KeyW: [0, 'Up'], KeyS: [0, 'S'], KeyF: [0, 'Z'], KeyG: [0, 'X'], KeyH: [0, 'C'], KeyR: [0, 'V'], ArrowLeft: [1, 'L'], ArrowRight: [1, 'R'], ArrowUp: [1, 'Up'], ArrowDown: [1, 'S'], KeyK: [1, 'Z'], KeyL: [1, 'X'], Semicolon: [1, 'C'], KeyO: [1, 'V'], Numpad1: [1, 'Z'], Numpad2: [1, 'X'], Numpad3: [1, 'C'], Numpad5: [1, 'V'] };
-  let on = false, role = 'local', page = 'menu', me = 0, note = '', code = '', typed = '', T = 0, S = null, F = [], shotsV = [], popsV = [], jawsV = [], ghostsV = [], say = null, tm = [], out = [], sendT = 0, keyBits = -1, quitT = 0, mood = '', built = -1, peer = null, conn = null, heard = 0, linkT = 0, copied = 0;
+  let on = false, role = 'local', page = 'menu', me = 0, note = '', code = '', typed = '', T = 0, S = null, F = [], shotsV = [], popsV = [], jawsV = [], ghostsV = [], say = null, tm = [], out = [], sendT = 0, keyBits = -1, quitT = 0, mood = '', built = -1, peer = null, conn = null, heard = 0, linkT = 0, tryT = 0, knockT = 0, seek = false, box = null, myId = '', copied = 0;
   const other = i => 1 - i, r1 = v => Math.round(v * 100) / 100, later = (t, f) => tm.push({ t, f });
 
   /* ── 효과 ── 계산하는 쪽에서 한 번 부르면 두 화면에서 같이 나와요 */
@@ -1956,20 +1956,65 @@ const VS = (() => {
 
   /* ── 두 기기 잇기 ── */
   const linkUrl = () => (location.protocol === 'https:' ? location.origin + location.pathname : SITE) + '#vs=' + code;
-  function drop() { const p = peer; peer = conn = null; if (p) try { p.destroy(); } catch (e) {} }
+  /* 길이 두 개예요. 먼저 두 기기를 직접 잇고(PeerJS), 4초 안에 안 되면 공개 우편함(MQTT)을 거쳐요. 와이파이와 데이터처럼 서로 다른 망이면 직접은 안 닿을 때가 많아요.
+     우편함 서버가 멀리 있어서 반응이 0.6초쯤 늦어요. 더 줄이려면 가까운 서버가 필요해요. 오가는 건 버튼과 강아지 위치뿐이에요 */
+  const RELAY = 'wss://broker.hivemq.com:8884/mqtt', GAP = 60, ICE = { config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
+  const rid = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
+  function mailbox(inbox, onMsg) {
+    let ws = null, buf = [], live = false, dead = false; const enc = new TextEncoder(), dec = new TextDecoder(), str = s => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
+    const put = (type, body) => { if (!ws || ws.readyState !== 1) return; let n = body.length; const l = []; do { const d = n & 127; n >>= 7; l.push(n ? d | 128 : d); } while (n); ws.send(new Uint8Array([type, ...l, ...body])); };
+    function read() {
+      while (buf.length > 1) {
+        let n = 0, k = 1, m = 1, b; do { if (k >= buf.length) return; b = buf[k++]; n += (b & 127) * m; m *= 128; } while (b & 128 && k < 5); if (buf.length < k + n) return; const type = buf[0] >> 4, body = buf.slice(k, k + n); buf = buf.slice(k + n);
+        if (type === 2) put(0x82, [0, 1, ...str(inbox), 0]); else if (type === 9) live = true; else if (type === 3) { let d = null; try { d = JSON.parse(dec.decode(new Uint8Array(body.slice(2 + (body[0] << 8 | body[1]))))); } catch (e) {} if (d && typeof d === 'object') onMsg(d); }
+      }
+    }
+    function go() {
+      if (dead) return; buf = []; try { ws = new WebSocket(RELAY, 'mqtt'); } catch (e) { return; } const w = ws; w.binaryType = 'arraybuffer';
+      w.onopen = () => put(0x10, [...str('MQTT'), 4, 2, 0, 60, ...str('kw' + rid())]); w.onmessage = e => { if (w !== ws || e.data.byteLength > 50000) return; for (const b of new Uint8Array(e.data)) buf.push(b); read(); }; w.onclose = () => { if (w === ws) { live = false; setTimeout(go, 1500); } };
+    }
+    const beat = setInterval(() => put(0xC0, []), 25000); go();
+    return { get live() { return live; }, send(to, d) { if (live) put(0x30, [...str(to), ...enc.encode(JSON.stringify(d))]); }, close() { dead = true; clearInterval(beat); try { ws.close(); } catch (e) {} } };
+  }
+  const spot = w => `${ID}${code}/${w}`;
+  function relayConn(to) {                                                        // PeerJS 연결처럼 쓰는 우편함 연결
+    let bag = [], timer = 0, last = 0; const b = box, flush = () => { timer = 0; last = performance.now(); if (bag.length) b.send(spot(role === 'host' ? 'g' : 'h'), { f: myId, to, l: bag }); bag = []; };
+    return { relay: true, to, open: true, send(d) { bag.push(d); if (!timer) timer = setTimeout(flush, Math.max(0, GAP - (performance.now() - last))); }, close() { if (!this.open) return; this.open = false; clearTimeout(timer); b.send(spot(role === 'host' ? 'g' : 'h'), { f: myId, to, bye: 1 }); } };
+  }
+  function mail(d) {
+    if (typeof d.f !== 'string') return;
+    if (d.knock) { if (role !== 'host' || page !== 'wait' && !(conn && conn.relay && conn.to === d.f)) return; if (conn && conn.relay && conn.to === d.f) { conn.send({ k: 'hi', v: VER }); return; } if (conn && conn.open && performance.now() - heard < 3000) return; const old = conn; conn = relayConn(d.f); heard = performance.now(); if (old) old.close(); conn.send({ k: 'hi', v: VER }); return; }
+    if (d.to !== myId) return; if (d.bye) { if (conn && conn.relay && conn.to === d.f) { if (page === 'play') lost('상대가 나갔어요'); else conn = null; } return; }
+    if (role === 'guest' && page === 'wait' && !(conn && conn.relay)) { const old = conn; conn = relayConn(d.f); if (old) old.close(); conn.send({ k: 'hi', v: VER }); }
+    if (conn && conn.relay && conn.to === d.f && Array.isArray(d.l)) { heard = performance.now(); for (const q of d.l) if (q && typeof q === 'object' && conn) hear(q); }
+  }
+  function drop() { const p = peer, q = conn, b = box; peer = conn = box = null; if (q && q.relay) q.close(); if (p) try { p.destroy(); } catch (e) {} if (b) setTimeout(() => b.close(), 300); }
   function lost(why) { if (!on || role === 'local') return; drop(); page = 'menu'; note = why; F = []; S = null; built = -1; tm = []; Sound.beep(220, .15); }
   function open(as, c) {
-    drop(); role = as; code = c || String(1000 + Math.floor(Math.random() * 9000)); page = 'wait'; note = ''; linkT = 0; copied = 0; if (typeof Peer === 'undefined' || !window.RTCPeerConnection) { page = 'menu'; note = '이 브라우저에서는 온라인 대전이 안 돼요'; return; }
-    const p = peer = as === 'host' ? new Peer(ID + code) : new Peer();
-    p.on('open', () => { if (p !== peer) return; if (as === 'host') linkT = -1; else wire(p.connect(ID + code, { reliable: true, serialization: 'json' })); });
-    p.on('connection', q => { if (p !== peer || as !== 'host' || conn) { q.on('open', () => q.close()); return; } wire(q); });
-    p.on('error', e => { if (p !== peer) return; if (e.type === 'unavailable-id') return open('host'); if (conn && conn.open) return; lost(e.type === 'peer-unavailable' ? `${code}번 방이 없어요. 번호를 확인해 주세요` : '연결하지 못했어요. 인터넷을 확인하고 다시 해 주세요'); });
+    drop(); role = as; code = c || String(1000 + Math.floor(Math.random() * 9000)); page = 'wait'; note = ''; linkT = tryT = knockT = 0; seek = false; copied = 0; myId = rid();
+    const b = box = mailbox(spot(as === 'host' ? 'h' : 'g'), d => { if (b === box) mail(d); }); if (typeof Peer !== 'undefined' && window.RTCPeerConnection) dial();
   }
+  function dial() {
+    const as = role, p = peer = as === 'host' ? new Peer(ID + code, ICE) : new Peer(ICE); let made = false; tryT = 0;
+    p.on('open', () => { if (p !== peer) return; made = true; if (as === 'host') linkT = -1; else if (!conn) wire(p.connect(ID + code, { reliable: true, serialization: 'json' })); });
+    p.on('connection', q => { if (p !== peer || as !== 'host' || conn && conn.open) { q.on('open', () => q.close()); return; } const old = conn; wire(q); if (old) old.close(); });      // 잇다 만 연결은 새로 온 연결로 바꿔요
+    p.on('disconnected', () => { if (as === 'host' && made) setTimeout(revive, 1000, p); });                                                  // 카톡에 다녀오면 끊겨요. 같은 번호로 방을 되살려요
+    p.on('error', e => { if (p !== peer || conn && conn.open) return; if (as === 'host' && made) setTimeout(revive, 2000, p); else if (e.type === 'unavailable-id' && linkT >= 0) open('host'); else if (e.type === 'peer-unavailable') seek = true; });      // 방 주인이 잠깐 자리를 비웠을 수 있으니 포기하지 않고 계속 찾아요
+  }
+  function revive(p) { if (p === peer && page === 'wait' && p.disconnected && !p.destroyed) p.reconnect(); }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && peer && role === 'host' && page === 'wait' && linkT < 0 && !(conn && conn.open)) { if (peer.disconnected) revive(peer); else peer.disconnect(); } });      // 돌아왔을 때 겉만 살아 있는 연결일 수 있어서 새로 이어요
   function wire(q) {
-    conn = q; q.on('open', () => { if (q !== conn) return; heard = performance.now(); q.send({ k: 'hi', v: VER }); }); q.on('data', d => { if (q === conn && d && typeof d === 'object') { heard = performance.now(); hear(d); } }); q.on('close', () => { if (q === conn) lost('상대가 나갔어요'); });
+    conn = q; q.on('open', () => { if (q !== conn) return; heard = performance.now(); q.send({ k: 'hi', v: VER }); }); q.on('data', d => { if (q === conn && d && typeof d === 'object') { heard = performance.now(); hear(d); } });
+    q.on('close', () => { if (q !== conn) return; if (page === 'play') lost('상대가 나갔어요'); else conn = null; });
+  }
+  function waiting(real) {                                                        // 이어지기를 기다리는 동안 매 프레임
+    if (role === 'host') { if (linkT < 0) return; if ((linkT += real) > 4 && box && box.live) linkT = -1; else if (linkT > 20) lost('방을 못 만들었어요. 인터넷을 확인하고 다시 해 주세요'); return; }
+    tryT += real; if ((linkT += real) > 45) return lost(`${code}번 방을 못 찾았어요. 번호가 맞는지, 방 만든 쪽이 게임 화면을 켜 두었는지 봐 주세요`);
+    if (linkT > 4 && !(conn && conn.relay) && (knockT -= real) <= 0 && box) { knockT = 1; box.send(spot('h'), { f: myId, knock: 1 }); }
+    if (tryT > 6 && peer && !(conn && conn.open)) { const p = peer; peer = conn = null; p.destroy(); dial(); }      // 연결 서비스가 대답이 없을 때가 있어서 새로 접속해 다시 물어봐요
   }
   function hear(d) {
-    if (d.k === 'hi') { if (d.v !== VER) return lost('두 기기의 게임 버전이 달라요. 둘 다 새로고침해 주세요'); page = 'play'; me = role === 'host' ? 0 : 1; if (role === 'host') { S = fresh(); out = []; } keyBits = -1; Sound.fanfare([72, 76, 79]); }
+    if (d.k === 'hi') { if (d.v !== VER) return lost('두 기기의 게임 버전이 달라요. 둘 다 새로고침해 주세요'); if (page === 'play') return; page = 'play'; if (!conn.relay && box) { box.close(); box = null; } me = role === 'host' ? 0 : 1; if (role === 'host') { S = fresh(); out = []; } keyBits = -1; Sound.fanfare([72, 76, 79]); }
     else if (role === 'host' && S) { if (d.k === 'h') { const f = F[1], h = d.h | 0; guestHeld = {}; BITS.forEach((b, i) => { guestHeld[b] = !!(h >> i & 1); }); if (f) f.held = guestHeld; } else if (d.k === 'p' && BITS.includes(d.p)) press1(1, d.p); else if (d.k === 'c') choose(1, d.n | 0); }
     else if (role === 'guest' && d.k === 's' && d.s) snap(d);
   }
@@ -1986,16 +2031,16 @@ const VS = (() => {
     shotsV = (d.b || []).map(([i, x, y, vx, r, lv]) => ({ i, x, y, vx, r, lv, t: 1 }));
   }
   function mirror(dt) {
-    S.t += dt; for (const f of F) { f.dog.update(dt); f.body.update(dt); if (f.net) { f.x += (f.net.x - f.x) * (1 - Math.exp(-28 * dt)); f.body.h = f.net.h < 0 ? f.net.h : 0; if (!f.body.h) f.body.spin = 0; } if (f.dodgeT && T - (f.gAt || 0) > .045 || f.dog.one && f.dog.one.name === 'dashbite' && f.dog.oneT > .12 && f.dog.oneT < .42 && T - (f.gAt || 0) > .035) { f.gAt = T; ghost(f, .24); } if (f.ult) f.ult.t += dt; if (f.aim) f.aim.t += dt; chip(f, dt); } for (const b of shotsV) b.x += b.vx * dt;
+    S.t += dt; for (const f of F) { f.dog.update(dt); f.body.update(dt); if (f.net) { f.x += (f.net.x - f.x) * (1 - Math.exp(-(conn && conn.relay ? 20 : 28) * dt)); f.body.h = f.net.h < 0 ? f.net.h : 0; if (!f.body.h) f.body.spin = 0; } if (f.dodgeT && T - (f.gAt || 0) > .045 || f.dog.one && f.dog.one.name === 'dashbite' && f.dog.oneT > .12 && f.dog.oneT < .42 && T - (f.gAt || 0) > .035) { f.gAt = T; ghost(f, .24); } if (f.ult) f.ult.t += dt; if (f.aim) f.aim.t += dt; chip(f, dt); } for (const b of shotsV) b.x += b.vx * dt;
   }
 
   /* ── 매 프레임 ── */
   function frame(real) {
-    const dt = Motion.tick(real); T += dt; quitT = Math.max(0, quitT - real); copied = Math.max(0, copied - real); if (page === 'wait' && linkT >= 0 && (linkT += real) > 20) lost('연결이 안 돼요. 두 기기를 같은 와이파이에 두고 다시 해 보세요');
+    const dt = Motion.tick(real); T += dt; quitT = Math.max(0, quitT - real); copied = Math.max(0, copied - real); if (page === 'wait') waiting(real);
     if (page === 'play' && S) {
       if (role !== 'local' && performance.now() - heard > 20000) return lost('상대와 연결이 끊겼어요');
       if (role === 'guest') { let h = 0; BITS.forEach((b, i) => { if (held[b]) h |= 1 << i; }); if (h !== keyBits || (sendT += real) > 1) { keyBits = h; sendT = 0; if (conn && conn.open) conn.send({ k: 'h', h }); } mirror(dt); }
-      else { if (role === 'host' && F.length) { F[0].held = held; F[1].held = guestHeld; } else if (F.length) { F[0].held = pair[0]; F[1].held = pair[1]; } step(dt); if (role === 'host' && (sendT += real) > .03) { sendT = 0; send(); } }
+      else { if (role === 'host' && F.length) { F[0].held = held; F[1].held = guestHeld; } else if (F.length) { F[0].held = pair[0]; F[1].held = pair[1]; } step(dt); if (role === 'host' && (sendT += real) > (conn && conn.relay ? GAP / 1000 : .03)) { sendT = 0; send(); } }
     }
     for (const L of [popsV, jawsV, ghostsV]) for (const q of L) q.t -= dt; popsV = popsV.filter(q => q.t > 0); jawsV = jawsV.filter(q => q.t > 0); ghostsV = ghostsV.filter(q => q.t > 0); for (const f of F) if (f.waves) { for (const w of f.waves) w.r += 1500 * dt; f.waves = f.waves.filter(w => w.r < 950); } if (say && (say.t -= dt) <= 0) say = null; Hit.update(dt);
     const m = page === 'play' && S ? S.ph === 'fight' ? 'boss' : STAGES[S.stage].song : 'walk'; if (m !== mood) { mood = m; Sound.music(m); }
@@ -2021,8 +2066,8 @@ const VS = (() => {
       text('방 번호 네 자리', VW / 2, 126, 18, '#fff', 'center', null); for (let i = 0; i < 4; i++) { g.fillStyle = '#fffaf0'; g.beginPath(); g.roundRect(346 + i * 70, 142, 58, 64, 10); g.fill(); text(typed[i] || '', 375 + i * 70, 190, 42, '#2b1d1a', 'center', null); }
       '123456789'.split('').forEach((c, i) => button(350 + i % 3 * 90, 222 + Math.floor(i / 3) * 66, 80, 58, c, () => digit(c), { size: 28 })); button(350, 420, 80, 58, '지움', () => digit('B'), { ...DARK, size: 18 }); button(440, 420, 80, 58, '0', () => digit('0'), { size: 28 }); button(530, 420, 80, 58, '뒤로', () => { page = 'menu'; }, { ...DARK, size: 18 });
     } else if (role === 'host') {
-      text(linkT < 0 ? '상대가 이 번호로 들어오면 바로 시작해요' : '방을 만드는 중…', VW / 2, 132, 19, '#fff', 'center', null); if (linkT < 0) { text(code.split('').join(' '), VW / 2, 268, 108, '#fff'); button(VW / 2 - 150, 318, 300, 58, copied > 0 ? '복사했어요!' : '초대 링크 복사', invite, { size: 22 }); text('링크를 보내면 상대는 누르기만 하면 돼요', VW / 2, 408, 16, '#e4d8d2', 'center', null); text('기다리는 동안 이 화면을 켜 두세요', VW / 2, 434, 16, '#e4d8d2', 'center', null); }
-    } else text(`${code}번 방에 들어가는 중…`, VW / 2, 270, 30);
+      text(linkT < 0 ? '상대가 이 번호로 들어오면 바로 시작해요' : '방을 만드는 중…', VW / 2, 132, 19, '#fff', 'center', null); if (linkT < 0) { text(code.split('').join(' '), VW / 2, 268, 108, '#fff'); button(VW / 2 - 150, 318, 300, 58, copied > 0 ? '복사했어요!' : '초대 링크 복사', invite, { size: 22 }); text('링크를 보내면 상대는 누르기만 하면 돼요', VW / 2, 408, 16, '#e4d8d2', 'center', null); text('번호를 보낸 뒤에는 이 화면으로 돌아와 주세요', VW / 2, 434, 16, '#e4d8d2', 'center', null); }
+    } else { text(`${code}번 방에 들어가는 중…`, VW / 2, 270, 30); if (seek) { text('아직 방이 안 보여서 계속 찾고 있어요', VW / 2, 312, 18, '#ffce3a', 'center', null); text('방 만든 쪽이 게임 화면을 켜 두었는지, 번호가 맞는지 봐 주세요', VW / 2, 340, 16, '#e4d8d2', 'center', null); } }
   }
   const CARD = i => i < 4 ? [56 + i * 215, 84, 203, 158] : [163 + (i - 4) * 215, 252, 203, 158];
   function pick() {
@@ -2031,7 +2076,8 @@ const VS = (() => {
       const [x, y, w, h] = CARD(i), by = [0, 1].filter(p => S.sel[p] === i); g.fillStyle = by.length ? '#5a4a52' : '#3a2c33'; g.beginPath(); g.roundRect(x, y, w, h, 14); g.fill(); const d = hero0(i); d.dir = i % 2 ? -1 : 1; d.loop(by.some(p => S.ok[p]) ? 'pant' : 'idle'); d.update(1 / 60); g.save(); g.beginPath(); g.roundRect(x, y, w, h, 14); g.clip(); Stage.ell(g, x + w / 2, y + 122, 52, 7, 'rgba(0,0,0,.35)'); d.draw(g, x + w / 2 - 8 * d.dir, y + 122); g.restore(); text(C.name, x + w / 2, y + h - 11, 17);
       for (const p of by) { const o = by.length > 1 ? p * 5 : 0; g.strokeStyle = COL[p]; g.lineWidth = 5; g.beginPath(); g.roundRect(x + o, y + o, w - 2 * o, h - 2 * o, 14); g.stroke(); tag(x + (p ? w - 30 : 30), y + 20, p, S.ok[p]); } if (role !== 'local') btn.push([x, y, w, h, () => role === 'guest' ? conn && conn.open && conn.send({ k: 'c', n: i }) : choose(0, i)]);
     });
-    for (const p of [0, 1]) { const x = p ? VW - 230 : 230; text(`${label(p)}  ${CHARS[S.sel[p]].name}`, x, 446, 22, COL[p]); text(S.ok[p] ? '준비 끝!' : role === 'local' ? (p ? '방향키로 고르고 K로 결정' : 'A D W S로 고르고 F로 결정') : p !== me ? '고르는 중…' : touch ? '한 번 더 누르면 결정' : '방향키로 고르고 Z로 결정', x, 474, 16, S.ok[p] ? '#8fe388' : '#e4d8d2', 'center', null); }
+    for (const p of [0, 1]) { const x = p ? VW - 230 : 230; text(`${label(p)}  ${CHARS[S.sel[p]].name}`, x, 446, 22, COL[p]); text(S.ok[p] ? '준비 끝!' : role === 'local' ? (p ? '방향키로 고르고 K로 결정' : 'A D W S로 고르고 F로 결정') : p !== me ? '고르는 중…' : touch ? '그림을 눌러 골라요' : '방향키로 고르고 Z로 결정', x, 474, 16, S.ok[p] ? '#8fe388' : '#e4d8d2', 'center', null); }
+    if (role !== 'local') { const mine = S.ok[me], his = S.ok[other(me)]; button(VW / 2 - 125, 424, 250, 60, mine ? '상대를 기다리는 중…' : '이 강아지로 결정!', mine ? null : () => cmd('Z'), mine ? { ...DARK, size: 19 } : { size: 23, sub: his ? '상대는 준비 끝! 눌러야 시작해요' : '둘 다 누르면 시작해요' }); }
   }
   const label = p => role === 'local' ? `${p + 1}P` : p === me ? '나' : '상대';
   function tag(x, y, p, ok) { g.fillStyle = COL[p]; g.beginPath(); g.roundRect(x - 24, y - 13, 48, 24, 9); g.fill(); text(ok ? '준비!' : label(p), x, y + 5, 14, '#fff', 'center', null); }
@@ -2125,41 +2171,62 @@ const KINDS = {
 };
 // treat: 그 앞에서 간식을 줘요. crates: 나무상자가 쌓인 곳 [x, 몇 단]
 const STAGES = [
-  { name: '벚꽃 산책길', sub: '해적 강아지들이 길을 막았어요', song: 'walk', ship: true, crates: [[1500, 2], [2480, 3], [3560, 2]], waves: [
+  { name: '벚꽃 산책길', sub: '해적 강아지들이 길을 막았어요', song: 'walk', ship: true, crates: [[1500, 2], [2480, 3], [3560, 2], [4700, 3], [5760, 2], [6800, 3]], waves: [
     { x: 1240, foes: [['pug', 1], ['pug', 1]], say: '킁킁! 이 길은 우리 해적단 거야!' },
     { x: 2240, foes: [['pug', 1], ['pugBlack', -1], ['pug', 1]], say: '형님들 부르자! 쟤 좀 세다!' },
     { x: 3330, foes: [['bulldog', 1], ['pug', 1], ['pugBlack', -1]], say: '선장님께 가려면 날 넘어가라. 크르릉!', treat: true },
-    { x: 4560, foes: [['hook', 1]], boss: true, treat: true, owner: '저, 저 배는 뭐지?!', say: '내 산책길에 온 걸 환영한다, 꼬마 푸들!', sub: '산책길의 무법자' } ] },
-  { name: '달밤의 숲길', sub: '후크선장이 복수하러 돌아왔어요', song: 'night', ship: true, crates: [[1010, 2], [1480, 3], [2440, 3], [3120, 2], [3540, 3]], waves: [
+    { x: 4400, foes: [['pugBlack', 1], ['pug', -1], ['pugBlack', 1]], say: '아직도 멀쩡해? 더 데려와!' },
+    { x: 5450, foes: [['bulldog', 1], ['pugBlack', -1], ['pug', 1]], say: '동생 복수다. 크르릉!', treat: true },
+    { x: 6500, foes: [['bulldog', 1], ['bulldog', -1], ['pug', 1]], say: '둘이서 막으면 못 지나가!', treat: true },
+    { x: 7600, foes: [['hook', 1]], boss: true, treat: true, owner: '저, 저 배는 뭐지?!', say: '내 산책길에 온 걸 환영한다, 꼬마 푸들!', sub: '산책길의 무법자' } ] },
+  { name: '달밤의 숲길', sub: '후크선장이 복수하러 돌아왔어요', song: 'night', ship: true, crates: [[1010, 2], [1480, 3], [2440, 3], [3120, 2], [3540, 3], [4700, 3], [5760, 2], [6800, 3]], waves: [
     { x: 1240, foes: [['pugBlack', 1], ['pug', -1], ['pugBlack', 1]], say: '쉿! 선장님이 쟤 잡아 오래!' },
     { x: 2240, foes: [['bulldog', 1], ['pugBlack', -1], ['pugBlack', 1]], say: '이번엔 안 봐준다. 크르릉!' },
     { x: 3330, foes: [['bulldog', 1], ['pug', 1], ['pugBlack', -1], ['pugBlack', 1]], say: '한꺼번에 덤벼!', treat: true },
-    { x: 4560, foes: [['hook2', 1]], boss: true, treat: true, owner: '또 저 배야!', say: '두고 보자고 했지! 이번엔 진심이다!', sub: '더 빨라지고 처음부터 대포를 쏴요' } ] },
-  { name: '해적섬', sub: '사자후로 해적단을 한 방에!', song: 'beach', crates: [[820, 2], [1500, 3], [2020, 3], [2480, 4], [3100, 3], [3570, 4]], waves: [
+    { x: 4400, foes: [['pugBlack', 1], ['pugBlack', -1], ['pug', 1], ['pug', -1]], say: '어둠 속에선 우리가 유리하지!' },
+    { x: 5450, foes: [['bulldog', 1], ['pugBlack', -1], ['pugBlack', 1], ['pug', -1]], say: '여기서 돌아가는 게 좋을걸?', treat: true },
+    { x: 6500, foes: [['bulldog', 1], ['bulldog', -1], ['pugBlack', 1], ['pugBlack', -1]], say: '선장님 오실 때까지 버텨!', treat: true },
+    { x: 7600, foes: [['hook2', 1]], boss: true, treat: true, owner: '또 저 배야!', say: '두고 보자고 했지! 이번엔 진심이다!', sub: '더 빨라지고 처음부터 대포를 쏴요' } ] },
+  { name: '해적섬', sub: '사자후로 해적단을 한 방에!', song: 'beach', crates: [[820, 2], [1500, 3], [2020, 3], [2480, 4], [3100, 3], [3570, 4], [4700, 3], [5760, 2], [6800, 3]], waves: [
     { x: 1240, foes: [['pug', 1], ['pug', -1], ['pugBlack', 1], ['pug', -1], ['pugBlack', 1]], say: '침입자다! 전부 모여라!' },
     { x: 2240, foes: [['bulldog', 1], ['bulldog', -1], ['pugBlack', 1]], say: '우린 쌍둥이 불독이다!', treat: true },
     { x: 3330, foes: [['pugBlack', 1], ['pugBlack', -1], ['pug', 1], ['pug', -1], ['pugBlack', 1], ['pug', -1], ['bulldog', 1]], say: '대왕님을 지켜라!!', treat: true },
-    { x: 4560, foes: [['king', 1]], boss: true, treat: true, owner: '저 왕관… 두목이다!', say: '감히 짐의 섬에! 간식을 바쳐라!', sub: '해적단의 진짜 두목' } ] },
-  { name: '눈꽃 산길', sub: '산 너머에서 차가운 바람이 불어와요', song: 'snow', ice: true, crates: [[900, 3], [1520, 2], [2020, 3], [2500, 3], [3060, 2], [3580, 4]], waves: [
+    { x: 4400, foes: [['pugBlack', 1], ['pugBlack', -1], ['pugBlack', 1], ['pugBlack', -1], ['pug', 1]], say: '검은 해적단 출동!' },
+    { x: 5450, foes: [['bulldog', 1], ['bulldog', -1], ['pug', 1], ['pug', -1]], say: '보물은 못 준다!', treat: true },
+    { x: 6500, foes: [['bulldog', 1], ['bulldog', -1], ['bulldog', 1], ['pugBlack', -1]], say: '세쌍둥이였지롱!', treat: true },
+    { x: 7600, foes: [['king', 1]], boss: true, treat: true, owner: '저 왕관… 두목이다!', say: '감히 짐의 섬에! 간식을 바쳐라!', sub: '해적단의 진짜 두목' } ] },
+  { name: '눈꽃 산길', sub: '산 너머에서 차가운 바람이 불어와요', song: 'snow', ice: true, crates: [[900, 3], [1520, 2], [2020, 3], [2500, 3], [3060, 2], [3580, 4], [4700, 3], [5760, 2], [6800, 3]], waves: [
     { x: 1240, foes: [['pomBrown', 1], ['pom', 1], ['pom', -1]], say: '여긴 우리 산이야! 눈덩이 맛 좀 볼래?' },
     { x: 2240, foes: [['bernard', 1], ['pom', 1], ['pomBrown', -1]], say: '길을 잃었나? 돌려보내 주지!', treat: true },
     { x: 3330, foes: [['bernard', 1], ['pom', 1], ['pom', -1], ['pomBrown', 1], ['pomBrown', -1], ['pom', 1]], say: '대장님 낮잠 깨우지 마!', treat: true },
-    { x: 4560, foes: [['husky', 1]], boss: true, treat: true, owner: '저 눈빛… 장난 아닌데?', say: '누가 내 산에서 이렇게 시끄럽게 짖나!', sub: '땅을 타고 오는 얼음은 점프로 넘으세요' } ] },
-  { name: '네온 뒷골목', sub: '누가 동네 똥봉투를 다 훔쳐 갔대요', song: 'neon', fall: 'poop', crates: [[900, 3], [1520, 3], [2020, 2], [2500, 4], [3060, 3], [3580, 3]], waves: [
+    { x: 4400, foes: [['pom', 1], ['pom', -1], ['pom', 1], ['pomBrown', -1]], say: '눈싸움 대회다!' },
+    { x: 5450, foes: [['bernard', 1], ['pomBrown', -1], ['pomBrown', 1], ['pom', -1]], say: '눈사태 조심하라고!', treat: true },
+    { x: 6500, foes: [['bernard', 1], ['bernard', -1], ['pom', 1], ['pomBrown', -1]], say: '대장님 깨셨다! 큰일이다!', treat: true },
+    { x: 7600, foes: [['husky', 1]], boss: true, treat: true, owner: '저 눈빛… 장난 아닌데?', say: '누가 내 산에서 이렇게 시끄럽게 짖나!', sub: '땅을 타고 오는 얼음은 점프로 넘으세요' } ] },
+  { name: '네온 뒷골목', sub: '누가 동네 똥봉투를 다 훔쳐 갔대요', song: 'neon', fall: 'poop', crates: [[900, 3], [1520, 3], [2020, 2], [2500, 4], [3060, 3], [3580, 3], [4700, 3], [5760, 2], [6800, 3]], waves: [
     { x: 1240, foes: [['chi', 1], ['chi', -1], ['chi', 1]], say: '야, 여기 우리 골목이거든?!' },
     { x: 2240, foes: [['dober', 1], ['chi', -1], ['chi', 1]], say: '명단에 없는데. 돌아가.', treat: true },
     { x: 3330, foes: [['dober', 1], ['dober', -1], ['chi', 1], ['chi', -1], ['chi', 1]], say: '형님 주무신다! 조용히 해!', treat: true },
-    { x: 4560, foes: [['shiba', 1]], boss: true, treat: true, owner: '윽, 이게 무슨 냄새야?!', say: '봉투는 전부 내 거다! 치울 생각 마!', sub: '날아오는 건… 피하세요, 꼭' } ] },
-  { name: '장미 정원', sub: '마담의 무도회에 초대받지 못한 손님', song: 'rose', fall: 'rose', spike: ['#3f8a4a', '#f58fb4'], crates: [[900, 2], [1520, 3], [2020, 3], [2500, 2], [3060, 4], [3580, 3]], waves: [
+    { x: 4400, foes: [['chi', 1], ['chi', -1], ['chi', 1], ['chi', -1], ['chi', 1]], say: '작다고 얕보지 마!' },
+    { x: 5450, foes: [['dober', 1], ['chi', 1], ['chi', -1], ['chi', 1]], say: '여긴 회원만 들어갈 수 있어.', treat: true },
+    { x: 6500, foes: [['dober', 1], ['dober', -1], ['chi', 1], ['chi', -1]], say: '봉투 냄새가 난다. 쫓아내!', treat: true },
+    { x: 7600, foes: [['shiba', 1]], boss: true, treat: true, owner: '윽, 이게 무슨 냄새야?!', say: '봉투는 전부 내 거다! 치울 생각 마!', sub: '날아오는 건… 피하세요, 꼭' } ] },
+  { name: '장미 정원', sub: '마담의 무도회에 초대받지 못한 손님', song: 'rose', fall: 'rose', spike: ['#3f8a4a', '#f58fb4'], crates: [[900, 2], [1520, 3], [2020, 3], [2500, 2], [3060, 4], [3580, 3], [4700, 3], [5760, 2], [6800, 3]], waves: [
     { x: 1240, foes: [['pom', 1], ['chi', 1], ['chi', -1], ['pom', -1]], say: '초대장은 가져왔니?' },
     { x: 2240, foes: [['dober', 1], ['bernard', -1], ['chi', 1]], say: '정장도 안 입고 오다니!', treat: true },
     { x: 3330, foes: [['dober', 1], ['dober', -1], ['pom', 1], ['pom', -1], ['chi', 1], ['chi', -1]], say: '마담께서 춤추는 중이시다!', treat: true },
-    { x: 4560, foes: [['madam', 1]], boss: true, treat: true, owner: '와… 진짜 큰 푸들이다.', say: '어머, 이 꼬질꼬질한 푸들은 누구니?', sub: '가시덩굴은 점프로 넘으세요' } ] },
-  { name: '비브라늄 연구소', sub: '모든 사건의 배후가 여기 있어요', song: 'lab', fall: 'missile', spike: ['#7a3fe0', '#e6dcff'], crates: [[900, 3], [1520, 4], [2020, 3], [2500, 3], [3060, 4], [3580, 4]], waves: [
+    { x: 4400, foes: [['chi', 1], ['chi', -1], ['pom', 1], ['pom', -1], ['pomBrown', 1]], say: '꽃밭을 밟다니, 무례해!' },
+    { x: 5450, foes: [['dober', 1], ['bernard', -1], ['pom', 1], ['chi', -1]], say: '집사들, 손님을 배웅해라!', treat: true },
+    { x: 6500, foes: [['dober', 1], ['dober', -1], ['bernard', 1], ['chi', -1]], say: '무도회장은 여기까지입니다.', treat: true },
+    { x: 7600, foes: [['madam', 1]], boss: true, treat: true, owner: '와… 진짜 큰 푸들이다.', say: '어머, 이 꼬질꼬질한 푸들은 누구니?', sub: '가시덩굴은 점프로 넘으세요' } ] },
+  { name: '비브라늄 연구소', sub: '모든 사건의 배후가 여기 있어요', song: 'lab', fall: 'missile', spike: ['#7a3fe0', '#e6dcff'], crates: [[900, 3], [1520, 4], [2020, 3], [2500, 3], [3060, 4], [3580, 4], [4700, 3], [5760, 2], [6800, 3]], waves: [
     { x: 1240, foes: [['mechPug', 1], ['mechPug', -1], ['mechPug', 1], ['mechPug', -1]], say: '삐빅. 침입견 발견. 제거한다.' },
     { x: 2240, foes: [['mechBull', 1], ['mechPug', -1], ['mechPug', 1]], say: '경고. 빨간 선. 위험.', treat: true },
     { x: 3330, foes: [['mechBull', 1], ['mechBull', -1], ['mechPug', 1], ['mechPug', -1], ['mechPug', 1]], say: '최종 방어선. 가동.', treat: true },
-    { x: 4560, foes: [['mechWolf', 1]], boss: true, treat: true, owner: '저게 전부 뒤에서 조종한 거야!', say: '분석 완료. 푸들. 위험도… 최상.', sub: '빨간 선이 보이면 점프! 기는 두 배로 모으세요' } ] },
+    { x: 4400, foes: [['mechPug', 1], ['mechPug', -1], ['mechPug', 1], ['mechPug', -1], ['mechPug', 1]], say: '증원 요청. 승인.' },
+    { x: 5450, foes: [['mechBull', 1], ['mechPug', 1], ['mechPug', -1], ['mechPug', 1]], say: '산책 금지 구역. 퇴거 요망.', treat: true },
+    { x: 6500, foes: [['mechBull', 1], ['mechBull', -1], ['mechBull', 1], ['mechPug', -1]], say: '메카 울프 기동까지. 10초.', treat: true },
+    { x: 7600, foes: [['mechWolf', 1]], boss: true, treat: true, owner: '저게 전부 뒤에서 조종한 거야!', say: '분석 완료. 푸들. 위험도… 최상.', sub: '빨간 선이 보이면 점프! 기는 두 배로 모으세요' } ] },
 ];
 /* ── 사자후 ── wave 파도 하나의 데미지(4번), last 마지막 한 방, gain 때린 데미지가 게이지로 바뀌는 비율 */
 const ROAR = { wave: 12, last: 48, gain: .34 };
@@ -2169,15 +2236,15 @@ let cleared = 0; try { if (/[?&]reset\b/.test(location.search)) { localStorage.r
 const unlock = n => { if (n > cleared) { cleared = n; try { localStorage.setItem('kumaClear', n); } catch (e) {} } };
 
 /* ── 성장 ── 사자후를 배우면 열려요. 중간보스 이상을 이기면 DROP 확률로 황금 뼈다귀(스킬)와 왕고기(스탯)를 각각 떨궈요 */
-const DROP = .3, STAT_MAX = 10;
+const DROP = .3, STAT_MAX = 10, SKILL_MAX = 5;                                                 // 스킬은 배운 뒤 5단계까지. n단계로 올리는 값은 뼈다귀 n개
 const SKILLS = [
-  { id: 'bark', name: '멍멍포', cost: 1, act: 'bark', how: 'Z를 길게 눌러 조준, 떼면 발사', info: '사자후를 뭉쳐 쏘면 조준한 적에게 날아가 펑 터져요. 앞을 막은 적이 있으면 거기서 터져요. 모을수록(3단계) 더 아프고 넓게 터져요. 조준 중 방향키로 다른 적을 골라요.',
+  { id: 'bark', grow: '멍멍포 데미지 +15%. 뚫고 나가는 힘은 그대로예요.', name: '멍멍포', cost: 1, act: 'bark', how: 'Z를 길게 눌러 조준, 떼면 발사', info: '사자후를 뭉쳐 쏘면 조준한 적에게 날아가 펑 터져요. 앞을 막은 적이 있으면 거기서 터져요. 모을수록(3단계) 더 아프고 넓게 터져요. 조준 중 방향키로 다른 적을 골라요.',
     up: { cost: 2, name: '멍멍포 2단계', how: 'Z를 길게 눌러 모으고, 떼면 발사', info: '이제 아무도 못 막아요. 조준 없이 보는 쪽으로 곧게 날아가며, 화면 끝까지 모든 적을 뚫고 맞혀요. 모을수록 더 아프고 커져요.' } },
-  { id: 'cancel', name: '번개 회피', cost: 1, act: 'dodge', how: '공격하는 도중 Shift', info: '어떤 기술을 쓰고 있어도 그 순간 바로 피해요. 위험한 큰 기술도 마음 놓고 쓸 수 있어요.' },
-  { id: 'quake', name: '지진 내려찍기', cost: 2, act: 'slam', how: '점프 중 X', info: '착지하는 순간 땅이 울려서, 앞뒤 넓은 곳의 적이 모두 떠올라요.' },
-  { id: 'counter', name: '반격 본능', cost: 2, act: 'uppercut', how: '맞기 직전에 회피', info: '아슬아슬하게 피하면 사자후 막대가 25 차고, 3초 안에 때리는 다음 한 방이 2배로 아파요.' },
-  { id: 'roar2', name: '진짜 사자후', cost: 2, act: 'roar', how: 'V', info: '사자후가 1.5배 강해지고, 쓸 때마다 체력을 25 회복해요.' },
-  { id: 'pierce', name: '관통 돌진', cost: 3, act: 'dashbite', how: 'C', info: '이제 아무것도 쿠마를 막지 못해요. 돌진하는 동안 맞지 않고, 길에 있는 적과 상자를 전부 뚫고 날려 버려요.' },
+  { id: 'cancel', grow: '회피 무적이 조금 길어지고, 다음 회피까지 쉬는 시간이 10% 줄어요.', name: '번개 회피', cost: 1, act: 'dodge', how: '공격하는 도중 Shift', info: '어떤 기술을 쓰고 있어도 그 순간 바로 피해요. 위험한 큰 기술도 마음 놓고 쓸 수 있어요.' },
+  { id: 'quake', grow: '땅 울림 데미지 +30%, 닿는 거리도 넓어져요.', name: '지진 내려찍기', cost: 2, act: 'slam', how: '점프 중 X', info: '착지하는 순간 땅이 울려서, 앞뒤 넓은 곳의 적이 모두 떠올라요.' },
+  { id: 'counter', grow: '반격 데미지가 0.25배씩 커지고, 사자후 막대가 5씩 더 차요.', name: '반격 본능', cost: 2, act: 'uppercut', how: '맞기 직전에 회피', info: '아슬아슬하게 피하면 사자후 막대가 25 차고, 3초 안에 때리는 다음 한 방이 2배로 아파요.' },
+  { id: 'roar2', grow: '사자후 데미지가 0.15배씩 커지고, 체력을 10씩 더 회복해요.', name: '진짜 사자후', cost: 2, act: 'roar', how: 'V', info: '사자후가 1.5배 강해지고, 쓸 때마다 체력을 25 회복해요.' },
+  { id: 'pierce', grow: '관통 돌진 데미지 +25%.', name: '관통 돌진', cost: 3, act: 'dashbite', how: 'C', info: '이제 아무것도 쿠마를 막지 못해요. 돌진하는 동안 맞지 않고, 길에 있는 적과 상자를 전부 뚫고 날려 버려요.' },
 ];
 const STATS = [
   { id: 'pow', name: '힘', info: '모든 공격 데미지 +6%', now: n => `데미지 +${n * 6}%` }, { id: 'hp', name: '체력', info: '최대 체력 +10', now: n => `체력 ${100 + n * 10}` },
@@ -2185,9 +2252,9 @@ const STATS = [
   { id: 'crit', name: '치명타', need: 'bag', info: '치명타 확률 +3%. 치명타는 데미지가 2배예요.', now: n => `확률 ${Math.round(CRIT.rate * 100) + n * 3}%` },
 ];
 let G = { sp: 1, st: 1, sk: {}, stat: {} };                                                         // 처음 배울 때 한 개씩 선물
-try { const v = JSON.parse(localStorage.getItem('kumaGrow')); if (v) { G.sp = Math.max(0, v.sp | 0); G.st = Math.max(0, v.st | 0); for (const s of SKILLS) if (v.sk && v.sk[s.id]) G.sk[s.id] = s.up && v.sk[s.id] > 1 ? 2 : 1; for (const s of STATS) G.stat[s.id] = clamp(v.stat && v.stat[s.id] | 0, 0, STAT_MAX); } } catch (e) {}
+try { const v = JSON.parse(localStorage.getItem('kumaGrow')); if (v) { G.sp = Math.max(0, v.sp | 0); G.st = Math.max(0, v.st | 0); for (const s of SKILLS) if (v.sk && v.sk[s.id]) G.sk[s.id] = clamp(v.sk[s.id] | 0, 1, SKILL_MAX); for (const s of STATS) G.stat[s.id] = clamp(v.stat && v.stat[s.id] | 0, 0, STAT_MAX); } } catch (e) {}
 const saveGrow = () => { try { localStorage.setItem('kumaGrow', JSON.stringify(G)); } catch (e) {} };
-const nextOf = s => !G.sk[s.id] ? s : s.up && G.sk[s.id] < 2 ? s.up : null, bark2 = () => has('bark') && G.sk.bark > 1;
+const nextOf = s => { const n = G.sk[s.id] | 0; return !n ? s : n >= SKILL_MAX ? null : n === 1 && s.up || { cost: n + 1, name: `${s.name} ${n + 1}단계`, how: s.how, info: s.grow }; }, plus = id => has(id) ? G.sk[id] - 1 : 0, bark2 = () => has('bark') && G.sk.bark > 1;
 const has = id => cleared >= 2 && !!G.sk[id], stat = id => cleared >= 2 ? G.stat[id] | 0 : 0, maxHp = () => 100 + stat('hp') * 10, power = () => 1 + stat('pow') * .06;
 const LAST = STAGES.length - 1; let stage = Math.min(cleared, LAST), ST = STAGES[stage], WAVES = ST.waves;
 const setStage = n => { stage = clamp(n, 0, Math.min(cleared, LAST)); ST = STAGES[stage]; WAVES = ST.waves; Stage.theme = stage; };
@@ -2214,7 +2281,7 @@ function press(k) {
   if (mode === 'title' && (k === 'Up' || k === 'S')) { if (cleared) { setStage(stage + (k === 'S' ? 1 : -1)); makeCrates(); Sound.music(ST.song); Sound.beep(620, .06); } return; }
   if (mode === 'title') { if (modeT > .3) canResume() && k !== 'X' ? resume() : start(); return; }
   if (mode === 'intro' && modeT > .5) { endIntro(); return; }
-  if (mode === 'down' && modeT > 1.7) { retry(); return; }
+  if (mode === 'down') { if (modeT > 1.7) endless ? startEndless() : retry(); return; }
   if (mode === 'win') { if (modeT > winAt + .8) { if (stage < LAST) { setStage(stage + 1); start(); } else toTitle(); } return; }
   if (k === 'V') { startUlt(); return; }
   if (k === 'Up') { if (aim) return; upT = clock; buf = 'J'; bufT = .28; return; }                                                  // ↑ 점프. 누르자마자 X면 승룡권, 떠 있다가 X면 내려찍기
@@ -2222,12 +2289,15 @@ function press(k) {
   if (k !== 'L' && k !== 'R') { buf = k === 'X' && (clock - upT < .2 || held.Up && !jumping) ? 'U' : k; bufT = .28; }              // 조금 일찍 눌러도 기억했다가 이어요
 }
 let paused = false;
-addEventListener('keydown', e => { if (VS.on) { VS.key(e, true); return; } if (e.code === 'KeyB' && mode === 'title' && !grow && !saveOpen) { e.preventDefault(); VS.enter(); return; } if (saveOpen) { if (e.code === 'Escape') closeSave(); return; } if (e.code === 'KeyO' && mode === 'title' && !grow) { e.preventDefault(); openSave(); return; } if (grow) { e.preventDefault(); if (!e.repeat) growKey(e.code); return; } if (e.code === 'KeyT' && !e.repeat) { openGrow(); return; } if (e.code === 'KeyM') { Sound.unlock(); Sound.toggle(); return; } if (e.code === 'KeyP' || e.code === 'Escape') { if (mode !== 'title') paused = !paused; return; } const k = KEY[e.code] || (e.code === 'Enter' ? 'Z' : 0); if (!k) return; e.preventDefault(); if (!e.repeat && !held[k]) { held[k] = true; if (paused) paused = false; else press(k); } });
+addEventListener('keydown', e => { if (VS.on) { VS.key(e, true); return; } if (e.code === 'KeyB' && mode === 'title' && !grow && !saveOpen) { e.preventDefault(); VS.enter(); return; } if (saveOpen) { if (e.code === 'Escape') closeSave(); return; } if (e.code === 'KeyN' && mode === 'title' && !grow) { e.preventDefault(); Sound.unlock(); startEndless(); return; } if (!grow && mode !== 'title' && (paused || mode === 'down' && modeT > 1.7) && (e.code === 'KeyQ' || e.code === 'KeyB')) { e.preventDefault(); goMenu(); if (e.code === 'KeyB') VS.enter(); return; } if (e.code === 'KeyO' && mode === 'title' && !grow) { e.preventDefault(); openSave(); return; } if (grow) { e.preventDefault(); if (!e.repeat) growKey(e.code); return; } if (e.code === 'KeyT' && !e.repeat) { openGrow(); return; } if (e.code === 'KeyM') { Sound.unlock(); Sound.toggle(); return; } if (e.code === 'KeyP' || e.code === 'Escape') { if (mode !== 'title') paused = !paused; return; } const k = KEY[e.code] || (e.code === 'Enter' ? 'Z' : 0); if (!k) return; e.preventDefault(); if (!e.repeat && !held[k]) { held[k] = true; if (paused) paused = false; else press(k); } });
 addEventListener('keyup', e => { if (VS.on) { VS.key(e, false); return; } const k = KEY[e.code]; if (k) held[k] = false; if (e.code === 'Enter') held.Z = false; });
 addEventListener('blur', () => { VS.blur(); for (const k in held) held[k] = false; if (!grow && (mode === 'walk' || mode === 'fight' || mode === 'loot')) paused = true; });
 cv.addEventListener('pointerdown', e => {
   if (e.pointerType === 'touch') touch = true; const r = cv.getBoundingClientRect(), x = (rot ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width) * VW, y = (rot ? (r.right - e.clientX) / r.width : (e.clientY - r.top) / r.height) * VH;
   if (VS.on) { VS.tap(x, y); return; } if (mode === 'title' && !grow && x > 508 && x < 656 && y > 34 && y < 70) { VS.enter(); return; }
+  if (mode === 'title' && !grow && x > 356 && x < 504 && y > 34 && y < 70) { Sound.unlock(); startEndless(); return; }
+  if (!grow && mode !== 'title' && (paused || mode === 'down' && modeT > 1.7)) { const i = PBTN.findIndex(([a, b, w, h]) => x >= a && x <= a + w && y >= b && y <= b + h); if (i > 0) { goMenu(); if (i === 2) VS.enter(); return; } }
+  if (!grow && !paused && ['walk', 'fight', 'loot', 'win'].includes(mode) && x > VW - 150 && y > 68 && y < 102) { mode === 'win' ? goMenu() : paused = true; return; }
   if (x > VW - 150 && y < 36 && mode !== 'title') { Sound.unlock(); Sound.toggle(); return; }
   if (grow) { growTap(x, y); return; } if (cleared >= 2 && x > VW - 150 && y > 36 && y < 68) { Sound.unlock(); openGrow(); return; }
   if (mode === 'title' && x > VW - 300 && x < VW - 152 && y > 36 && y < 68) { openSave(); return; } if (mode === 'title' && canResume() && y > 214 && y < 254 && x > 440) { Sound.unlock(); press(x < 612 ? 'Z' : 'X'); return; }
@@ -2261,21 +2331,21 @@ function fitPad() {
 }
 
 /* ── 이어하기 ── 싸움을 하나 이길 때마다 저장돼요 */
-let cp = null; try { cp = JSON.parse(localStorage.getItem('kumaCp')); if (!cp || !(cp.wave > 0 && cp.wave < 4) || !(cp.stage >= 0 && cp.stage <= Math.min(cleared, LAST))) cp = null; } catch (e) {}
+let cp = null; try { cp = JSON.parse(localStorage.getItem('kumaCp')); if (!cp || !(cp.wave > 0 && cp.wave < WAVES.length) || !(cp.stage >= 0 && cp.stage <= Math.min(cleared, LAST))) cp = null; } catch (e) {}
 const putCp = v => { cp = v; try { v ? localStorage.setItem('kumaCp', JSON.stringify(v)) : localStorage.removeItem('kumaCp'); } catch (e) {} }, clearCp = () => putCp(null), canResume = () => cp && cp.stage === stage;
 if (cp) setStage(cp.stage);
 function resume() { const c = cp; start(true); wave = c.wave; hero.x = WAVES[wave - 1].x + 60; ownerX = hero.x - 135; cam = clamp(hero.x - VW * .4, 0, END - VW); hero.hp = hero.chip = clamp(c.hp, maxHp() * .5, maxHp()); gauge = c.gauge || 0; stats = { ...stats, ...c.stats }; if (WAVES[wave].treat) later(1.2, throwTreat); banner = { text: `${stage + 1}. ${ST.name}`, sub: `이어하기: ${wave + 1}번째 싸움부터`, t: 2.4 }; }
 
-/* ── 기록 옮기기 ── 깬 스테이지, 포인트, 스킬, 스탯, 이어하기 자리를 12글자로. 치명타 스탯이 없던 때의 11글자 코드도 읽어요. 서버 없이 코드 안에 다 들어 있어요 */
-const ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', FIELDS = () => [[cleared, 3], [Math.min(G.sp, 63), 6], [Math.min(G.st, 63), 6], [SKILLS.reduce((a, s, i) => a | (G.sk[s.id] ? 1 << i : 0), G.sk.bark > 1 ? 512 : 0), 10], ...STATS.slice(0, 4).map(s => [G.stat[s.id] | 0, 4]), [cp ? cp.stage : 0, 3], [cp ? cp.wave : 0, 2], [G.stat.crit | 0, 4]], sumOf = (n, len = 7) => { let s = 77n; for (let i = 0; i < len; i++) s = (s * 31n + (n >> BigInt(i * 8) & 255n)) % 509n; return s; };
-function makeCode() { let n = 0n; for (const [v, b] of FIELDS()) n = n << BigInt(b) | BigInt(v); n = n << 9n | sumOf(n); let s = ''; for (let i = 0; i < 12; i++) { s = ABC[Number(n & 31n)] + s; n >>= 5n; } return s; }
+/* ── 기록 옮기기 ── 깬 스테이지, 포인트, 스킬, 스탯, 이어하기 자리를 16글자로. 예전 11글자(치명타 없음), 12글자(스킬 단계 없음) 코드도 읽어요. 서버 없이 코드 안에 다 들어 있어요 */
+const ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', FIELDS = () => [[cleared, 3], [Math.min(G.sp, 63), 6], [Math.min(G.st, 63), 6], [SKILLS.reduce((a, s, i) => a | (G.sk[s.id] ? 1 << i : 0), G.sk.bark > 1 ? 512 : 0), 10], ...STATS.slice(0, 4).map(s => [G.stat[s.id] | 0, 4]), [cp ? cp.stage : 0, 3], [cp ? cp.wave & 3 : 0, 2], [G.stat.crit | 0, 4], [cp ? cp.wave >> 2 : 0, 1], ...SKILLS.map(s => [G.sk[s.id] | 0, 3])], sumOf = (n, len = 7) => { let s = 77n; for (let i = 0; i < len; i++) s = (s * 31n + (n >> BigInt(i * 8) & 255n)) % 509n; return s; };
+function makeCode() { let n = 0n; for (const [v, b] of FIELDS()) n = n << BigInt(b) | BigInt(v); n = n << 9n | sumOf(n, 9); let s = ''; for (let i = 0; i < 16; i++) { s = ABC[Number(n & 31n)] + s; n >>= 5n; } return s; }
 function readCode(s) {
-  s = String(s).toUpperCase().replace(/[^0-9A-Z]/g, ''); const old = s.length === 11; if (!old && s.length !== 12 || [...s].some(c => !ABC.includes(c))) return null; let n = 0n; for (const c of s) n = n << 5n | BigInt(ABC.indexOf(c)); const sum = n & 511n; n >>= 9n; if (sumOf(n, old ? 6 : 7) !== sum) return null;
-  const v = FIELDS().slice(0, old ? 10 : 11).map(f => f[1]).reverse().map(b => { const x = Number(n & (1n << BigInt(b)) - 1n); n >>= BigInt(b); return x; }).reverse(); if (old) v.push(0); if (n || v[0] > 7 || [...v.slice(4, 8), v[10]].some(x => x > STAT_MAX)) return null; return v;
+  s = String(s).toUpperCase().replace(/[^0-9A-Z]/g, ''); const len = s.length, kind = { 11: [10, 6], 12: [11, 7], 16: [99, 9] }[len]; if (!kind || [...s].some(c => !ABC.includes(c))) return null; let n = 0n; for (const c of s) n = n << 5n | BigInt(ABC.indexOf(c)); const sum = n & 511n; n >>= 9n; if (sumOf(n, kind[1]) !== sum) return null;
+  const v = FIELDS().slice(0, kind[0]).map(f => f[1]).reverse().map(b => { const x = Number(n & (1n << BigInt(b)) - 1n); n >>= BigInt(b); return x; }).reverse(); if (len === 11) v.push(0); if (n || (v[9] | v[11] << 2) >= WAVES.length || v.slice(12).some(x => x > SKILL_MAX) || v[0] > 7 || [...v.slice(4, 8), v[10]].some(x => x > STAT_MAX)) return null; return v;
 }
 function applyCode(v) {
-  cleared = v[0]; try { localStorage.setItem('kumaClear', cleared); } catch (e) {} G = { sp: v[1], st: v[2], sk: {}, stat: {} }; SKILLS.forEach((s, i) => { if (v[3] >> i & 1) G.sk[s.id] = 1; }); if (G.sk.bark && v[3] & 512) G.sk.bark = 2; STATS.forEach((s, i) => { G.stat[s.id] = v[i < 4 ? 4 + i : 10]; }); saveGrow(); if (!cleared) who = 'man';
-  putCp(v[9] && v[8] <= Math.min(cleared, LAST) ? { stage: v[8], wave: v[9], hp: 100, gauge: 0, stats: {} } : null); toTitle();
+  cleared = v[0]; try { localStorage.setItem('kumaClear', cleared); } catch (e) {} G = { sp: v[1], st: v[2], sk: {}, stat: {} }; SKILLS.forEach((s, i) => { if (v[3] >> i & 1) G.sk[s.id] = 1; }); if (G.sk.bark && v[3] & 512) G.sk.bark = 2; SKILLS.forEach((s, i) => { if (G.sk[s.id] && v[12 + i]) G.sk[s.id] = v[12 + i]; }); STATS.forEach((s, i) => { G.stat[s.id] = v[i < 4 ? 4 + i : 10]; }); saveGrow(); if (!cleared) who = 'man';
+  const w = v[9] | v[11] << 2; putCp(w && v[8] <= Math.min(cleared, LAST) ? { stage: v[8], wave: w, hp: 100, gauge: 0, stats: {} } : null); toTitle();
 }
 const $ = id => document.getElementById(id), saveBox = $('save'), SITE = 'https://yoojun0405-coder.github.io/games/kuma/', msg = s => { $('msg').textContent = s; }; let saveOpen = false, sure = '';
 function openSave(code) { saveOpen = true; saveBox.hidden = false; sure = ''; for (const k in held) held[k] = false; $('code').textContent = makeCode(); $('codeIn').value = code || ''; msg(code ? '받은 기록이 있어요. 불러오기를 누르세요.' : ''); }
@@ -2287,15 +2357,32 @@ $('loadIt').onclick = () => { const s = $('codeIn').value, v = readCode(s); if (
 function checkLink() { const q = /#vs=(\d{4})$/.exec(location.hash); if (q) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} VS.join(q[1]); return; } const m = /#save=([0-9A-Za-z]+)/.exec(location.hash); if (m) { if (mode !== 'title') toTitle(); openSave(m[1].toUpperCase()); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} } }
 addEventListener('hashchange', checkLink);
 
+/* ── 무한모드 ── 한자리에서 끝없이 몰려와요. 다섯 번째마다 대장. 갈수록 적의 체력, 데미지, 빠르기가 올라가요. 산책길 기록과 이어하기는 건드리지 않아요 */
+const HARD = { hp: .07, dmg: .04, cd: .02 }, EBOSS = ['hook', 'king', 'husky', 'shiba', 'madam', 'mechWolf'], ESMALL = [['pug', 1], ['pugBlack', 2], ['pom', 4], ['pomBrown', 5], ['chi', 7], ['mechPug', 10]], ETOUGH = [['bulldog', 1], ['bernard', 6], ['dober', 9], ['mechBull', 12]];
+let endless = 0, resting = false, best = 0, newBest = false; try { best = Math.max(0, localStorage.getItem('kumaEndless') | 0); } catch (e) {}
+const harder = K => ({ ...K, boss: false, escape: false, friendly: false, carry: null, hp: Math.round(K.hp * (1 + HARD.hp * (endless - 1))), cd: K.cd.map(v => v * Math.max(.5, 1 - HARD.cd * endless)) });
+function horde(n) {
+  const from = L => pick(L.filter(q => q[1] <= n).slice(-3))[0], foes = [], add = k => foes.push([k, foes.length % 2 ? -1 : 1]), big = n % 5 === 0; if (big) add(EBOSS[(n / 5 - 1) % EBOSS.length]);
+  else if (n % 3 === 0) for (let i = 0; i < Math.min(3, 1 + Math.floor(n / 10)); i++) add(from(ETOUGH)); for (let i = big ? Math.min(4, Math.floor(n / 10)) : Math.min(6, 2 + Math.floor(n / 4)); i > 0; i--) add(from(ESMALL));
+  return { x: 1240, foes, say: big ? pick(['또 만났군, 꼬마 푸들!', '이번엔 안 진다!']) : pick(['저기 있다! 잡아라!', '우리도 끼워 줘!', '몇 마리째냐, 대체!', '이번엔 다를걸?']) };
+}
+function startEndless() { start(true); endless = 1; resting = newBest = false; WAVES = [horde(1)]; gauge = 0; say('owner', '쿠마, 어디까지 버티나 해 보자!'); banner = { text: '무한모드', sub: best ? `최고 기록 ${best}번째 무리. 다섯 번째마다 대장이 와요` : '다섯 번째마다 대장이 와요. 얼마나 버틸까요?', t: 2.6 }; }
+function nextHorde() {
+  if (resting) return; resting = true; const n = endless; if (n > best) { best = n; newBest = true; try { localStorage.setItem('kumaEndless', best); } catch (e) {} } Sound.fanfare([72, 76, 79, 84]); say('owner', pick(['잘했어, 쿠마!', '우리 쿠마 최고!', '또 온다! 준비해!']), 1.8);
+  if (n % 5 === 0 && cleared >= 2) { G.sp++; G.st++; saveGrow(); Hit.number(hero.x, GY - 160, '스킬과 스탯 포인트 +1', { size: 26, color: '#ffce3a' }); } if (n % 2 === 0 || hero.hp < maxHp() * .4) later(.5, throwTreat);
+  later(2.6, () => { resting = false; endless++; WAVES = [horde(endless)]; beginWave(); banner = { text: `${endless}번째 무리`, sub: endless % 5 ? (endless > best ? '새 기록에 도전!' : `최고 기록 ${best}번째`) : '대장이 왔어요!', t: 1.8 }; });
+}
+
 /* ── 진행 ── */
+const goMenu = () => { paused = false; toTitle(); Sound.beep(400, .06); };                        // 이긴 싸움까지는 저장돼 있어서 이어하기로 돌아올 수 있어요
 const setMode = m => { mode = m; modeT = 0; };
 function clearField() { shots = []; spikes = []; jaws = []; drops.forEach(takeDrop); drops = []; barks = []; pops = []; aim = pierce = null; counterT = 0; foes = []; timers = []; shells = []; treats = []; ghosts = []; bubbles = []; buf = null; move = null; path = ''; jumping = dive = false; dodgeT = 0; combo = 0; Motion.stopTweens(); Hit.clear(); hb.reset(); kuma.stop(); kuma.loop('idle'); loot = friend = gift = ult = null; banner = null; }
 const wearHat = () => dress(kuma);
-function resetWalk() { clearField(); makeCrates(); hero.x = 225; hero.dir = kuma.dir = 1; hero.hp = hero.chip = maxHp(); wave = 0; got = null; if (pairNext) { pairNext = false; who = 'both'; try { localStorage.setItem('kumaWho', who); } catch (e) {} } lock = null; cam = 0; shipIn = 0; bossHat = null; ownerX = 78; ownerPose = 'stand'; wearHat(); }
+function resetWalk() { endless = 0; WAVES = ST.waves; clearField(); makeCrates(); hero.x = 225; hero.dir = kuma.dir = 1; hero.hp = hero.chip = maxHp(); wave = 0; got = null; if (pairNext) { pairNext = false; who = 'both'; try { localStorage.setItem('kumaWho', who); } catch (e) {} } lock = null; cam = 0; shipIn = 0; bossHat = null; ownerX = 78; ownerPose = 'stand'; wearHat(); }
 function start(keep) { if (keep !== true) clearCp(); resetWalk(); stats = { t: 0, hits: 0, best: 0, hurt: 0, dodge: 0, retry: 0 }; gauge = cleared === 2 && stage === 2 ? 100 : cleared === 6 && stage === 6 ? 200 : 0; setMode('walk'); Sound.music(ST.song); Sound.bark(1, 2); kuma.play('bark'); say('owner', ['쿠마, 산책 가자!', '밤 산책도 좋지, 쿠마?', '저기가 해적섬이야. 가자!', '와, 눈이다! 쿠마, 안 추워?', '동네가 왜 이렇게 지저분하지?', '꽃 냄새 좋다! 그치, 쿠마?', '여기가 마지막이야. 가자, 쿠마!'][stage]); banner = { text: `${stage + 1}. ${ST.name}`, sub: ST.sub, t: 2.4 }; }
 function toTitle() { resetWalk(); setStage(cp ? cp.stage : cleared); makeCrates(); setMode('title'); Sound.music(ST.song); }
 function spawn(kind, side, x) {
-  const K = KINDS[kind], f = { kind, K, x: x == null ? lock + side * (VW / 2 + 90) : x, dir: -side, z: [0, -9, 7][foes.length % 3], state: 'enter', t: 0, cd: rand(.5, 1.4), bounds: [-1e5, 1e5], poise: 0, armor: 0, lift: 0, phase: 1 };
+  const K = endless ? harder(KINDS[kind]) : KINDS[kind], f = { kind, K, x: x == null ? lock + side * (VW / 2 + 90) : x, dir: -side, z: [0, -9, 7][foes.length % 3], state: 'enter', t: 0, cd: rand(.5, 1.4), bounds: [-1e5, 1e5], poise: 0, armor: 0, lift: 0, phase: 1 };
   f.dog = Dog.create({ breed: K.breed, scale: K.scale }); f.dog.dir = f.dir;
   f.body = Hit.body({ target: f, height: K.tall, maxHp: K.hp, weight: K.weight, bounds: f.bounds, box: K.tall * 1.5, onMark: k => { Sound.play(k); if (k === 'kill' || k === 'launch') Sound.whine(K.pitch); }, onDead: () => foeGone(f) });
   foes.push(f); return f;
@@ -2303,7 +2390,7 @@ function spawn(kind, side, x) {
 function beginWave() {
   const w = WAVES[wave]; lock = w.x; setMode('fight'); goT = 0; ownerPose = 'worry';
   if (w.boss) { setMode('intro'); Sound.music('boss'); hero.dir = 1; kuma.stop(); move = null; jumping = false; buf = null; say('owner', w.owner, 1.8); return; }
-  Sound.music(ST.song, 1); w.foes.forEach(([k, s], i) => later(i * .4, () => { const f = spawn(k, s); if (!i) { say(f, w.say, 2.6); Sound.bark(f.K.pitch, 2); if (k === 'bulldog' && !stage) banner = { text: '불독 갑판장', sub: '돌진을 피하면 벽에 부딪혀 어지러워해요', t: 2.6 }; } }, true));
+  Sound.music(ST.song, 1); w.foes.forEach(([k, s], i) => later(i * .4, () => { const f = spawn(k, s); if (!i) { say(f, w.say, 2.6); Sound.bark(f.K.pitch, 2); if (k === 'bulldog' && !stage && !endless) banner = { text: '불독 갑판장', sub: '돌진을 피하면 벽에 부딪혀 어지러워해요', t: 2.6 }; } }, true));
 }
 function bossLands() { if (foes.some(f => f.K.boss)) return; const f = spawn(WAVES[wave].foes[0][0], 1, lock + 330 - (stage === 2 ? 40 : 0)); f.state = 'pose'; f.cd = 1; f.dir = f.dog.dir = -1; f.drop = 1; }
 function endIntro() { if (ST.ship) shipIn = 1; if (!foes.length) bossLands(); const f = foes[0]; f.drop = 0; f.lift = 0; f.state = 'stalk'; f.bounds[0] = lock - 390; f.bounds[1] = lock + 390; setMode('fight'); }
@@ -2312,7 +2399,7 @@ function foeGone(f) {
   if (mode === 'fight' && !foes.some(alive) && !timers.some(t => t.wave)) later(.35, clearWave);
 }
 function clearWave() {
-  if (mode !== 'fight' || foes.some(alive) || timers.some(t => t.wave)) return;
+  if (mode !== 'fight' || foes.some(alive) || timers.some(t => t.wave)) return; if (endless) return nextHorde();
   wave++; putCp({ stage, wave, hp: hero.hp, gauge, stats: { ...stats } }); lock = null; setMode('walk'); goT = 6; ownerPose = 'cheer'; later(1.5, () => { ownerPose = 'stand'; }); Sound.fanfare([72, 76, 79, 84]); Sound.music(ST.song); say('owner', pick(['잘했어, 쿠마!', '우리 쿠마 최고!', '역시 쿠마야!']), 1.8);
   if (WAVES[wave] && WAVES[wave].treat || hero.hp < maxHp() * .6) later(.9, throwTreat);
 }
@@ -2383,7 +2470,7 @@ function updateBarks(dt) {
     b.t -= dt; b.x += b.vx * dt; b.y += b.vy * dt; const D = Math.sign(b.vx) || 1; bump(b.x, b.r, D, 9, 2);
     for (const f of [...foes].sort((p, q) => (p.x - q.x) * D)) {
       if (!foeOn(f) || b.hit.has(f) || Math.abs(f.x - b.x) > b.r + f.K.half * .6 || Math.abs(foeY(f) - b.y) > b.r + f.K.tall * .5 + (b.thru ? 30 : 0)) continue; if (!b.thru) { b.t = 0; burst(b); if (!barks.length) return; break; }
-      b.hit.add(f); const arm = f.armor > 0 && b.lv < 2, up = !arm && (b.lv === 2 || b.lv === 1 && !f.K.tough), dmg = Math.round(CHARGE[b.lv][1] * power()); pops.push({ x: f.x, y: b.y, R: 50 + 30 * b.lv, lv: 0, t: .3 }); Sound.play(['light', 'heavy', 'crit'][b.lv]);
+      b.hit.add(f); const arm = f.armor > 0 && b.lv < 2, up = !arm && (b.lv === 2 || b.lv === 1 && !f.K.tough), dmg = Math.round(CHARGE[b.lv][1] * power() * (1 + .15 * plus('bark'))); pops.push({ x: f.x, y: b.y, R: 50 + 30 * b.lv, lv: 0, t: .3 }); Sound.play(['light', 'heavy', 'crit'][b.lv]);
       if (landHit(f, up ? 'launch' : 'light', { dir: D, damage: dmg, push: arm ? 4 : 50 + 60 * b.lv, launch: up ? (f.K.tough ? 400 : 420 + 120 * b.lv) : 0, spin: 1, hitstun: arm ? 0 : .45, stop: .02, spark: 10, size: 24 + 8 * b.lv, color: '#ffe08a' }, D)) { gain(dmg); poison(f, b.lv); } if (mode !== 'fight') return;             // 2단계: 줄줄이 뚫어요
     }
     if (b.t > 0 && Math.abs(b.x - cam - VW / 2) > VW / 2 + 40) b.t = 0;
@@ -2393,7 +2480,7 @@ function updateBarks(dt) {
 // 맞은 자리에서 터져요. 가운데일수록 아프고, 끝자락은 60%
 function burst(b) {
   const [, base, R] = CHARGE[b.lv], D = Math.sign(b.vx) || 1; pops.push({ x: b.x, y: b.y, R, lv: b.lv, t: .38 }); Sound.play(['light', 'heavy', 'crit'][b.lv]); if (b.lv) Hit.shock(b.x, GY - 2, R); Hit.sparks(b.x, b.y, D, 8 + b.lv * 8, '#ffce3a'); Hit.dust(b.x, GY, 4 + b.lv * 6); Motion.shake(.2 + b.lv * .28); bump(b.x, R * .85, D, 7 + b.lv * 4, 1 + b.lv);
-  for (const f of [...foes]) { if (!foeOn(f)) continue; const d = Math.max(0, Math.abs(f.x - b.x) - f.K.half * .6); if (d > R) continue; b.hit.add(f); const s = d < 20 ? D : Math.sign(f.x - b.x), dmg = Math.round(base * power() * (1 - .4 * d / R)), arm = f.armor > 0 && b.lv < 2, up = b.lv === 2 || b.lv === 1 && !f.K.tough; landHit(f, up && !arm ? 'launch' : 'light', { dir: s, damage: dmg, push: arm ? 4 : 50 + 70 * b.lv, launch: up && !arm ? (f.K.tough ? 400 : 420 + 120 * b.lv) : 0, spin: 1, hitstun: arm ? 0 : .45, stop: .03 + .025 * b.lv, spark: 8, shake: 0, size: 24 + 8 * b.lv, color: '#ffe08a' }, s); poison(f, b.lv); gain(dmg); if (mode !== 'fight') return; }
+  for (const f of [...foes]) { if (!foeOn(f)) continue; const d = Math.max(0, Math.abs(f.x - b.x) - f.K.half * .6); if (d > R) continue; b.hit.add(f); const s = d < 20 ? D : Math.sign(f.x - b.x), dmg = Math.round(base * power() * (1 + .15 * plus('bark')) * (1 - .4 * d / R)), arm = f.armor > 0 && b.lv < 2, up = b.lv === 2 || b.lv === 1 && !f.K.tough; landHit(f, up && !arm ? 'launch' : 'light', { dir: s, damage: dmg, push: arm ? 4 : 50 + 70 * b.lv, launch: up && !arm ? (f.K.tough ? 400 : 420 + 120 * b.lv) : 0, spin: 1, hitstun: arm ? 0 : .45, stop: .03 + .025 * b.lv, spark: 8, shake: 0, size: 24 + 8 * b.lv, color: '#ffe08a' }, s); poison(f, b.lv); gain(dmg); if (mode !== 'fight') return; }
 }
 function drawAim(t) {
   const [x, y] = mouth(), f = aim.f, u = clamp(aim.t * quick() / CHARGE[2][0], 0, 1), tx = f ? f.x : hero.x + hero.dir * 400, ty = f ? foeY(f) : y, zone = CHARGE[aim.lv][2]; g.save();
@@ -2433,11 +2520,11 @@ function startUlt() {
 function updateUlt(dt) {
   if (ult.storm) return updateStorm(dt);
   const was = ult.t; ult.t += dt; const u = ult.t - T_ROAR; if (ult.practice && was < .4) ownerPose = 'point';
-  if (was < T_ROAR && u >= 0) { kuma.play('roar'); Sound.roar(); if (has('roar2') && !ult.practice) { hero.hp = Math.min(maxHp(), hero.hp + 25); Hit.number(hero.x, GY - 150, '+25', { size: 28, color: '#8fe388' }); } Motion.shake(.7); Hit.shock(hero.x, GY - 2, 220); Hit.dust(hero.x, GY, 14); }
+  if (was < T_ROAR && u >= 0) { kuma.play('roar'); Sound.roar(); if (has('roar2') && !ult.practice) { const h = 25 + 10 * plus('roar2'); hero.hp = Math.min(maxHp(), hero.hp + h); Hit.number(hero.x, GY - 150, '+' + h, { size: 28, color: '#8fe388' }); } Motion.shake(.7); Hit.shock(hero.x, GY - 2, 220); Hit.dust(hero.x, GY, 14); }
   while (ult.n < 5 && u >= .1 + ult.n * .2) { ult.n++; ult.waves = ult.waves || []; ult.waves.push({ x: hero.x + hero.dir * 60, y: GY - 92, r: 40, last: ult.n === 5, hit: new Set() }); Motion.shake(ult.n === 5 ? .9 : .5); }
   for (const w of ult.waves || []) {
     w.r += 1500 * dt; if (ult.practice) continue;
-    for (const f of foes) if (foeOn(f) && !w.hit.has(f) && Math.abs(f.x - w.x) < w.r) { w.hit.add(f); const D = Math.sign(f.x - hero.x) || 1; f.armor = 0; f.poise = 0; landHit(f, w.last ? 'launch' : 'light', w.last ? { dir: D, damage: Math.round(ROAR.last * power() * (has('roar2') ? 1.5 : 1)), push: 260, launch: f.K.boss ? 480 : 700, spin: 1, stop: 0, blink: 2, spark: 18, size: 40, color: '#ffce3a', shake: 0 } : { dir: D, damage: Math.round(ROAR.wave * power() * (has('roar2') ? 1.5 : 1)), push: 18, hitstun: .6, stop: 0, lean: .25, vibrate: 6, shake: 0, color: '#ffe08a' }, D); if (mode !== 'fight') return; }
+    for (const f of foes) if (foeOn(f) && !w.hit.has(f) && Math.abs(f.x - w.x) < w.r) { w.hit.add(f); const D = Math.sign(f.x - hero.x) || 1; f.armor = 0; f.poise = 0; landHit(f, w.last ? 'launch' : 'light', w.last ? { dir: D, damage: Math.round(ROAR.last * power() * (has('roar2') ? 1.5 + .15 * plus('roar2') : 1)), push: 260, launch: f.K.boss ? 480 : 700, spin: 1, stop: 0, blink: 2, spark: 18, size: 40, color: '#ffce3a', shake: 0 } : { dir: D, damage: Math.round(ROAR.wave * power() * (has('roar2') ? 1.5 + .15 * plus('roar2') : 1)), push: 18, hitstun: .6, stop: 0, lean: .25, vibrate: 6, shake: 0, color: '#ffe08a' }, D); if (mode !== 'fight') return; }
     for (const b of [...crates]) if (!w.hit.has(b) && Math.abs(b.position.x - w.x) < Math.min(w.r, 560)) { w.hit.add(b); const D = Math.sign(b.position.x - hero.x) || 1; w.last ? smash(b, D, 15) : PW.throw(b, D * rand(3, 7), -rand(3, 7), D * .2); }
   }
   if (shots.length && u > .1 && !ult.practice) { shots.forEach(s => Hit.dust(s.x, GY + s.y, 6)); shots = []; }
@@ -2450,13 +2537,13 @@ function updatePierce() {
   const t = kuma.oneT; if (!pierce || move !== 'dashbite' || t > .5) { pierce = null; return; } if (t < .12) return; const D = pierce.D;
   if (clock - (pierce.fx || 0) > .035) { pierce.fx = clock; Hit.streaks(hero.x, GY - 14, D, 80, 4); ghosts.push({ x: hero.x, dir: kuma.dir, pose: { ...kuma.pose }, seg: { ...kuma.seg }, t: .28, at: clock }); }
   for (const f of foes) if (foeOn(f) && !pierce.hit.has(f) && Math.abs(f.x - hero.x - D * 40) < 60 + f.K.half * .7) {
-    pierce.hit.add(f); const dmg = Math.round(24 * boost()), boss = f.K.boss && (f.pierceT || 0) > clock; if (!boss) { f.armor = 0; f.poise = 0; if (f.K.boss) f.pierceT = clock + 2.5; }      // 보스는 2.5초에 한 번만 붕 떠요
+    pierce.hit.add(f); const dmg = Math.round(24 * (1 + .25 * plus('pierce')) * boost()), boss = f.K.boss && (f.pierceT || 0) > clock; if (!boss) { f.armor = 0; f.poise = 0; if (f.K.boss) f.pierceT = clock + 2.5; }      // 보스는 2.5초에 한 번만 붕 떠요
     if (landHit(f, boss ? 'light' : 'launch', { dir: D, damage: dmg, push: boss ? 6 : 260, launch: boss ? 0 : f.K.tough ? 520 : 620, spin: 1, hitstun: boss ? 0 : .5, stop: .05, spark: 18, shake: .4, size: 32, color: '#ffce3a' }, D)) { gain(dmg); chomp(f.x, foeY(f), 1.2); drain(dmg); } if (mode !== 'fight') { pierce = null; return; }
   }
   bump(hero.x + D * 45, 45, D, 14, 3);
 }
 const gain = dmg => { if (canRoar()) gauge = Math.min(gMax(), gauge + dmg * ROAR.gain * (1 + stat('ki') * .12)); };
-const boost = () => { const k = power() * (counterT > 0 ? 2 : 1); if (counterT > 0) { counterT = 0; Hit.number(hero.x, GY - 160, '반격!', { size: 30, color: '#a8f0d0' }); } return k; };
+const boost = () => { const k = power() * (counterT > 0 ? 2 + .25 * plus('counter') : 1); if (counterT > 0) { counterT = 0; Hit.number(hero.x, GY - 160, '반격!', { size: 30, color: '#a8f0d0' }); } return k; };
 
 /* ── 쿠마 ── */
 const foeOn = f => alive(f) && !['pose', 'beaten', 'flee'].includes(f.state);                     // 때릴 수 있는 적
@@ -2481,7 +2568,7 @@ function mark(k, n, m, D) {
   const near = foes.filter(foeOn).map(f => [f, (f.x - hero.x) * D - (f.K.half - 45) * .8]).filter(([, d]) => d > -45 && d < m.gap * F + (m.all || 42) + (dive ? 40 : 0)).sort((a, b) => a[1] - b[1]);
   bump(hero.x + D * 75, 60, D, { jab: 3, jab2: 5, dashbite: 8, slam: 7, backkick: 13, uppercut: 10 }[n], n === 'jab' || n === 'jab2' ? .5 : n === 'dashbite' ? 1 : 2);
   const k2 = near.length ? boost() : 1; for (const [f] of m.all ? near : near.slice(0, 1)) strike(f, m, n, D, k2);
-  if (dive && has('quake')) { Hit.shock(hero.x, GY - 2, 330); Hit.dust(hero.x, GY, 18); Motion.shake(.7); Sound.play('crit'); bump(hero.x, 260, D, 8, 2); for (const f of foes) if (foeOn(f) && f.body.h === 0 && Math.abs(f.x - hero.x) < 300 && !near.some(q => q[0] === f)) { const s = Math.sign(f.x - hero.x) || D, dmg = Math.round(18 * power()); f.armor = 0; if (landHit(f, 'launch', { dir: s, damage: dmg, push: 90, launch: f.K.tough ? 380 : 560, spin: 1, stop: 0, shake: 0, color: '#ffce3a' }, s)) gain(dmg); if (mode !== 'fight') return; } }
+  if (dive && has('quake')) { Hit.shock(hero.x, GY - 2, 330); Hit.dust(hero.x, GY, 18); Motion.shake(.7); Sound.play('crit'); bump(hero.x, 260, D, 8, 2); for (const f of foes) if (foeOn(f) && f.body.h === 0 && Math.abs(f.x - hero.x) < 300 + 25 * plus('quake') && !near.some(q => q[0] === f)) { const s = Math.sign(f.x - hero.x) || D, dmg = Math.round(18 * power() * (1 + .3 * plus('quake'))); f.armor = 0; if (landHit(f, 'launch', { dir: s, damage: dmg, push: 90, launch: f.K.tough ? 380 : 560, spin: 1, stop: 0, shake: 0, color: '#ffce3a' }, s)) gain(dmg); if (mode !== 'fight') return; } }
 }
 function strike(f, m, n, D, k2 = 1) {
   let [kind, o] = m.hit; o = { dir: D, ...o }; const tough = f.K.tough, airborne = f.body.h < 0;
@@ -2511,8 +2598,8 @@ function landHit(f, kind, o, D) {
 function heroHurt(kind, dmg, dir, o = {}) {
   if (mode !== 'fight' || hero.hp <= 0 || ult) return false;
   if (pierce && kuma.oneT > .08) return false;
-  if (dodgeT > 0) { if (hb.inv <= 0 && !hero.perfect) { hero.perfect = true; stats.dodge++; if (has('counter')) { counterT = 3; gauge = Math.min(gMax(), gauge + 25); } Motion.slowmo(.3, .16); Hit.number(hero.x, GY - 130, '회피!', { size: 26, color: '#a8f0d0', dir: -dir }); Sound.beep(1250, .12); } return false; }
-  const raw = dmg; if (own('lion')) dmg = Math.max(1, Math.round(dmg * GUARD));
+  if (dodgeT > 0) { if (hb.inv <= 0 && !hero.perfect) { hero.perfect = true; stats.dodge++; if (has('counter')) { counterT = 3; gauge = Math.min(gMax(), gauge + 25 + 5 * plus('counter')); } Motion.slowmo(.3, .16); Hit.number(hero.x, GY - 130, '회피!', { size: 26, color: '#a8f0d0', dir: -dir }); Sound.beep(1250, .12); } return false; }
+  if (endless) dmg = Math.round(dmg * Math.min(4, 1 + HARD.dmg * (endless - 1))); const raw = dmg; if (own('lion')) dmg = Math.max(1, Math.round(dmg * GUARD));
   if (!hb.take(kind, { dir, damage: dmg, color: '#ff8a7a', push: o.push || 70, launch: o.launch || 0, spin: 0, stop: o.stop || .07 })) return false;
   Motion.stopTweens(hero); move = null; path = ''; jumping = false; combo = 0; stats.hurt += dmg; if (canRoar()) gauge = Math.min(gMax(), gauge + 7); hero.hp = Math.max(0, hero.hp - dmg); hero.chipT = .4; flash = 1; Sound.whine(1); hero.dir = kuma.dir = -dir;
   aim = pierce = null; if (hero.hp <= 0) { setMode('down'); Motion.slowmo(.3, .5); kuma.play('bang'); say('owner', '쿠마!!', 2); Sound.music(null); foes.forEach(f => { if (alive(f)) { interrupt(f); f.state = 'rest'; f.t = 99; } }); } else { kuma.play('hurt'); reflect(raw - dmg, dir); }
@@ -2525,7 +2612,7 @@ function updateHero(dt) {
   const wantDir = (held.R ? 1 : 0) - (held.L ? 1 : 0); let mv = 0;
   if (!stun && !(aim && buf !== 'S')) {
     const can = !busy || linkOk || landed || (run && ['hurt', 'bark', 'pant'].includes(run.name)) || (run && run.name === 'dodge' && kuma.oneT > .3);
-    if (buf === 'S' && (dodgeCd <= 0 || move && has('cancel') && dodgeT <= 0) && (can || move && has('cancel') || (move && kuma.oneT < .06) || (move && hitDone))) { const D = wantDir || -hero.dir; if (move) Hit.sparks(hero.x, GY - 50, D, has('cancel') ? 8 : 0, '#a8f0d0'); aim = pierce = null; dive = false; buf = null; move = null; path = ''; jumping = false; hero.perfect = false; dodgeT = own('leash') ? .58 : .42; for (const f of foes) if ((f.state === 'charge' || f.sweep) && (hero.x - f.x) * f.dir > -90 && Math.abs(hero.x - f.x) < 380) f.hitOnce = true; for (const s of shots) if (Math.abs(hero.x - s.x) < 170) s.past = true; dodgeCd = (own('leash') ? .5 : .75) * (1 - stat('agi') * .04); Motion.stopTweens(hero); if (wantDir) hero.dir = kuma.dir = wantDir; Motion.tween(hero, { x: clamp(hero.x + D * 175, heroB[0], heroB[1]) }, { dur: .3, ease: 'outQuad' }); kuma.play('dodge', { onMark: () => Hit.dust(hero.x, GY, 4) }); Sound.play('swing'); Hit.dust(hero.x, GY, 5, -D); }
+    if (buf === 'S' && (dodgeCd <= 0 || move && has('cancel') && dodgeT <= 0) && (can || move && has('cancel') || (move && kuma.oneT < .06) || (move && hitDone))) { const D = wantDir || -hero.dir; if (move) Hit.sparks(hero.x, GY - 50, D, has('cancel') ? 8 : 0, '#a8f0d0'); aim = pierce = null; dive = false; buf = null; move = null; path = ''; jumping = false; hero.perfect = false; dodgeT = (own('leash') ? .58 : .42) + .04 * plus('cancel'); for (const f of foes) if ((f.state === 'charge' || f.sweep) && (hero.x - f.x) * f.dir > -90 && Math.abs(hero.x - f.x) < 380) f.hitOnce = true; for (const s of shots) if (Math.abs(hero.x - s.x) < 170) s.past = true; dodgeCd = (own('leash') ? .5 : .75) * (1 - stat('agi') * .04) * (1 - .1 * plus('cancel')); Motion.stopTweens(hero); if (wantDir) hero.dir = kuma.dir = wantDir; Motion.tween(hero, { x: clamp(hero.x + D * 175, heroB[0], heroB[1]) }, { dur: .3, ease: 'outQuad' }); kuma.play('dodge', { onMark: () => Hit.dust(hero.x, GY, 4) }); Sound.play('swing'); Hit.dust(hero.x, GY, 5, -D); }
     else if ('ZXCU'.includes(buf || '-')) { const air = jumping && kuma.oneT < .6 && (buf === 'U' || kuma.oneT > .22); if (can || air) { const b = air && buf !== 'C' && buf !== 'U' ? 'X' : buf; if (!linkOk) path = ''; buf = null; attack(b); } }
     else if (buf === 'J' && (can && !jumping || landed)) { buf = null; move = null; path = ''; jumping = true; airV = wantDir * 285; if (wantDir) hero.dir = kuma.dir = wantDir; kuma.play('jump', { onMark: k => { if (k === 'jump') { Sound.play('swing'); Hit.dust(hero.x, GY, 4); } else { Sound.play('land'); Hit.dust(hero.x, GY, 6); } } }); kuma.oneT = .11; }
     if (jumping && kuma.oneT < .66) { airV += (wantDir * 285 - airV) * (1 - Math.exp(-5 * dt)); hero.x += airV * dt; }
@@ -2671,17 +2758,17 @@ function hud() {
   g.save(); Stage.ell(g, 52, 50, 37, 37, '#2b1d1a'); g.beginPath(); g.arc(52, 50, 33, 0, 7); g.fillStyle = '#ffe3a8'; g.fill(); g.clip(); face.hat = null; face.pose.blink = mode === 'down' ? 1 : 0; face.draw(g, 26, 118); g.restore();
   text('쿠마', 98, 38, 17, '#fff', 'left'); bar(100, 48, 230, 15, hero.hp / maxHp(), hero.chip / maxHp(), hero.hp > maxHp() * .3 ? '#5fc46a' : Math.floor(clock * 6) % 2 ? '#ff6b4a' : '#e2483d');
   if (canRoar()) { const full = gauge >= 100, on = full && Math.floor(clock * 5) % 2; bar(100, 74, 170, 9, Math.min(1, gauge / 100), Math.min(1, gauge / 100), on ? '#fff3b0' : '#ffb52e'); if (own('ring')) { const m = gauge >= 200; if (gauge > 100) { g.save(); g.beginPath(); g.roundRect(100, 74, 170, 9, 4.5); g.clip(); g.fillStyle = m && on ? '#fff' : '#ff4f8f'; g.fillRect(100, 74, 170 * (gauge - 100) / 100, 9); g.restore(); } if (!m && full) text('한 번 더 채우면 폭풍 물어뜯기', 100, 100, 12, '#ffc0d8', 'left'); } text(gauge >= 200 ? (touch ? '폭풍 물어뜯기!' : 'V 폭풍 물어뜯기!') : full ? (touch ? '사자후!' : 'V 사자후!') : '사자후', 282, 84, full ? 19 : 13, on ? '#fff3b0' : full ? '#ffce3a' : '#fff', 'left'); }
-  if (combo > 1) { const z = 1 + .35 * comboPop; g.save(); g.translate(VW - 92, 128); g.rotate(-.06); g.scale(z, z); text(combo, 0, 0, 46, combo > 14 ? '#ff7a4a' : combo > 7 ? '#ffce3a' : '#fff'); g.restore(); text('콤보', VW - 92, 154, 18, '#fff'); }
+  if (combo > 1) { const z = 1 + .35 * comboPop; g.save(); g.translate(VW - 92, 152); g.rotate(-.06); g.scale(z, z); text(combo, 0, 0, 46, combo > 14 ? '#ff7a4a' : combo > 7 ? '#ffce3a' : '#fff'); g.restore(); text('콤보', VW - 92, 178, 18, '#fff'); }
   const big = foes.find(f => f.K.tough && alive(f)); if (big && mode === 'fight') { text(big.K.name, VW / 2, 504, 17); bar(VW / 2 - 210, 513, 420, 13, big.body.hp / big.K.hp, big.body.chip / big.K.hp, big.phase > 1 ? '#d8456b' : '#e2483d'); }
   if (goT > 0 && mode === 'walk' && Math.floor(clock * 2.6) % 2) text('GO ▶', VW - 90, 250, 38, '#ffce3a');
-  if (canRoar()) growChip();
+  if (canRoar()) growChip(); if (mode !== 'down') { g.fillStyle = 'rgba(43,29,26,.8)'; g.beginPath(); g.roundRect(VW - 142, 71, 126, 28, 10); g.fill(); text((touch || mode === 'win' ? '' : 'P ') + '메뉴', VW - 79, 91, 15, '#fff', 'center', null); } if (endless && !banner) text(`무한모드 ${endless}번째`, VW / 2, 96, 22, '#ffce3a');
   text((touch ? '' : 'M ') + (Sound.muted ? '소리 켜기' : '소리 끄기'), VW - 18, 28, 12, '#fff', 'right');
 }
 function render() {
   const w = rot ? innerHeight : innerWidth, h = rot ? innerWidth : innerHeight, s = Math.min(w / VW, h / VH), r = Math.min(2, devicePixelRatio || 1), W = Math.round(VW * s * r), H = Math.round(VH * s * r); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; cv.style.width = VW * s + 'px'; cv.style.height = VH * s + 'px'; }
   g.setTransform(W / VW, 0, 0, W / VW, 0, 0); if (VS.on) { VS.draw(); return; } g.save(); g.translate(VW / 2 + Motion.camera.x, VH / 2 + Motion.camera.y); g.rotate(Motion.camera.rot); g.translate(-VW / 2, -VH / 2);
   const k = stage ? 0 : clamp((cam - 2300) / 1700, 0, 1), t = clock; Stage.signs = mode !== 'title'; Stage.back(g, cam, t, k);
-  if (shipIn > 0) Stage.ship(g, 700 + (1 - shipIn) * (1 - shipIn) * 520 + WAVES[3].x - VW / 2 - cam, 330, t);
+  if (shipIn > 0) Stage.ship(g, 700 + (1 - shipIn) * (1 - shipIn) * 520 + WAVES[WAVES.length - 1].x - VW / 2 - cam, 330, t);
   Stage.ground(g, cam, t, k); g.save(); g.translate(-cam, 0); drawCrates();
   if (ult) { g.fillStyle = `rgba(22,12,30,${.55 * clamp(Math.min(ult.t / .2, (T_ROAR + 1.75 - ult.t) / .35), 0, 1)})`; g.fillRect(cam - 80, -80, VW + 160, VH + 160); }
   const op = hero.ownerWalk ? 'walk' : ownerPose; if (who === 'both') Stage.person(g, ownerX - 64 * (hero.ownerDir || 1), GY - 22, hero.ownerDir || 1, op === 'throw' ? 'worry' : op === 'hug' ? 'cheer' : op, t + .4, 1 / 60, ownerPhase + 1.9, 'woman', { slot: 'mate' }); const hand = Stage.person(g, ownerX, GY - 16, hero.ownerDir || 1, op, t, 1 / 60, ownerPhase, lead());
@@ -2706,13 +2793,13 @@ function render() {
   if (ult && !ult.practice && ult.t < 1.1) cutIn(ult.t, t);
   if (banner) { const a = clamp(Math.min(banner.t / .25, 1), 0, 1); g.globalAlpha = a; g.fillStyle = 'rgba(30,20,18,.72)'; g.fillRect(0, 78, VW, 90); text(banner.text, VW / 2, 124, 40, '#ffce3a'); text(banner.sub, VW / 2, 153, 17, '#fff', 'center', null); g.globalAlpha = 1; }
   if (mode === 'title') titleScreen(t);
-  if (mode === 'down' && modeT > 1) { g.fillStyle = `rgba(25,16,14,${.6 * clamp((modeT - 1) * 2, 0, 1)})`; g.fillRect(0, 0, VW, VH); text('쿠마가 지쳤어요', VW / 2, 200, 48, '#fff6e2'); if (modeT > 1.7) text(touch ? '화면을 누르면 여기서부터 다시!' : 'Z를 누르면 여기서부터 다시!', VW / 2, 250, 22, '#ffce3a'); }
+  if (mode === 'down' && modeT > 1) { g.fillStyle = `rgba(25,16,14,${.6 * clamp((modeT - 1) * 2, 0, 1)})`; g.fillRect(0, 0, VW, VH); text(endless ? `${endless}번째 무리까지 버텼어요!` : '쿠마가 지쳤어요', VW / 2, 200, 48, '#fff6e2'); if (endless) text(newBest ? `새 기록! ${best}번 이겼어요` : `이긴 무리 ${endless - (resting ? 0 : 1)}번    최고 기록 ${best}번`, VW / 2, 244, 22, '#ffe9a8'); if (modeT > 1.7) { text((touch ? '화면을' : 'Z를') + (endless ? ' 누르면 처음부터 다시!' : ' 누르면 여기서부터 다시!'), VW / 2, 292, 22, '#ffce3a'); menuBtns('다시 하기'); } }
   if (mode === 'win' && modeT > winAt) {
     const a = clamp((modeT - winAt) * 2, 0, 1), N = GEAR.find(q => q.id === gift), P = gift === 'cap' ? ['새 산책 친구!', '이제 시작 화면에서 여자로도 산책할 수 있어요'] : gift === 'hat' ? ['필살기 사자후를 배웠어요!', touch ? '노란 막대가 차면 사자후! 오른쪽 위 성장도 눌러 보세요' : '노란 막대가 차면 V! 이제 T를 눌러 스킬과 스탯도 키워요'] : N && first ? [N.name + '!', { leash: '멍멍포가 더 빨리 모이고, 회피가 더 좋아졌어요', lion: '덜 아프고, 덜 아픈 만큼을 절반의 확률로 돌려줘요', bag: '치명타가 생기고, 멍멍포에 독이 묻어요', ring: '셋이 함께 산책! 기를 두 배로 모으면 필살기 2', fang: '무는 공격을 하면 체력이 차요' }[gift] + (stats.gift ? ' (+뼈다귀 2)' : '')] : [ST.name + ' 완료!', stage < LAST ? '다음 산책길로 가 볼까요?' : '온 동네가 쿠마의 산책길!'];
     g.globalAlpha = a; g.fillStyle = 'rgba(43,29,26,.85)'; g.beginPath(); g.roundRect(VW / 2 - 235, 34, 470, 178, 18); g.fill(); text(P[0], VW / 2, 78, 31, '#ffce3a'); text(P[1], VW / 2, 110, 16, '#fff', 'center', null); const m = Math.floor(stats.t / 60), sec = Math.floor(stats.t % 60);
     text(`${m}분 ${sec}초    최고 ${stats.best}콤보    완벽 회피 ${stats.dodge}번    다시 도전 ${stats.retry}번`, VW / 2, 146, 16, '#ffe9a8', 'center', null); if (Math.floor(clock * 1.7) % 3) text((touch ? '화면을' : 'Z를') + ' 누르면 ' + (stage < LAST ? `다음: ${STAGES[stage + 1].name}` : '처음으로'), VW / 2, 188, 19, '#fff', 'center', null); g.globalAlpha = 1;
   }
-  if (paused) { g.fillStyle = 'rgba(25,16,14,.62)'; g.fillRect(0, 0, VW, VH); text('잠깐 쉬는 중', VW / 2, 110, 40); [['Z Z Z', '앞발 앞발 뒷발차기'], ['Z Z X', '잽 잽 승룡권'], ['Z C Z', '잽 돌진 물기 뒷발차기'], ['X / 점프 중 X', '양발 쾅 / 내려찍기'], ['↑ + X 동시에', '바로 승룡권'], ['Shift', '피하기 (맞기 직전이면 느려져요)'], ...(canRoar() ? [['V', own('ring') ? '사자후 / 두 배로 채우면 폭풍 물어뜯기' : '사자후 (노란 막대가 다 찼을 때)'], ['T', '스킬과 스탯 키우기']] : [])].forEach(([a, b], i) => { text(a === 'T' && touch ? '성장' : words(a), VW / 2 - 40, 152 + i * 37, 21, '#ffce3a', 'right'); text(b, VW / 2 - 10, 152 + i * 37, 20, '#fff', 'left'); }); text(touch ? '화면을 누르면 계속' : '아무 키나 누르면 계속', VW / 2, 460, 18, '#ffe9a8'); }
+  if (paused) { g.fillStyle = 'rgba(25,16,14,.62)'; g.fillRect(0, 0, VW, VH); text('잠깐 쉬는 중', VW / 2, 110, 40); [['Z Z Z', '앞발 앞발 뒷발차기'], ['Z Z X', '잽 잽 승룡권'], ['Z C Z', '잽 돌진 물기 뒷발차기'], ['X / 점프 중 X', '양발 쾅 / 내려찍기'], ['↑ + X 동시에', '바로 승룡권'], ['Shift', '피하기 (맞기 직전이면 느려져요)'], ...(canRoar() ? [['V', own('ring') ? '사자후 / 두 배로 채우면 폭풍 물어뜯기' : '사자후 (노란 막대가 다 찼을 때)'], ['T', '스킬과 스탯 키우기']] : [])].forEach(([a, b], i) => { text(a === 'T' && touch ? '성장' : words(a), VW / 2 - 40, 152 + i * 37, 21, '#ffce3a', 'right'); text(b, VW / 2 - 10, 152 + i * 37, 20, '#fff', 'left'); }); menuBtns('계속하기'); }
 }
 const mix = (a, b, u) => a + (b - a) * u, CHIPS = Array.from({ length: 7 }, (_, i) => i < 4 ? [318 + i * 156, 262] : [396 + (i - 4) * 156, 310]);
 function drawLoot(kind, x, y, r) { if (kind === 'cap') { g.save(); g.translate(x, y); g.scale(1.6, 1.6); Stage.cap(g, 0, 0, r); g.restore(); } else if (kind !== 'hat') drawGear(g, kind, x, y - 16, 1.25, r); else { g.save(); g.translate(x, y); g.rotate(r); g.translate(-12, 50); Dog.pirateHat(g); g.restore(); } }
@@ -2729,9 +2816,12 @@ function cutIn(u, t) {
   g.save(); g.translate(mix(-160, 200, 1 - Math.pow(1 - clamp(u / .3, 0, 1), 3)) + u * 24, 646); g.scale(2.05, 2.05); Stage.person(g, 0, 0, 1, 'point', t, 1 / 60, 0, ult.who || lead(), { slot: 'cut' }); g.restore(); if (who === 'both' && !ult.who) { g.save(); g.translate(mix(-300, 60, 1 - Math.pow(1 - clamp(u / .34, 0, 1), 3)), 660); g.scale(2, 2); Stage.person(g, 0, 0, 1, 'point', t + .3, 1 / 60, 0, 'woman', { slot: 'cut2' }); g.restore(); } g.restore();
   g.strokeStyle = '#fff'; g.lineWidth = 6; g.stroke(); if (u > .22) { const z = 1 + .9 * Math.max(0, 1 - (u - .22) / .12); g.translate(640, 236); g.rotate(-.05); g.scale(z * a, z * a); text(ult.say ? ult.say : ult.storm ? '쿠마, 물어!!!' : '쿠마, 공격!!', 0, 0, 76, '#fff', 'center', '#5a1a14', .2); } g.restore();
 }
+const PBTN = [[190, 446, 180, 46], [390, 446, 180, 46], [590, 446, 180, 46]];                       // 쉬는 화면과 지쳤을 때의 버튼
+function menuBtns(s) { PBTN.forEach(([x, y, w, h], i) => { g.fillStyle = ['#ffce3a', '#fffaf0', '#ff5f6d'][i]; g.beginPath(); g.roundRect(x, y, w, h, 12); g.fill(); text([s, (touch ? '' : 'Q ') + '처음 메뉴로', (touch ? '' : 'B ') + '둘이서 대전'][i], x + w / 2, y + 30, 18, i === 2 ? '#fff' : '#3b2618', 'center', null); }); if (!endless) text('나가도 이긴 싸움까지는 저장돼요', VW / 2, 516, 14, '#e4d8d2', 'center', null); }
 function titleScreen(t) {
   const x = VW / 2 + 120; g.save(); g.translate(x, 150 + 4 * Math.sin(t * 1.6)); g.rotate(-.025); text('쿠마의 산책길', 0, 0, 78, '#fff6e2', 'center', '#5a3524', .22); g.restore();
   text(cleared > 6 ? '온 동네가 쿠마의 산책길!' : cleared > 5 ? '이 모든 일의 배후는 연구소에 있어요!' : cleared > 4 ? '마담 로즈가 무도회를 연대요' : cleared > 3 ? '누가 동네 똥봉투를 다 훔쳐 갔대요!' : cleared > 2 ? '산 너머에서 차가운 바람이 불어와요…' : cleared > 1 ? '진짜 두목이 해적섬에 숨어 있어요!' : cleared ? '후크선장이 아직 벼르고 있어요!' : '해적 강아지들이 산책길을 막았어요!', x, 200, 22, '#fff', 'center', '#5a3524', .24); if (canResume()) { for (const [bx, s, on] of [[446, (touch ? '' : 'Z ') + '이어하기', 1], [620, (touch ? '' : 'X ') + '처음부터', 0]]) { g.fillStyle = on ? '#ffce3a' : 'rgba(43,29,26,.82)'; g.beginPath(); g.roundRect(bx, 215, 160, 38, 12); g.fill(); text(s, bx + 80, 241, 19, on ? '#3b2618' : '#fff', 'center', null); } } else if (Math.floor(clock * 1.7) % 3) text(touch ? '화면을 눌러 시작' : 'Z를 눌러 시작', x, 242, 24, '#ffce3a');
+  g.fillStyle = '#7a4fd0'; g.beginPath(); g.roundRect(358, 38, 144, 28, 10); g.fill(); text((touch ? '' : 'N ') + '무한모드' + (best ? ` (${best})` : ''), 430, 58, 15, '#fff', 'center', null);
   g.fillStyle = '#ff5f6d'; g.beginPath(); g.roundRect(510, 38, 144, 28, 10); g.fill(); text((touch ? '' : 'B ') + '둘이서 대전', 582, 58, 15, '#fff', 'center', null);
   g.fillStyle = 'rgba(43,29,26,.8)'; g.beginPath(); g.roundRect(VW - 298, 38, 144, 28, 10); g.fill(); text((touch ? '' : 'O ') + '기록 옮기기', VW - 226, 58, 15, '#fff', 'center', null);
   if (cleared) {
@@ -2751,9 +2841,9 @@ function closeGrow() { grow = false; if (mode === 'walk' || mode === 'fight' || 
 const tell = s => { growMsg = s; growMsgT = 2.2; };
 function buy(i) {
   if (i === CLOSE) return closeGrow(); if (i >= GEAR0) { const q = GEAR[i - GEAR0]; if (!own(q.id)) return tell(`${q.from}번째 산책길의 보스가 가지고 있어요`); if (q.id === 'lion') { lionOn = !lionOn; try { localStorage.setItem('kumaLion', lionOn ? '1' : '0'); } catch (e) {} wearHat(); Sound.beep(700, .07); return tell(lionOn ? '사자탈 옷을 입었어요' : '겉모습만 벗었어요. 효과는 그대로예요'); } return tell('이미 갖고 있어요. 항상 효과가 있어요'); }
-  if (i === RESET) { let n = 0, m = 0; for (const s of SKILLS) if (G.sk[s.id]) n += s.cost + (G.sk[s.id] > 1 ? s.up.cost : 0); for (const s of STATS) m += G.stat[s.id] | 0; if (!n && !m) return tell('아직 찍은 게 없어요'); G.sp += n; G.st += m; G.sk = {}; G.stat = {}; hero.hp = Math.min(hero.hp, maxHp()); hero.chip = hero.hp; saveGrow(); Sound.beep(420, .15); return tell('포인트를 모두 돌려받았어요'); }
+  if (i === RESET) { let n = 0, m = 0; for (const s of SKILLS) if (G.sk[s.id]) { n += s.cost; for (let q = 2; q <= G.sk[s.id]; q++) n += q; } for (const s of STATS) m += G.stat[s.id] | 0; if (!n && !m) return tell('아직 찍은 게 없어요'); G.sp += n; G.st += m; G.sk = {}; G.stat = {}; hero.hp = Math.min(hero.hp, maxHp()); hero.chip = hero.hp; saveGrow(); Sound.beep(420, .15); return tell('포인트를 모두 돌려받았어요'); }
   if (i < K0) { const s = STATS[i], n = G.stat[s.id] | 0; if (s.need && !own(s.need)) return tell('5번째 보스의 똥봉투를 찾으면 찍을 수 있어요'); if (n >= STAT_MAX) return tell('이미 끝까지 키웠어요'); if (G.st < 1) { Sound.beep(200, .12); return tell('스탯 포인트가 모자라요. 불독이나 보스가 왕고기를 떨궈요'); } G.st--; G.stat[s.id] = n + 1; if (s.id === 'hp') hero.hp += 10; tell(`${s.name} ${n + 1}단계!`); }
-  else { const s = SKILLS[i - K0], n = nextOf(s); if (!n) return tell('이미 배웠어요'); if (G.sp < n.cost) { Sound.beep(200, .12); return tell(`스킬 포인트가 ${n.cost - G.sp}개 모자라요. 불독이나 보스가 황금 뼈다귀를 떨궈요`); } G.sp -= n.cost; G.sk[s.id] = (G.sk[s.id] | 0) + 1; tell(`${n.name} 배웠다!`); }
+  else { const s = SKILLS[i - K0], n = nextOf(s); if (!n) return tell('끝까지 키웠어요'); if (G.sp < n.cost) { Sound.beep(200, .12); return tell(`스킬 포인트가 ${n.cost - G.sp}개 모자라요. 불독이나 보스가 황금 뼈다귀를 떨궈요`); } G.sp -= n.cost; G.sk[s.id] = (G.sk[s.id] | 0) + 1; tell(G.sk[s.id] > 1 ? `${s.name} ${G.sk[s.id]}단계!` : `${s.name} 배웠다!`); }
   saveGrow(); Sound.fanfare([76, 81, 88]);
 }
 function growKey(c) {
@@ -2768,12 +2858,12 @@ function drawGrow(dt) {
   text('스탯', SX, 104, 17, '#ffe9a8', 'left', null); text('스킬', KX, 104, 17, '#ffe9a8', 'left', null);
   const frame = (i, bg) => { const [x, y, w, h] = cells[i]; g.fillStyle = bg; g.beginPath(); g.roundRect(x, y, w, h, 12); g.fill(); g.strokeStyle = sel === i ? '#ffce3a' : 'rgba(255,255,255,.14)'; g.lineWidth = sel === i ? 4 : 2; g.stroke(); return [x, y, w, h]; };
   STATS.forEach((s, i) => { const shut = s.need && !own(s.need), n = G.stat[s.id] | 0, [x, y, w] = frame(i, shut ? '#2e2329' : '#3a2c33'); text(s.name, x + 14, y + 20, 17, shut ? '#8d7a7f' : '#fff', 'left', null); text(shut ? '똥봉투 필요' : s.now(n), x + w - 52, y + 19, 14, '#d8c8c0', 'right', null); for (let q = 0; q < STAT_MAX; q++) { g.fillStyle = q < n ? '#ff8f6b' : '#5c4a50'; g.beginPath(); g.roundRect(x + 14 + q * 22.5, y + 28, 19, 8, 3); g.fill(); } const ok = G.st > 0 && n < STAT_MAX && !shut; g.fillStyle = ok ? '#ffce3a' : '#5c4a50'; g.beginPath(); g.arc(x + w - 24, y + 22, 14, 0, 7); g.fill(); text('+', x + w - 24, y + 29, 22, ok ? '#3b2618' : '#8d7a7f', 'center', null); });
-  SKILLS.forEach((s, i) => { const own = !!G.sk[s.id], n = nextOf(s), ok = n && G.sp >= n.cost, [x, y, w] = frame(i + K0, own ? '#3f5a3c' : '#3a2c33'), bx = own ? x + 76 : x + 32; text(s.name, x + 14, y + 32, 19, own ? '#c8f0b8' : '#fff', 'left', null); if (!n) text(s.up ? '2단계 완성!' : '배웠어요', x + 14, y + 64, 15, '#c8f0b8', 'left', null); else { if (own) text('2단계', x + 14, y + 63, 14, '#ffe9a8', 'left', null); for (let q = 0; q < n.cost; q++) { g.globalAlpha = q < G.sp ? 1 : .35; drawDrop(g, 'bone', bx + q * (own ? 34 : 42), y + 58, own ? .6 : .72); g.globalAlpha = 1; } } if (ok && (own || n.cost < 3)) text(own ? '가능' : '찍기 가능', x + w - 10, y + 63, 13, '#ffce3a', 'right', null); });
+  SKILLS.forEach((s, i) => { const own = !!G.sk[s.id], n = nextOf(s), ok = n && G.sp >= n.cost, [x, y, w] = frame(i + K0, own ? '#3f5a3c' : '#3a2c33'); text(s.name, x + 14, y + 29, 19, own ? '#c8f0b8' : '#fff', 'left', null); for (let q = 0; q < SKILL_MAX; q++) { g.fillStyle = q < (G.sk[s.id] | 0) ? '#8fe388' : '#5c4a50'; g.beginPath(); g.roundRect(x + 14 + q * 30, y + 40, 26, 7, 3); g.fill(); } if (!n) text('끝까지 키웠어요!', x + 14, y + 70, 14, '#c8f0b8', 'left', null); else { g.globalAlpha = ok ? 1 : .45; drawDrop(g, 'bone', x + 28, y + 65, .55); g.globalAlpha = 1; text('× ' + n.cost, x + 48, y + 71, 15, ok ? '#fff' : '#a99aa0', 'left', null); if (ok) text(own ? '올리기 가능' : '배우기 가능', x + w - 10, y + 70, 13, '#ffce3a', 'right', null); } });
   { const [x, y, w] = frame(RESET, '#2e2329'); text('모두 되돌리기 (공짜)', x + w / 2, y + 23, 15, '#d8c8c0', 'center', null); } { const [x, y, w] = frame(CLOSE, '#2e2329'); text('✕', x + w / 2, y + 30, 22, '#fff', 'center', null); }
   text('보물', SX, 425, 15, '#ffe9a8', 'left', null); GEAR.forEach((q, i) => { const [x, y, w, z] = frame(GEAR0 + i, own(q.id) ? '#5a4630' : '#2e2329'); if (own(q.id)) drawGear(g, q.id, x + w / 2, y + z / 2, .62); else text('?', x + w / 2, y + 28, 20, '#7a686d', 'center', null); });
   // 고른 것 설명과 쿠마 시범
   g.fillStyle = '#2e2329'; g.beginPath(); g.roundRect(KX, 312, 548, 160, 14); g.fill(); g.save(); g.beginPath(); g.roundRect(KX, 312, 190, 160, 14); g.clip(); const q = g.createLinearGradient(0, 312, 0, 472); q.addColorStop(0, '#a9d8e0'); q.addColorStop(1, '#8fbf72'); g.fillStyle = q; g.fillRect(KX, 312, 190, 160); demo.scale = .8; Stage.ell(g, KX + 88, 452, 48, 7, 'rgba(50,38,28,.25)'); demo.draw(g, KX + 88, 452); g.restore();
-  const N0 = S0 && G.sk[S0.id] && S0.up || S0, T = S0 ? [N0.name, words(N0.how), N0.info] : sel < K0 ? [STATS[sel].name, STATS[sel].need && !own(STATS[sel].need) ? '똥봉투(5번째 보스)를 찾으면 열려요' : '한 번 찍을 때마다', STATS[sel].info] : sel === RESET ? ['모두 되돌리기', '언제든 공짜', '찍은 스킬과 스탯을 전부 포인트로 돌려받아요. 마음껏 바꿔 보세요.'] : sel >= GEAR0 ? (q => own(q.id) ? [q.name, '보스에게서 되찾은 보물', q.info] : ['???', '아직 못 찾은 보물', `${q.from}번째 산책길의 보스가 가지고 있어요.`])(GEAR[sel - GEAR0]) : ['닫기', '', '게임으로 돌아가요.']; text(T[0], KX + 208, 346, 22, '#ffce3a', 'left', null); text(T[1], KX + 208, 372, 16, '#a8f0d0', 'left', null);
+  const N0 = S0 && (nextOf(S0) || { name: `${S0.name} ${SKILL_MAX}단계`, how: (S0.up || S0).how, info: '끝까지 키웠어요! ' + (S0.up || S0).info }), T = S0 ? [N0.name, words(N0.how), N0.info] : sel < K0 ? [STATS[sel].name, STATS[sel].need && !own(STATS[sel].need) ? '똥봉투(5번째 보스)를 찾으면 열려요' : '한 번 찍을 때마다', STATS[sel].info] : sel === RESET ? ['모두 되돌리기', '언제든 공짜', '찍은 스킬과 스탯을 전부 포인트로 돌려받아요. 마음껏 바꿔 보세요.'] : sel >= GEAR0 ? (q => own(q.id) ? [q.name, '보스에게서 되찾은 보물', q.info] : ['???', '아직 못 찾은 보물', `${q.from}번째 산책길의 보스가 가지고 있어요.`])(GEAR[sel - GEAR0]) : ['닫기', '', '게임으로 돌아가요.']; text(T[0], KX + 208, 346, 22, '#ffce3a', 'left', null); text(T[1], KX + 208, 372, 16, '#a8f0d0', 'left', null);
   g.font = `700 15px ${FONT}`; let line = '', y = 398; for (const w of T[2].split(' ')) { if (g.measureText(line + w).width > 322) { text(line, KX + 208, y, 15, '#fff', 'left', null); y += 23; line = ''; } line += w + ' '; } text(line, KX + 208, y, 15, '#fff', 'left', null);
   text(growMsgT > 0 ? growMsg : '불독이나 보스를 이기면 30% 확률로 포인트를 떨궈요', VW / 2, 503, 16, growMsgT > 0 ? '#ffce3a' : '#d8c8c0', 'center', null); text(touch ? '한 번 누르면 설명, 한 번 더 누르면 찍기' : '화살표로 고르고 Z로 찍기    T 닫기', VW / 2, 527, 14, '#a99aa0', 'center', null);
 }
