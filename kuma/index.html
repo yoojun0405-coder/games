@@ -1855,7 +1855,8 @@ const VS = (() => {
     const C = CHARS[ch], f = { i, ch, x: 0, hp: RULE.hp, chip: RULE.hp, chipT: 0, dir: i ? -1 : 1, gauge: 0, held: {}, buf: null, bufT: 0, upT: -9 }; f.dog = Dog.create({ breed: C.breed, scale: C.scale }); f.k = C.scale;
     f.body = Hit.body({ target: f, height: TALL, box: 200, bounds: [LO, HI], onMark: k => Sound.play(k) }); return f;
   }
-  function place(f) { Motion.stopTweens(f); Object.assign(f, { x: f.i ? 690 : 270, hp: RULE.hp, chip: RULE.hp, chipT: 0, dir: f.i ? -1 : 1, move: null, path: '', hitDone: false, hitOk: false, dodgeT: 0, dodgeCd: 0, jumping: false, dive: false, airV: 0, aim: null, zT: 0, pierce: null, counterT: 0, ult: null, n: 0, capped: false, airb: false, freeT: 0, buf: null, perfect: true }); f.dog.dir = f.dir; }
+  function place(f) { Motion.stopTweens(f); Object.assign(f, { x: f.i ? 690 : 270, hp: RULE.hp, chip: RULE.hp, chipT: 0, dir: f.i ? -1 : 1, move: null, path: '', hitDone: false, hitOk: false, dodgeT: 0, dodgeCd: 0, jumping: false, dive: false, airV: 0, aim: null, zT: 0, pierce: null, counterT: 0, ult: null, n: 0, capped: false, airb: false, freeT: 0, buf: null, perfect: true, dash: DASH.max, dashT: 0, dashHits: 0 }); f.dog.dir = f.dir; }
+  const fill = f => { if (f.dash >= DASH.max) f.dashHits = 0; else if (++f.dashHits >= DASH.hits) { f.dashHits = 0; f.dash++; } };                 // 다른 공격을 맞히면 돌진 칸이 차요
   const lift = f => -f.dog.pose.y * f.k, midY = f => GY + f.body.h - lift(f) - TALL * .5, mouth = f => { const n = f.dog.neckAt || [40 * f.dir, -80]; return [f.x + n[0] + 24 * f.dir, GY + n[1] - 6]; };
   const gainV = (f, v) => { const was = f.gauge; f.gauge = Math.min(100, f.gauge + v); if (was < 100 && f.gauge >= 100) fx('beep', 1040, .12); };
   const boost = f => { if (f.counterT > 0) { f.counterT = 0; fx('nu', f.x, GY - 160, '반격!', { size: 30, color: '#a8f0d0' }); return 2; } return 1; };
@@ -1869,7 +1870,7 @@ const VS = (() => {
     fx('take', e.i, kind, o); Motion.stopTweens(e); e.move = null; e.path = ''; e.jumping = e.dive = false; e.aim = e.pierce = null; e.zT = 0; e.freeT = 0; e.buf = null; e.dog.chain = null; e.dir = e.dog.dir = -D; e.hp = Math.max(0, e.hp - dmg); e.chipT = .4; if (kind === 'launch') e.airb = true; e.dog.play(beat ? 'bang' : 'hurt'); if (!ult) gainV(f, dmg * RULE.gain); gainV(e, dmg * RULE.hurtGain); return true;
   }
   function attack(f, e, b) {
-    const next = PATHS[f.path + b] ? f.path + b : b, n = PATHS[next], m = MOVES[n], reach = n === 'dashbite' ? 370 : m.reach * .78; if (f.held.L !== f.held.R) f.dir = f.held.R ? 1 : -1; const d = e.x - f.x; if (d * f.dir < 0 && Math.abs(d) < 170) f.dir *= -1; const D = f.dir, near = d * D > -40 && d * D < reach;
+    const next = PATHS[f.path + b] ? f.path + b : b, n = PATHS[next], m = MOVES[n], reach = n === 'dashbite' ? 370 : m.reach * .78; if (n === 'dashbite') { if (f.dash < 1) { if (role === 'local' || f.i === me) Sound.beep(220, .08); return; } f.dash--; } if (f.held.L !== f.held.R) f.dir = f.held.R ? 1 : -1; const d = e.x - f.x; if (d * f.dir < 0 && Math.abs(d) < 170) f.dir *= -1; const D = f.dir, near = d * D > -40 && d * D < reach;
     f.path = next; f.move = n; f.hitDone = f.hitOk = false; f.dive = n !== 'uppercut' && f.jumping && lift(f) > 14; f.jumping = false; f.dodgeT = 0; f.dog.dir = D; Motion.stopTweens(f); f.pierce = null;
     if (n === 'dashbite') { f.pierce = { D, hit: false, fx: 0 }; Motion.tween(f, { x: clamp(f.x + D * 370, LO, HI) }, { dur: .3, delay: .12, ease: 'outQuad' }); }
     else Motion.tween(f, { x: clamp(near ? clamp(e.x - D * m.gap * F0, f.x - (D > 0 ? 45 : reach), f.x + (D > 0 ? reach : 45)) : f.x + D * 22, LO, HI) }, { dur: m.move + (near ? 0 : .04), delay: m.wait || 0, ease: 'outCubic' });
@@ -1885,6 +1886,7 @@ const VS = (() => {
     const d = (e.x - f.x) * D, reach = m.gap * F0 + (m.all || 42) + (f.dive ? 40 : 0), up = n === 'uppercut' ? 200 : 78, high = lift(e) - e.body.h; let got = false;
     if (d > -45 && d < reach && high < up) { const [kind, o] = m.hit; got = hit(f, e, kind, { ...o, damage: (o.damage + (f.dive ? 6 : 0)) * boost(f) }, D); f.hitOk = got; }
     if (f.dive) { fx('sh', f.x, GY - 2, 240); fx('du', f.x, GY, 18); fx('shake', .6); fx('snd', 'crit'); if (!got && high < 14 && Math.abs(e.x - f.x) < 215) { const s = Math.sign(e.x - f.x) || D; f.hitOk = hit(f, e, 'launch', { damage: RULE.quake, push: 90, launch: 500, spin: 1, stop: 0, shake: 0, color: '#ffce3a' }, s); } }
+    if (f.hitOk && n !== 'dashbite') fill(f);
   }
   function fire(f) {
     const [x, y] = mouth(f), lv = f.aim.lv, u = lv / 2; shotsV.push({ i: f.i, x, y: clamp(y, GY - 100, GY - 50), vx: f.dir * 1150, r: 20 + 26 * u, lv, t: 1.3, done: false }); f.aim = null; f.buf = null; f.dog.play('bark', { speed: 1.5 }); fx('bark', CHARS[f.ch].pitch * (lv > 1 ? .7 : 1)); fx('snd', lv > 1 ? 'boom' : 'swing2'); fx('shake', .12 + .25 * u); fx('du', f.x, GY, 4, -f.dir); Motion.tween(f, { x: clamp(f.x - f.dir * (8 + 20 * u), LO, HI) }, { dur: .12, ease: 'outQuad' });
@@ -1901,7 +1903,7 @@ const VS = (() => {
     if (u > 1.75) f.ult = null;
   }
   function update(f, e, dt) {
-    const { dog, body, held } = f; f.counterT = Math.max(0, f.counterT - dt); f.dodgeT = Math.max(0, f.dodgeT - dt); f.dodgeCd = Math.max(0, f.dodgeCd - dt); if ((f.bufT -= dt) <= 0) f.buf = null;
+    const { dog, body, held } = f; if (f.dash >= DASH.max) f.dashT = 0; else if ((f.dashT += dt) >= DASH.time) { f.dashT = 0; f.dash++; } f.counterT = Math.max(0, f.counterT - dt); f.dodgeT = Math.max(0, f.dodgeT - dt); f.dodgeCd = Math.max(0, f.dodgeCd - dt); if ((f.bufT -= dt) <= 0) f.buf = null;
     const free = S.sub === 'go' && f.hp > 0 && !f.ult, busy = dog.busy(), run = dog.one, jab = f.move === 'jab' || f.move === 'jab2', linkOk = f.move && f.hitDone && (f.hitOk || jab) && run && dog.oneT >= (run.a.link || run.a.dur), landed = f.jumping && run && dog.oneT > .66, stun = !free || body.busy() || run && run.name === 'hurt' && dog.oneT < .3;
     if (f.airb && body.h === 0 && !body.busy()) { f.airb = false; f.n = 0; f.capped = false; if (f.hp > 0) body.inv = .6; } if (body.busy() || f.airb) f.freeT = 0; else if ((f.freeT += dt) > .3) { f.n = 0; f.capped = false; }
     if (f.jumping && !busy) f.jumping = false; const P = f.pierce;
@@ -1925,7 +1927,7 @@ const VS = (() => {
   const ghost = (f, t) => ghostsV.push({ i: f.i, x: f.x, dir: f.dog.dir, pose: { ...f.dog.pose }, seg: { ...f.dog.seg }, t });
   function chip(f, dt) { if (f.chipT > 0) f.chipT -= dt; else f.chip = Math.max(f.hp, f.chip - 150 * dt); if (f.chip < f.hp) f.chip = f.hp; }
   function updateShots(dt) {
-    for (const b of shotsV) { b.t -= dt; b.x += b.vx * dt; const D = Math.sign(b.vx), f = F[b.i], e = F[other(b.i)]; if (b.done || Math.abs(e.x - b.x) > b.r + 34 || Math.abs(midY(e) - b.y) > b.r + 38) continue; b.done = true; const lv = b.lv; if (hit(f, e, lv ? 'launch' : 'light', { damage: RULE.bark[lv] * boost(f), push: 50 + 60 * lv, launch: lv ? 380 + 100 * lv : 0, spin: 1, hitstun: .45, stop: .03, spark: 10, size: 24 + 8 * lv, color: '#ffe08a' }, D)) { fx('pop', e.x, b.y, 50 + 34 * lv, lv); fx('snd', ['light', 'heavy', 'crit'][lv]); b.t = 0; } }
+    for (const b of shotsV) { b.t -= dt; b.x += b.vx * dt; const D = Math.sign(b.vx), f = F[b.i], e = F[other(b.i)]; if (b.done || Math.abs(e.x - b.x) > b.r + 34 || Math.abs(midY(e) - b.y) > b.r + 38) continue; b.done = true; const lv = b.lv; if (hit(f, e, lv ? 'launch' : 'light', { damage: RULE.bark[lv] * boost(f), push: 50 + 60 * lv, launch: lv ? 380 + 100 * lv : 0, spin: 1, hitstun: .45, stop: .03, spark: 10, size: 24 + 8 * lv, color: '#ffe08a' }, D)) { fill(f); fx('pop', e.x, b.y, 50 + 34 * lv, lv); fx('snd', ['light', 'heavy', 'crit'][lv]); b.t = 0; } }
     for (const a of shotsV) for (const b of shotsV) if (a.i < b.i && a.t > 0 && b.t > 0 && Math.abs(a.x - b.x) < a.r + b.r) { const lv = Math.min(a.lv, b.lv); fx('pop', (a.x + b.x) / 2, a.y, 60 + 30 * lv, lv); fx('snd', 'heavy'); if (a.lv <= b.lv) a.t = 0; if (b.lv <= a.lv) b.t = 0; }      // 멍멍포끼리 부딪히면 더 모은 쪽이 이겨요
     shotsV = shotsV.filter(b => b.t > 0 && b.x > -60 && b.x < VW + 60);
   }
@@ -2019,13 +2021,13 @@ const VS = (() => {
     else if (role === 'guest' && d.k === 's' && d.s) snap(d);
   }
   let guestHeld = {};
-  const packF = f => [r1(f.x), f.dir, r1(f.body.h), f.hp, r1(f.gauge), f.dog.one ? f.dog.one.name : 0, r1(f.dog.oneT), f.dog.base, f.dog.one ? f.dog.one.o.speed || 1 : 1, f.aim ? [r1(f.aim.t), f.aim.lv] : 0, r1(f.body.inv), f.dodgeT > 0 ? 1 : 0, f.counterT > 0 ? 1 : 0, f.ult ? r1(f.ult.t) : -1];
+  const packF = f => [r1(f.x), f.dir, r1(f.body.h), f.hp, r1(f.gauge), f.dog.one ? f.dog.one.name : 0, r1(f.dog.oneT), f.dog.base, f.dog.one ? f.dog.one.o.speed || 1 : 1, f.aim ? [r1(f.aim.t), f.aim.lv] : 0, r1(f.body.inv), f.dodgeT > 0 ? 1 : 0, f.counterT > 0 ? 1 : 0, f.ult ? r1(f.ult.t) : -1, f.dash, r1(f.dashT)];
   function send() { if (!conn || !conn.open) return; conn.send({ k: 's', s: { ...S, t: r1(S.t), time: r1(S.time) }, f: S.ph === 'pick' ? 0 : F.map(packF), b: shotsV.map(b => [b.i, r1(b.x), r1(b.y), b.vx, b.r, b.lv]), e: out }); out = []; }
   function snap(d) {                                                            // 받은 장면을 내 화면에
     S = d.s; if (S.ph !== 'pick' && built !== S.match) { build(); F.forEach(place); }
     for (const [k, ...a] of d.e || []) if (Object.prototype.hasOwnProperty.call(FX, k) && (F.length || k !== 'take' && k !== 'wave')) FX[k](...a);
     if (d.f && F.length) d.f.forEach((v, i) => {
-      const f = F[i], g = f.dog, [x, dir, h, hp, ga, one, oneT, base, sp, aim, inv, dodge, counter, ult] = v; f.net = { x, h }; if (Math.abs(f.x - x) > 220) f.x = x; f.dir = g.dir = dir; if (hp < f.hp) f.chipT = .4; f.hp = hp; f.gauge = ga; f.aim = aim ? { t: aim[0], lv: aim[1] } : null; f.body.inv = inv; f.dodgeT = dodge; f.counterT = counter; f.ult = ult >= 0 ? { t: ult } : null;
+      const f = F[i], g = f.dog, [x, dir, h, hp, ga, one, oneT, base, sp, aim, inv, dodge, counter, ult, dash = DASH.max, dashT = 0] = v; f.dash = dash; f.dashT = dashT; f.net = { x, h }; if (Math.abs(f.x - x) > 220) f.x = x; f.dir = g.dir = dir; if (hp < f.hp) f.chipT = .4; f.hp = hp; f.gauge = ga; f.aim = aim ? { t: aim[0], lv: aim[1] } : null; f.body.inv = inv; f.dodgeT = dodge; f.counterT = counter; f.ult = ult >= 0 ? { t: ult } : null;
       if (one) { if (!g.one || g.one.name !== one || oneT < g.oneT - .15) g.play(one, { speed: sp }); g.oneT = oneT; if (g.one) g.one.o.speed = sp; } else { if (g.one) g.stop(); g.loop(base); }
     });
     shotsV = (d.b || []).map(([i, x, y, vx, r, lv]) => ({ i, x, y, vx, r, lv, t: 1 }));
@@ -2106,6 +2108,7 @@ const VS = (() => {
       g.fillStyle = '#2b1d1a'; g.beginPath(); g.roundRect(x - 4, 26, w + 8, 27, 8); g.fill(); g.fillStyle = '#5b4640'; g.fillRect(x, 30, w, 19); fill(30, 19, f.chip / RULE.hp, '#fff0d2'); fill(30, 19, f.hp / RULE.hp, low ? '#5fc46a' : Math.floor(T * 6) % 2 ? '#ff6b4a' : '#e2483d'); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(x, 30, w, 6);
       const full = f.gauge >= 100, bl = full && Math.floor(T * 5) % 2; g.fillStyle = '#2b1d1a'; g.fillRect(L ? x - 3 : x + w - 183, 56, 186, 13); g.fillStyle = bl ? '#fff3b0' : '#ffb52e'; const q = 180 * f.gauge / 100; g.fillRect(L ? x : x + w - q, 59, q, 7); if (full) text(role === 'local' ? (L ? 'R 사자후!' : 'O 사자후!') : f.i !== me || touch ? '사자후!' : 'V 사자후!', L ? x + 192 : x + w - 192, 69, 15, bl ? '#fff3b0' : '#ffce3a', L ? 'left' : 'right');
       g.save(); const fx0 = L ? 38 : VW - 38; Stage.ell(g, fx0, 44, 32, 32, COL[f.i]); g.beginPath(); g.arc(fx0, 44, 28, 0, 7); g.fillStyle = '#ffe3a8'; g.fill(); g.clip(); const d = hero0(f.ch), s = d.scale; d.scale = .52; d.dir = f.dir > 0 ? 1 : -1; d.dir = L ? 1 : -1; d.draw(g, fx0 - 25 * d.dir, 104); d.scale = s; g.restore(); text(`${label(f.i)} ${CHARS[f.ch].name}`, L ? x : x + w, 20, 15, '#fff', L ? 'left' : 'right');
+      drawDash(L ? x : x + w, 86, f.dash, f.dashT / DASH.time, L);
       for (let i = 0; i < RULE.wins; i++) { const a = L ? x + w - 10 - i * 22 : x + 10 + i * 22; Stage.ell(g, a, 65, 8, 8, '#2b1d1a'); Stage.ell(g, a, 65, 5.5, 5.5, S.wins[f.i] > i ? '#ffce3a' : '#6d5a58'); }
     }
     text(Math.ceil(S.time), VW / 2, 54, 38, S.time < 10 && Math.floor(T * 4) % 2 ? '#ff6b4a' : '#fff');
@@ -2128,7 +2131,7 @@ const VS = (() => {
   }
   const press = k => { if (page !== 'play' || !S) return; k = k === 'J' ? 'Up' : k; cmd(k); };
   function tap(x, y) { Sound.unlock(); for (let i = btn.length - 1; i >= 0; i--) { const [a, b, w, h, f] = btn[i]; if (x >= a && x <= a + w && y >= b && y <= b + h) { f(); return; } } }
-  return { get on() { return on; }, get playing() { return on && page === 'play' && !!S && S.ph === 'fight'; }, get gauge() { return F[me] ? F[me].gauge : 0; }, RULE, enter, leave, quit, key, press, tap, frame, draw, join(c) { enter(); open('guest', c); }, blur() { for (const h of pair) for (const k in h) h[k] = false; }, get state() { return { S, F, page, role, code, note, shots: shotsV, btn }; }, open, local };
+  return { get on() { return on; }, get playing() { return on && page === 'play' && !!S && S.ph === 'fight'; }, get dash() { return F[me] ? F[me].dash : DASH.max; }, get gauge() { return F[me] ? F[me].gauge : 0; }, RULE, enter, leave, quit, key, press, tap, frame, draw, join(c) { enter(); open('guest', c); }, blur() { for (const h of pair) for (const k in h) h[k] = false; }, get state() { return { S, F, page, role, code, note, shots: shotsV, btn }; }, open, local };
 })();
 
 </script>
@@ -2148,6 +2151,15 @@ const MOVES = {
 };
 // 누른 순서 → 기술. Z 약, X 강, C 돌진, U 위+강
 const PATHS = { Z: 'jab', ZZ: 'jab2', ZZZ: 'backkick', ZZX: 'uppercut', ZZC: 'dashbite', ZX: 'slam', ZC: 'dashbite', ZCZ: 'backkick', ZCX: 'uppercut', ZZCZ: 'backkick', ZZCX: 'uppercut', X: 'slam', C: 'dashbite', CZ: 'jab2', CZZ: 'backkick', CZX: 'uppercut', CX: 'uppercut', U: 'uppercut' };
+
+/* ── 돌진 칸과 질림 ── 돌진은 max번까지 모아 쓰고 time초에 한 칸, 또는 다른 공격을 hits번 맞히면 한 칸. 같은 기술을 연달아 쓰면 STALE만큼 약해지고, 다른 기술을 쓰거나 3초 쉬면 돌아와요(약공격은 안 질려요) */
+const DASH = { max: 2, time: 3, hits: 3 }, STALE = [1, .7, .4]; let dashN = DASH.max, dashT = 0, dashHits = 0, lastMove = '', lastAt = -9, stale = 0;
+function dashFill() { if (dashN >= DASH.max) { dashHits = 0; return; } if (++dashHits >= DASH.hits) { dashHits = 0; dashN++; Sound.beep(980, .05); } }
+function dashTick(dt) { if (dashN >= DASH.max) dashT = 0; else if ((dashT += dt) >= DASH.time) { dashT = 0; dashN++; } }
+function wear(n) { stale = n === 'jab' || n === 'jab2' || n !== lastMove || clock - lastAt > 3 ? 0 : Math.min(STALE.length - 1, stale + 1); lastMove = n; lastAt = clock; }
+const tired = () => { if (stale) Hit.number(hero.x, GY - 150, '또 같은 기술…', { size: 17, color: '#c9bdb8' }); return STALE[stale]; };
+// 돌진 칸 그림. 대전모드도 같이 써요
+function drawDash(x, y, n, u, left = true) { const s = left ? 1 : -1; text('돌진', x, y + 5, 13, n ? '#fff' : '#ff9d8a', left ? 'left' : 'right'); for (let i = 0; i < DASH.max; i++) { const a = left ? x + 34 + i * 32 : x - 62 - i * 32; g.fillStyle = '#2b1d1a'; g.beginPath(); g.roundRect(a - 2, y - 6, 32, 13, 5); g.fill(); const v = i < n ? 1 : i === n ? u : 0; g.fillStyle = v === 1 ? '#7fd4ff' : '#4a7f9a'; g.fillRect(a, y - 4, 28 * v, 9); } }
 
 /* ── 적 ── keep 평소 거리, cd 공격 사이 쉬는 시간, wind 예고 시간 */
 const KINDS = {
@@ -2244,7 +2256,7 @@ const SKILLS = [
   { id: 'quake', grow: '땅 울림 데미지 +30%, 닿는 거리도 넓어져요.', name: '지진 내려찍기', cost: 2, act: 'slam', how: '점프 중 X', info: '착지하는 순간 땅이 울려서, 앞뒤 넓은 곳의 적이 모두 떠올라요.' },
   { id: 'counter', grow: '반격 데미지가 0.25배씩 커지고, 사자후 막대가 5씩 더 차요.', name: '반격 본능', cost: 2, act: 'uppercut', how: '맞기 직전에 회피', info: '아슬아슬하게 피하면 사자후 막대가 25 차고, 3초 안에 때리는 다음 한 방이 2배로 아파요.' },
   { id: 'roar2', grow: '사자후 데미지가 0.15배씩 커지고, 체력을 10씩 더 회복해요.', name: '진짜 사자후', cost: 2, act: 'roar', how: 'V', info: '사자후가 1.5배 강해지고, 쓸 때마다 체력을 25 회복해요.' },
-  { id: 'pierce', grow: '관통 돌진 데미지 +25%.', name: '관통 돌진', cost: 3, act: 'dashbite', how: 'C', info: '이제 아무것도 쿠마를 막지 못해요. 돌진하는 동안 맞지 않고, 길에 있는 적과 상자를 전부 뚫고 날려 버려요.' },
+  { id: 'pierce', grow: '관통 돌진 데미지 +10%. 돌진 칸은 다른 공격을 맞히면 빨리 차요.', name: '관통 돌진', cost: 3, act: 'dashbite', how: 'C', info: '이제 아무것도 쿠마를 막지 못해요. 돌진하는 동안 맞지 않고, 길에 있는 적과 상자를 전부 뚫고 날려 버려요.' },
 ];
 const STATS = [
   { id: 'pow', name: '힘', info: '모든 공격 데미지 +6%', now: n => `데미지 +${n * 6}%` }, { id: 'hp', name: '체력', info: '최대 체력 +10', now: n => `체력 ${100 + n * 10}` },
@@ -2327,7 +2339,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { for
 function fitPad() {
   const r = touch && innerHeight > innerWidth; if (r !== rot) { rot = r; app.classList.toggle('rot', r); }
   const on = touch && (VS.on ? VS.playing : !grow && !paused && ['walk', 'fight', 'loot'].includes(mode)), ga = VS.on ? VS.gauge : gauge; if (pad.classList.contains('show') !== on) { pad.classList.toggle('show', on); if (!on) for (const k in PAD) { PAD[k].classList.remove('on'); held[k] = false; } }
-  if (on) { PAD.P.style.display = VS.on ? 'none' : ''; PAD.V.style.display = VS.on || canRoar() ? '' : 'none'; PAD.V.classList.toggle('full', ga >= 100); const s = ga >= 200 ? '물어!' : '사자후'; if (PAD.V.textContent !== s) PAD.V.textContent = s; }
+  if (on) { const dn = VS.on ? VS.dash : dashN, ds = '돌진 ' + dn; if (PAD.C.textContent !== ds) { PAD.C.textContent = ds; PAD.C.style.opacity = dn ? 1 : .45; } PAD.P.style.display = VS.on ? 'none' : ''; PAD.V.style.display = VS.on || canRoar() ? '' : 'none'; PAD.V.classList.toggle('full', ga >= 100); const s = ga >= 200 ? '물어!' : '사자후'; if (PAD.V.textContent !== s) PAD.V.textContent = s; }
 }
 
 /* ── 이어하기 ── 싸움을 하나 이길 때마다 저장돼요 */
@@ -2376,7 +2388,7 @@ function nextHorde() {
 /* ── 진행 ── */
 const goMenu = () => { paused = false; toTitle(); Sound.beep(400, .06); };                        // 이긴 싸움까지는 저장돼 있어서 이어하기로 돌아올 수 있어요
 const setMode = m => { mode = m; modeT = 0; };
-function clearField() { shots = []; spikes = []; jaws = []; drops.forEach(takeDrop); drops = []; barks = []; pops = []; aim = pierce = null; counterT = 0; foes = []; timers = []; shells = []; treats = []; ghosts = []; bubbles = []; buf = null; move = null; path = ''; jumping = dive = false; dodgeT = 0; combo = 0; Motion.stopTweens(); Hit.clear(); hb.reset(); kuma.stop(); kuma.loop('idle'); loot = friend = gift = ult = null; banner = null; }
+function clearField() { dashN = DASH.max; dashT = dashHits = stale = 0; lastMove = ''; shots = []; spikes = []; jaws = []; drops.forEach(takeDrop); drops = []; barks = []; pops = []; aim = pierce = null; counterT = 0; foes = []; timers = []; shells = []; treats = []; ghosts = []; bubbles = []; buf = null; move = null; path = ''; jumping = dive = false; dodgeT = 0; combo = 0; Motion.stopTweens(); Hit.clear(); hb.reset(); kuma.stop(); kuma.loop('idle'); loot = friend = gift = ult = null; banner = null; }
 const wearHat = () => dress(kuma);
 function resetWalk() { endless = 0; WAVES = ST.waves; clearField(); makeCrates(); hero.x = 225; hero.dir = kuma.dir = 1; hero.hp = hero.chip = maxHp(); wave = 0; got = null; if (pairNext) { pairNext = false; who = 'both'; try { localStorage.setItem('kumaWho', who); } catch (e) {} } lock = null; cam = 0; shipIn = 0; bossHat = null; ownerX = 78; ownerPose = 'stand'; wearHat(); }
 function start(keep) { if (keep !== true) clearCp(); resetWalk(); stats = { t: 0, hits: 0, best: 0, hurt: 0, dodge: 0, retry: 0 }; gauge = cleared === 2 && stage === 2 ? 100 : cleared === 6 && stage === 6 ? 200 : 0; setMode('walk'); Sound.music(ST.song); Sound.bark(1, 2); kuma.play('bark'); say('owner', ['쿠마, 산책 가자!', '밤 산책도 좋지, 쿠마?', '저기가 해적섬이야. 가자!', '와, 눈이다! 쿠마, 안 추워?', '동네가 왜 이렇게 지저분하지?', '꽃 냄새 좋다! 그치, 쿠마?', '여기가 마지막이야. 가자, 쿠마!'][stage]); banner = { text: `${stage + 1}. ${ST.name}`, sub: ST.sub, t: 2.4 }; }
@@ -2470,7 +2482,7 @@ function updateBarks(dt) {
     b.t -= dt; b.x += b.vx * dt; b.y += b.vy * dt; const D = Math.sign(b.vx) || 1; bump(b.x, b.r, D, 9, 2);
     for (const f of [...foes].sort((p, q) => (p.x - q.x) * D)) {
       if (!foeOn(f) || b.hit.has(f) || Math.abs(f.x - b.x) > b.r + f.K.half * .6 || Math.abs(foeY(f) - b.y) > b.r + f.K.tall * .5 + (b.thru ? 30 : 0)) continue; if (!b.thru) { b.t = 0; burst(b); if (!barks.length) return; break; }
-      b.hit.add(f); const arm = f.armor > 0 && b.lv < 2, up = !arm && (b.lv === 2 || b.lv === 1 && !f.K.tough), dmg = Math.round(CHARGE[b.lv][1] * power() * (1 + .15 * plus('bark'))); pops.push({ x: f.x, y: b.y, R: 50 + 30 * b.lv, lv: 0, t: .3 }); Sound.play(['light', 'heavy', 'crit'][b.lv]);
+      if (!b.hit.size) dashFill(); b.hit.add(f); const arm = f.armor > 0 && b.lv < 2, up = !arm && (b.lv === 2 || b.lv === 1 && !f.K.tough), dmg = Math.round(CHARGE[b.lv][1] * power() * (1 + .15 * plus('bark'))); pops.push({ x: f.x, y: b.y, R: 50 + 30 * b.lv, lv: 0, t: .3 }); Sound.play(['light', 'heavy', 'crit'][b.lv]);
       if (landHit(f, up ? 'launch' : 'light', { dir: D, damage: dmg, push: arm ? 4 : 50 + 60 * b.lv, launch: up ? (f.K.tough ? 400 : 420 + 120 * b.lv) : 0, spin: 1, hitstun: arm ? 0 : .45, stop: .02, spark: 10, size: 24 + 8 * b.lv, color: '#ffe08a' }, D)) { gain(dmg); poison(f, b.lv); } if (mode !== 'fight') return;             // 2단계: 줄줄이 뚫어요
     }
     if (b.t > 0 && Math.abs(b.x - cam - VW / 2) > VW / 2 + 40) b.t = 0;
@@ -2480,7 +2492,7 @@ function updateBarks(dt) {
 // 맞은 자리에서 터져요. 가운데일수록 아프고, 끝자락은 60%
 function burst(b) {
   const [, base, R] = CHARGE[b.lv], D = Math.sign(b.vx) || 1; pops.push({ x: b.x, y: b.y, R, lv: b.lv, t: .38 }); Sound.play(['light', 'heavy', 'crit'][b.lv]); if (b.lv) Hit.shock(b.x, GY - 2, R); Hit.sparks(b.x, b.y, D, 8 + b.lv * 8, '#ffce3a'); Hit.dust(b.x, GY, 4 + b.lv * 6); Motion.shake(.2 + b.lv * .28); bump(b.x, R * .85, D, 7 + b.lv * 4, 1 + b.lv);
-  for (const f of [...foes]) { if (!foeOn(f)) continue; const d = Math.max(0, Math.abs(f.x - b.x) - f.K.half * .6); if (d > R) continue; b.hit.add(f); const s = d < 20 ? D : Math.sign(f.x - b.x), dmg = Math.round(base * power() * (1 + .15 * plus('bark')) * (1 - .4 * d / R)), arm = f.armor > 0 && b.lv < 2, up = b.lv === 2 || b.lv === 1 && !f.K.tough; landHit(f, up && !arm ? 'launch' : 'light', { dir: s, damage: dmg, push: arm ? 4 : 50 + 70 * b.lv, launch: up && !arm ? (f.K.tough ? 400 : 420 + 120 * b.lv) : 0, spin: 1, hitstun: arm ? 0 : .45, stop: .03 + .025 * b.lv, spark: 8, shake: 0, size: 24 + 8 * b.lv, color: '#ffe08a' }, s); poison(f, b.lv); gain(dmg); if (mode !== 'fight') return; }
+  for (const f of [...foes]) { if (!foeOn(f)) continue; const d = Math.max(0, Math.abs(f.x - b.x) - f.K.half * .6); if (d > R) continue; if (!b.hit.size) dashFill(); b.hit.add(f); const s = d < 20 ? D : Math.sign(f.x - b.x), dmg = Math.round(base * power() * (1 + .15 * plus('bark')) * (1 - .4 * d / R)), arm = f.armor > 0 && b.lv < 2, up = b.lv === 2 || b.lv === 1 && !f.K.tough; landHit(f, up && !arm ? 'launch' : 'light', { dir: s, damage: dmg, push: arm ? 4 : 50 + 70 * b.lv, launch: up && !arm ? (f.K.tough ? 400 : 420 + 120 * b.lv) : 0, spin: 1, hitstun: arm ? 0 : .45, stop: .03 + .025 * b.lv, spark: 8, shake: 0, size: 24 + 8 * b.lv, color: '#ffe08a' }, s); poison(f, b.lv); gain(dmg); if (mode !== 'fight') return; }
 }
 function drawAim(t) {
   const [x, y] = mouth(), f = aim.f, u = clamp(aim.t * quick() / CHARGE[2][0], 0, 1), tx = f ? f.x : hero.x + hero.dir * 400, ty = f ? foeY(f) : y, zone = CHARGE[aim.lv][2]; g.save();
@@ -2537,7 +2549,7 @@ function updatePierce() {
   const t = kuma.oneT; if (!pierce || move !== 'dashbite' || t > .5) { pierce = null; return; } if (t < .12) return; const D = pierce.D;
   if (clock - (pierce.fx || 0) > .035) { pierce.fx = clock; Hit.streaks(hero.x, GY - 14, D, 80, 4); ghosts.push({ x: hero.x, dir: kuma.dir, pose: { ...kuma.pose }, seg: { ...kuma.seg }, t: .28, at: clock }); }
   for (const f of foes) if (foeOn(f) && !pierce.hit.has(f) && Math.abs(f.x - hero.x - D * 40) < 60 + f.K.half * .7) {
-    pierce.hit.add(f); const dmg = Math.round(24 * (1 + .25 * plus('pierce')) * boost()), boss = f.K.boss && (f.pierceT || 0) > clock; if (!boss) { f.armor = 0; f.poise = 0; if (f.K.boss) f.pierceT = clock + 2.5; }      // 보스는 2.5초에 한 번만 붕 떠요
+    pierce.hit.add(f); const dmg = Math.round(24 * (1 + .1 * plus('pierce')) * boost() * (pierce.k = pierce.k || tired())), boss = f.K.boss && (f.pierceT || 0) > clock; if (!boss) { f.armor = 0; f.poise = 0; if (f.K.boss) f.pierceT = clock + 2.5; }      // 보스는 2.5초에 한 번만 붕 떠요
     if (landHit(f, boss ? 'light' : 'launch', { dir: D, damage: dmg, push: boss ? 6 : 260, launch: boss ? 0 : f.K.tough ? 520 : 620, spin: 1, hitstun: boss ? 0 : .5, stop: .05, spark: 18, shake: .4, size: 32, color: '#ffce3a' }, D)) { gain(dmg); chomp(f.x, foeY(f), 1.2); drain(dmg); } if (mode !== 'fight') { pierce = null; return; }
   }
   bump(hero.x + D * 45, 45, D, 14, 3);
@@ -2549,7 +2561,7 @@ const boost = () => { const k = power() * (counterT > 0 ? 2 + .25 * plus('counte
 const foeOn = f => alive(f) && !['pose', 'beaten', 'flee'].includes(f.state);                     // 때릴 수 있는 적
 function target(dir, reach) { let best = null, d0 = reach; for (const f of foes) { if (!foeOn(f)) continue; const d = (f.x - hero.x) * dir - (f.K.half - 45) * .8; if (d > -40 && d < d0) { d0 = d; best = f; } } return best; }
 function attack(b) {
-  const next = PATHS[path + b] ? path + b : b, n = PATHS[next], m = MOVES[n], reach = m.reach;
+  const next = PATHS[path + b] ? path + b : b, n = PATHS[next], m = MOVES[n], reach = m.reach; if (n === 'dashbite') { if (dashN < 1) { Sound.beep(220, .08); Hit.number(hero.x, GY - 150, '돌진 충전 중', { size: 18, color: '#7fd4ff' }); return; } dashN--; } wear(n);
   if (held.L !== held.R && (held.L || held.R)) hero.dir = held.R ? 1 : -1;
   let f = target(hero.dir, reach); if (!f) { const back = target(-hero.dir, 170); if (back) { hero.dir *= -1; f = back; } }
   path = next; move = n; hitDone = false; dive = n !== 'uppercut' && jumping && lift() > 14; jumping = false; dodgeT = 0; const D = hero.dir; kuma.dir = D;
@@ -2567,8 +2579,8 @@ function mark(k, n, m, D) {
   hitDone = true; if (pierce) return; if (n === 'slam') { Hit.shock(hero.x + 70 * D, GY - 2, dive ? 130 : 85); Motion.shake(.25); Sound.play('land'); }
   const near = foes.filter(foeOn).map(f => [f, (f.x - hero.x) * D - (f.K.half - 45) * .8]).filter(([, d]) => d > -45 && d < m.gap * F + (m.all || 42) + (dive ? 40 : 0)).sort((a, b) => a[1] - b[1]);
   bump(hero.x + D * 75, 60, D, { jab: 3, jab2: 5, dashbite: 8, slam: 7, backkick: 13, uppercut: 10 }[n], n === 'jab' || n === 'jab2' ? .5 : n === 'dashbite' ? 1 : 2);
-  const k2 = near.length ? boost() : 1; for (const [f] of m.all ? near : near.slice(0, 1)) strike(f, m, n, D, k2);
-  if (dive && has('quake')) { Hit.shock(hero.x, GY - 2, 330); Hit.dust(hero.x, GY, 18); Motion.shake(.7); Sound.play('crit'); bump(hero.x, 260, D, 8, 2); for (const f of foes) if (foeOn(f) && f.body.h === 0 && Math.abs(f.x - hero.x) < 300 + 25 * plus('quake') && !near.some(q => q[0] === f)) { const s = Math.sign(f.x - hero.x) || D, dmg = Math.round(18 * power() * (1 + .3 * plus('quake'))); f.armor = 0; if (landHit(f, 'launch', { dir: s, damage: dmg, push: 90, launch: f.K.tough ? 380 : 560, spin: 1, stop: 0, shake: 0, color: '#ffce3a' }, s)) gain(dmg); if (mode !== 'fight') return; } }
+  const k2 = near.length ? boost() * tired() : 1, h0 = stats.hits; for (const [f] of m.all ? near : near.slice(0, 1)) strike(f, m, n, D, k2); if (n !== 'dashbite' && stats.hits > h0) dashFill();
+  if (dive && has('quake')) { Hit.shock(hero.x, GY - 2, 330); Hit.dust(hero.x, GY, 18); Motion.shake(.7); Sound.play('crit'); bump(hero.x, 260, D, 8, 2); for (const f of foes) if (foeOn(f) && f.body.h === 0 && Math.abs(f.x - hero.x) < 300 + 25 * plus('quake') && !near.some(q => q[0] === f)) { const s = Math.sign(f.x - hero.x) || D, dmg = Math.round(18 * power() * (1 + .3 * plus('quake')) * STALE[stale]); f.armor = 0; if (landHit(f, 'launch', { dir: s, damage: dmg, push: 90, launch: f.K.tough ? 380 : 560, spin: 1, stop: 0, shake: 0, color: '#ffce3a' }, s)) gain(dmg); if (mode !== 'fight') return; } }
 }
 function strike(f, m, n, D, k2 = 1) {
   let [kind, o] = m.hit; o = { dir: D, ...o }; const tough = f.K.tough, airborne = f.body.h < 0;
@@ -2606,7 +2618,7 @@ function heroHurt(kind, dmg, dir, o = {}) {
   return true;
 }
 function updateHero(dt) {
-  counterT = Math.max(0, counterT - dt); dodgeT = Math.max(0, dodgeT - dt); dodgeCd = Math.max(0, dodgeCd - dt); if ((bufT -= dt) <= 0) buf = null;
+  dashTick(dt); counterT = Math.max(0, counterT - dt); dodgeT = Math.max(0, dodgeT - dt); dodgeCd = Math.max(0, dodgeCd - dt); if ((bufT -= dt) <= 0) buf = null;
   const free = (mode === 'walk' || mode === 'fight' || mode === 'loot') && !ult, busy = kuma.busy(), run = kuma.one, linkOk = move && hitDone && run && kuma.oneT >= (run.a.link || run.a.dur), landed = jumping && run && kuma.oneT > .66, stun = !free || hb.busy() || (run && run.name === 'hurt' && kuma.oneT < .3);
   if (jumping && !busy) jumping = false; if (pierce) updatePierce(); updateAim(dt, !stun && mode !== 'loot');
   const wantDir = (held.R ? 1 : 0) - (held.L ? 1 : 0); let mv = 0;
@@ -2758,6 +2770,7 @@ function hud() {
   g.save(); Stage.ell(g, 52, 50, 37, 37, '#2b1d1a'); g.beginPath(); g.arc(52, 50, 33, 0, 7); g.fillStyle = '#ffe3a8'; g.fill(); g.clip(); face.hat = null; face.pose.blink = mode === 'down' ? 1 : 0; face.draw(g, 26, 118); g.restore();
   text('쿠마', 98, 38, 17, '#fff', 'left'); bar(100, 48, 230, 15, hero.hp / maxHp(), hero.chip / maxHp(), hero.hp > maxHp() * .3 ? '#5fc46a' : Math.floor(clock * 6) % 2 ? '#ff6b4a' : '#e2483d');
   if (canRoar()) { const full = gauge >= 100, on = full && Math.floor(clock * 5) % 2; bar(100, 74, 170, 9, Math.min(1, gauge / 100), Math.min(1, gauge / 100), on ? '#fff3b0' : '#ffb52e'); if (own('ring')) { const m = gauge >= 200; if (gauge > 100) { g.save(); g.beginPath(); g.roundRect(100, 74, 170, 9, 4.5); g.clip(); g.fillStyle = m && on ? '#fff' : '#ff4f8f'; g.fillRect(100, 74, 170 * (gauge - 100) / 100, 9); g.restore(); } if (!m && full) text('한 번 더 채우면 폭풍 물어뜯기', 100, 100, 12, '#ffc0d8', 'left'); } text(gauge >= 200 ? (touch ? '폭풍 물어뜯기!' : 'V 폭풍 물어뜯기!') : full ? (touch ? '사자후!' : 'V 사자후!') : '사자후', 282, 84, full ? 19 : 13, on ? '#fff3b0' : full ? '#ffce3a' : '#fff', 'left'); }
+  if (mode !== 'down') drawDash(100, canRoar() ? 118 : 86, dashN, dashT / DASH.time);
   if (combo > 1) { const z = 1 + .35 * comboPop; g.save(); g.translate(VW - 92, 152); g.rotate(-.06); g.scale(z, z); text(combo, 0, 0, 46, combo > 14 ? '#ff7a4a' : combo > 7 ? '#ffce3a' : '#fff'); g.restore(); text('콤보', VW - 92, 178, 18, '#fff'); }
   const big = foes.find(f => f.K.tough && alive(f)); if (big && mode === 'fight') { text(big.K.name, VW / 2, 504, 17); bar(VW / 2 - 210, 513, 420, 13, big.body.hp / big.K.hp, big.body.chip / big.K.hp, big.phase > 1 ? '#d8456b' : '#e2483d'); }
   if (goT > 0 && mode === 'walk' && Math.floor(clock * 2.6) % 2) text('GO ▶', VW - 90, 250, 38, '#ffce3a');
