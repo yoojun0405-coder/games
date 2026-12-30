@@ -256,7 +256,7 @@ input[type=text]{background:var(--panel2);border:2px solid #000;padding:7px 10px
   .bottomin .fc{font-size:12px}
 }
 
-/* ───── v105 화면 · 연출 ───── */
+/* ───── v106 화면 · 연출 ───── */
 .ib{flex:none;width:34px;height:32px;display:grid;place-items:center;padding:0;background:var(--panel2);border:2px solid #000;font-size:15px;line-height:1}
 .brand{align-items:center;width:100%}
 .brand .ttl{min-width:0;flex:1;display:grid}
@@ -355,6 +355,149 @@ i.wv .c{animation:wv 1s ease-in-out infinite}
 main>.guide{margin-bottom:16px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ───── v106 게임 화면: 도트 모서리, 철판, 종이 주문서, 아래 그림 메뉴 ───── */
+:root{--bg:#1c232c;--panel:#33404e;--panel2:#25303b;--line:#4d5e70;--mute:#a9b6c2;
+--cut:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px))}
+body{background:#1c232c conic-gradient(#202833 25%,transparent 0 50%,#202833 0 75%,transparent 0) 0 0/48px 48px}
+.ic{image-rendering:pixelated;display:inline-block;vertical-align:-.25em;flex:none}
+[hidden],.tiny{display:none!important}
+.sec.more .tiny{display:revert!important}
+.card,.pc,.ptile,.plate,.schedb,.hcard,.cand,.trial{border:3px solid #0f1318;clip-path:var(--cut);background:var(--panel);box-shadow:inset 0 3px 0 rgba(255,255,255,.13),inset 0 -4px 0 rgba(0,0,0,.25);border-radius:0}
+.trial,.cand,.hcard,.schedb{background:var(--panel2)}
+.btn,.hbtn,.ib{border:3px solid #0f1318;clip-path:var(--cut);background:#50647a;color:#fff;box-shadow:inset 0 3px 0 rgba(255,255,255,.22),inset 0 -5px 0 rgba(0,0,0,.3);padding:8px 13px 11px;min-height:42px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.btn.sm{padding:5px 11px 8px;min-height:36px;box-shadow:inset 0 2px 0 rgba(255,255,255,.2),inset 0 -4px 0 rgba(0,0,0,.3);font-size:15px}
+.btn:hover{background:#5f758d}.btn:active{transform:translateY(2px);box-shadow:inset 0 3px 0 rgba(0,0,0,.25)}
+.btn.pri{background:#f2b631;color:#2a1d02;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.btn.red{background:#b8443a}
+.btn[disabled]{filter:saturate(.3)}
+.btn:focus-visible,.pc:focus-visible,.ptile:focus-visible,.tb:focus-visible{outline-offset:-5px}
+.pill{border:0;background:rgba(0,0,0,.35);padding:2px 8px}
+.bar{height:16px;border:3px solid #0f1318;background:#161b21}.bar i{box-shadow:inset 0 3px 0 rgba(255,255,255,.35)}
+.sec>h2{align-items:center}
+.sheet{clip-path:var(--cut);border:4px solid #0f1318;box-shadow:inset 0 4px 0 rgba(255,255,255,.13)}
+
+/* 위: 게임 상태판 */
+.stripe{height:4px}
+.top{border-bottom:3px solid #0f1318;background:#2a3541}
+.hud{display:flex;align-items:center;gap:6px;padding-block:8px}
+.hud .plate{display:flex;align-items:center;gap:6px;background:#161c23;padding:5px 9px 6px;min-height:40px;font-family:var(--f-title);font-size:17px;white-space:nowrap;min-width:0}
+.hud .stat.cash{flex-direction:row;flex:1;clip-path:none;position:relative}
+.hud .stat.cash b{font-size:21px;color:#ffd872}.hud .stat.cash b.bad{color:var(--bad)}
+.hud .ib{width:40px;min-height:40px;padding:0 0 3px}
+.dt{display:grid;line-height:1.05;font-size:14px!important}.dt small{font:12px/1.1 var(--f-body);color:var(--mute)}
+.alarm{padding:4px 0;color:#fff;background:#a63c32;text-align:center;font-size:13px}
+
+/* 작은 메뉴 */
+.subtabs{border:0;gap:6px;padding-block:0 8px;-webkit-mask-image:none;mask-image:none}
+.subtabs button{display:flex;align-items:center;gap:5px;border:3px solid #0f1318!important;clip-path:var(--cut);background:#1c242d;color:var(--mute);padding:4px 10px 6px 8px;font-family:var(--f-title);font-size:15px;white-space:nowrap;min-height:38px}
+.subtabs button.on{background:#f2b631;color:#2a1d02;box-shadow:inset 0 3px 0 rgba(255,255,255,.35)}
+.subtabs .dot,.tb .dot{display:inline-block;min-width:18px;padding:0 5px;background:#e2473b;color:#fff;font:12px/18px var(--f-body);text-align:center}
+
+/* 아래: 그림 메뉴 */
+main{padding-block:14px 170px!important}
+.bottom{background:#2a3541;border-top:3px solid #0f1318;box-shadow:inset 0 3px 0 rgba(255,255,255,.1)}
+.fcs{display:flex;gap:16px;align-items:center;padding-block:7px 2px;font-family:var(--f-title);font-size:15px;white-space:nowrap;overflow:hidden}
+.fcs .warn{margin-left:auto;font-size:14px}
+.dock{display:grid;grid-template-columns:repeat(5,1fr) 1.75fr;gap:5px;padding-block:5px 8px}
+.tb{position:relative;display:grid;justify-items:center;align-content:center;gap:2px;height:60px;padding:0;background:#1c242d;border:3px solid #0f1318;clip-path:var(--cut);color:var(--mute);font-family:var(--f-title);font-size:14px;line-height:1}
+.tb.on{background:#4c647c;color:#fff;box-shadow:inset 0 3px 0 rgba(255,255,255,.25)}
+.tb.on .ic{transform:translateY(-1px) scale(1.12)}
+.tb .dot{position:absolute;right:3px;top:3px}
+.btn.next{height:60px;padding:0 4px 4px;font-size:18px;line-height:1.1}
+.tut{bottom:calc(112px + env(safe-area-inset-bottom,0px));border-radius:0;border:3px solid #0f1318;clip-path:var(--cut);background:#f3e6c4;color:#2a2013;--mute:#7a6a4c}
+
+/* 공장 */
+.scene{clip-path:var(--cut);border:3px solid #0f1318;background:#141a20 radial-gradient(#2c3946,#141a20 75%);margin-bottom:12px}
+.hot.sel::after{content:"";position:absolute;left:50%;top:-14px;margin-left:-8px;border:8px solid transparent;border-top:11px solid #ffd872;animation:bob .7s steps(3) infinite alternate}
+@keyframes bob{to{transform:translateY(5px)}}
+.mhd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mhd h3{flex:1;font-size:21px;white-space:nowrap}
+.mhd .wearbar{width:74px;height:14px;border:3px solid #0f1318}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.pickb{display:flex;align-items:center;gap:8px;width:100%;min-height:58px;padding:6px 8px 9px;text-align:left;font-family:var(--f-title);font-size:16px;line-height:1.15;color:var(--fg);background:#1b232c;border:3px solid #0f1318;clip-path:var(--cut);box-shadow:inset 0 -4px 0 rgba(255,255,255,.08)}
+.pickb:hover{background:#263240}.pickb.none{background:#6d3029;color:#fff}
+.pickb::after{content:"";margin-left:auto;border:6px solid transparent;border-top:8px solid var(--accent);transform:translateY(4px);flex:none}
+.pickb .art{flex:none;min-width:40px;display:grid;place-items:center}
+.pickb span:last-child{min-width:0}
+.sw{display:block;width:34px;height:28px;border:3px solid #0f1318;box-shadow:inset 4px 4px 0 rgba(255,255,255,.45),inset -4px -4px 0 rgba(0,0,0,.22)}
+.pgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px}
+.ptile{display:grid;justify-items:center;align-content:start;gap:6px;padding:12px 8px;background:var(--panel2);color:var(--fg);font-family:var(--f-title);font-size:16px;line-height:1.2;text-align:center}
+.ptile small{font:13px/1.35 var(--f-body);color:var(--mute)}
+.ptile.on{background:#6b5418}.ptile[disabled]{opacity:.45}.ptile .sw{width:60px;height:44px}
+.mach .ctrl{display:grid;grid-template-columns:auto 1fr!important;gap:8px 10px!important;background:#1b232c;border:3px solid #0f1318;padding:10px;margin-top:10px}
+.mach .ctrl label{margin:0;font-family:var(--f-title);font-size:15px;color:var(--fg);display:flex;align-items:center;gap:6px}
+.mach .ctrl label small{display:none}
+.mach .ctrl .pickb{grid-column:2}
+.steps{gap:3px}
+.steps button{height:32px;flex:1;max-width:none!important;background:#0f1318;border:0;padding:3px;align-items:stretch}
+.steps button i,.steps button:hover i{width:100%;height:100%!important;background:#33404e}
+.steps button.on,.steps button:hover{background:#0f1318}
+.steps button:has(~ .on) i{background:#b87a14}.steps button.on i{background:#ffd040;box-shadow:inset 0 4px 0 rgba(255,255,255,.5)}
+.steps output{width:58px;margin-left:4px;font-family:var(--f-title);font-size:14px;color:#ffd872}
+.crew{display:flex;align-items:center;gap:5px;margin-top:10px;font-size:14px;flex-wrap:wrap}
+.crew canvas{border:2px solid #0f1318}.crew .slot{width:42px;height:42px;border:2px dashed var(--line);display:grid;place-items:center;color:var(--line);font-size:18px}
+.go2{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}.go2 .est{font-family:var(--f-title);font-size:18px;line-height:1.2}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+
+/* 종이 주문서 */
+.tk2{--fg:#2a2013;--mute:#7d6c4d;--panel2:#e2d2a8;--bad:#b5342a;--warn:#a8541a;--good:#2f7440;--acc:#8a5a00;--line:#c9b684;position:relative;background:#f3e6c4;color:var(--fg);padding:14px 12px 12px;border:3px solid #0f1318;clip-path:var(--cut);box-shadow:inset 0 -5px 0 rgba(120,90,30,.22);display:grid;gap:10px;align-content:start}
+.tk2 .acc{color:#8a5a00}.tk2 h3{font-size:19px;line-height:1.15}
+.tk2 .hd{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tk2 .say{margin:0}.tk2 .bub{background:#fff;font-size:15px;color:#2a2013}
+.tk2 .pill{background:#e2d2a8}
+.want{display:flex;align-items:center;gap:12px;border-top:3px dashed var(--line);padding-top:10px}
+.want .n{font-family:var(--f-title);font-size:17px;line-height:1.2}.want .n b{display:block;font-weight:400;font-size:26px;color:#8a5a00}
+.chs{display:flex;flex-wrap:wrap;gap:6px}
+.chs span.q{display:inline-flex;align-items:center;gap:5px;background:var(--panel2);padding:3px 8px;font-family:var(--f-title);font-size:15px}
+.acts{display:grid;grid-template-columns:2fr 1fr;gap:8px}.acts .btn{color:#fff}.acts .btn.pri{color:#2a1d02}.acts .wide{grid-column:1/-1}
+.tk2 .bar{background:#fff}
+.empty{display:grid;justify-items:center;gap:8px;padding:34px 0;color:var(--mute);font-family:var(--f-title);font-size:18px}
+
+/* 사람 */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px}
+.pgrid>.card{grid-column:1/-1}
+.pc{position:relative;display:grid;justify-items:center;gap:3px;padding:9px 4px 10px;color:var(--fg);font-family:var(--f-title);font-size:16px;line-height:1.15}
+.pc.on{background:#6b5418}.pc canvas{border:3px solid #0f1318}
+.pc small{font:13px/1.2 var(--f-body);color:var(--mute)}
+.pc .mood{width:66px;height:9px;background:#0f1318;padding:2px}.pc .mood i{display:block;height:100%}
+.pc .tag{position:absolute;right:6px;top:6px;font-size:16px;line-height:1}
+.pc.v canvas{border-color:#e2473b}.pc.t canvas{border-color:#6cc58a}
+.adg{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.adg .btn{display:grid;justify-items:center;gap:5px;padding:9px 2px 11px;font-size:14px}
+.cands{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr))}.cand{width:auto;font-family:var(--f-title);font-size:16px}
+
+/* 지도 */
+.goals{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.road{position:relative;margin:6px auto 0;width:min(420px,100%)}
+.road svg{position:absolute;inset:0;width:100%;height:100%}
+.rn{position:absolute;transform:translate(-50%,-50%);width:120px;display:grid;justify-items:center;gap:3px;background:none;border:0;padding:0;font-family:var(--f-title);font-size:15px;line-height:1.1;text-shadow:0 2px 0 #0f1318}
+.rn i{width:64px;height:58px;display:grid;place-items:center;border:3px solid #0f1318;clip-path:var(--cut);background:#3a4653;box-shadow:inset 0 3px 0 rgba(255,255,255,.2),inset 0 -6px 0 rgba(0,0,0,.3)}
+.rn.done i{background:#3c8a5a}.rn.cur i{background:#f2b631;animation:bob .7s steps(3) infinite alternate}
+.rn.lock{color:#7b8896}.rn.lock i img{filter:brightness(.35)}
+.rn.sel{color:#ffd872}
+
+/* 장부 */
+.money{display:grid;gap:7px}.money div{display:grid;grid-template-columns:104px 1fr auto;gap:8px;align-items:center;font-family:var(--f-title);font-size:15px;line-height:1.1}
+.money .tr{height:18px;background:#161b21}.money .tr i{display:block;height:100%;box-shadow:inset 0 4px 0 rgba(255,255,255,.25)}
+.stack{display:flex;height:30px;border:3px solid #0f1318}.stack i{display:block;box-shadow:inset 0 5px 0 rgba(255,255,255,.25)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin-top:7px}.lg i{display:inline-block;width:11px;height:11px;margin-right:5px}
+details.fold{margin-top:4px}details.fold>summary{cursor:pointer;font-family:var(--f-title);color:var(--accent);padding:8px 0;font-size:15px}
+.hero2{display:flex;align-items:center;justify-content:space-between;gap:10px}.hero2 b{font-family:var(--f-title);font-weight:400;font-size:34px;line-height:1.1}
+@media (max-width:360px){.tb{font-size:13px}.btn.next{font-size:16px}.hud .plate{font-size:15px;padding-inline:6px}.steps output{width:50px}}
+@media (prefers-reduced-motion:reduce){.hot.sel::after,.rn.cur i{animation:none}}
+.hud .dt{display:grid;gap:2px;justify-items:start}.dt small{max-width:84px;overflow:hidden;text-overflow:ellipsis}
+.hot.sel::after{top:-24px}
+.rn span{background:#0f1318;padding:3px 7px 4px}
+.pgrid{grid-auto-flow:dense}
+.guide{border:3px solid #0f1318;clip-path:var(--cut);background:#f3e6c4;color:#2a2013;--mute:#7a6a4c;--accent:#8a5a00;--warn:#a8541a;--fg:#2a2013;--panel2:#e2d2a8;font-size:15px}
+.guide .bub{background:#fff}
+.mt{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px}
+.mt .ptile{cursor:default;padding:12px 4px 10px;box-shadow:inset 0 3px 0 rgba(255,255,255,.13),inset 0 -4px 0 rgba(0,0,0,.25);background:var(--panel)}
+.mt .ptile.no{background:var(--panel2)}.mt .ptile.no canvas{filter:brightness(.55)}
+.mt .btn.sm{padding-inline:8px;font-size:14px}
+.pickb,.ptile{word-break:keep-all}
+.steps{max-width:460px}
+@media (max-width:375px){.pickb{font-size:15px;gap:5px;padding-inline:5px}.pickb .art{min-width:34px}}
 </style>
 
 <div id="root"></div>
@@ -910,9 +1053,9 @@ function finHTML(){const A=finJobs();if(!A.length)return '';const L=A.filter(j=>
     ${j.auto?`<span class="small good">자동 ✔ ${j.by}</span>`:fjDone(j.k)?'<span class="small good">했어요 ✔</span>':`<button class="btn sm pri" data-act="fjob" data-id="${j.k}">하기</button>`}</div>`).join('')}</div>`;
   const ac=S.staff.filter(s=>s.role==='acct'),cf=S.staff.filter(s=>s.role==='cfo');
   h+=`<div class="card small" style="margin-top:8px"><b>맡기기</b>
-    <div class="row between" style="margin-top:4px"><span>🧾 세무사 <span class="mute">세금 신고 · 환급 · 공제 자동 · 세금 −3% · 세무조사 대응</span></span><button class="btn sm ${S.taxPro?'':'pri'}" data-act="taxPro">${S.taxPro?'계약 끊기':'맡기기 월 '+won(TAXPRO_FEE)}</button></div>
-    <div style="margin-top:4px">📒 경리 담당 ${ac.length?`<span class="good">${ac.map(s=>esc(s.name)).join(', ')}</span>`:'<span class="mute">없음 · 직원 탭에서 뽑아요</span>'} <span class="mute">외상 독촉 · 이자 · 장려금 · 고철 자동 · 떼일 위험 ↓ · <span class="warn">돈 만지는 자리라 악당이면 몰래 빼돌려요</span></span></div>
-    <div style="margin-top:4px">💼 재무팀장 ${cf.length?`<span class="good">${cf.map(s=>esc(s.name)).join(', ')}</span>`:sizeLv()>=2?'<span class="mute">없음 · 직원 탭에서 뽑아요</span>':`<span class="mute">🔒 ${SIZE[2].t}부터</span>`} <span class="mute">세금 신고 · 환급 자동 · 세금 −5% · 남는 돈을 굴려 이자 0.25%</span></div></div>`;
+    <div class="row between" style="margin-top:4px"><span>🧾 세무사 <span class="mute">세금 신고 · 환급 · 공제 자동, 세금 −3%, 세무조사도 막아 줘요</span></span><button class="btn sm ${S.taxPro?'':'pri'}" data-act="taxPro">${S.taxPro?'계약 끊기':'맡기기 월 '+won(TAXPRO_FEE)}</button></div>
+    <div style="margin-top:4px">📒 경리 담당 ${ac.length?`<span class="good">${ac.map(s=>esc(s.name)).join(', ')}</span>`:'<span class="mute">없음 · 직원 탭에서 뽑아요</span>'} <span class="mute">외상 독촉 · 이자 · 장려금 · 고철을 알아서 챙겨요. 돈 만지는 자리라 악당이면 몰래 빼돌려요</span></div>
+    <div style="margin-top:4px">💼 재무팀장 ${cf.length?`<span class="good">${cf.map(s=>esc(s.name)).join(', ')}</span>`:sizeLv()>=2?'<span class="mute">없음 · 직원 탭에서 뽑아요</span>':`<span class="mute">🔒 ${SIZE[2].t}부터</span>`} <span class="mute">세금 신고 · 환급 자동, 세금 −5%, 남는 돈을 굴려 이자 0.25%를 벌어요</span></div></div>`;
   return h+'</section>';}
 function govChance(){return clamp(.3+fameLv()*.03+(S.cert?.15:0)+(sizeLv()>=2?.05:0)+(S.loc==='rural'?.1:0)+Math.min(.15,labPts()/100),0,.8);}
 const resCostM=()=>{const f=S.lab&&S.lab.fund;return Math.round(labPts()*RES_PT*(f&&f.gov?1-GOV_SHARE:1));};
@@ -2169,25 +2312,19 @@ function render(){
   const offerDot=S.offers.length?`<span class="dot">${S.offers.length}</span>`:'';
   root.innerHTML=`
   <div class="top"><div class="stripe"></div>
-    <div class="wrap topin">
-      <div class="brand"><div class="ttl"><h1>${esc(S.company)}</h1><span class="date">${dateKo(S.month)}${S.stageDone?` <span class="pill acc">${SIZE[sizeLv()].t}</span>`:''}${S.impair?` <span class="pill bad">자본잠식 ${S.impair}/3</span>`:''}</span></div><button class="ib" data-act="rank" data-id="fame" aria-label="랭킹" title="랭킹">🏆</button><button class="ib" data-act="help" data-id="start" aria-label="설명서" title="설명서">📖</button><button class="ib" data-act="cfg" aria-label="설정" title="설정">⚙️</button></div>
-      <div class="stats">
-        <div class="stat cash"><small>현금</small><b id="cashNow" class="num ${S.cash<5e6?'bad':''}">${won(S.cash)}</b></div>
-        <div class="stat"><small>평판${fameOn()?' · 인지도':''}</small><b class="num">${S.rep}${fameOn()?` <span class="acc" style="font-size:.8em">🌟${bigN(fans())}</span>`:''}</b></div>
-        <div class="stat"><small>누적 납품</small><b class="num">${ea(S.totals.delivered)}</b></div>
-        <div class="stat"><small>관상 적중률</small><b class="num acc">${lv.acc}%</b></div>
-      </div>
-    </div>
-    <nav class="wrap tabs">
-      ${[['factory','공장'],['orders','주문'+offerDot],['people','직원 · 관상'+candDot],['books','장부'+(finLeft()?`<span class="dot">${finLeft()}</span>`:'')],['map','사업 지도']].map(([k,n])=>`<button data-act="tab" data-id="${k}" class="${S.tab===k?'on':''}">${n}</button>`).join('')}
-    </nav>${jumpBar()}
+    <div class="wrap hud">
+      <div class="plate dt"><span>${dateKo(S.month)}</span><small>${esc(S.company)}</small></div>
+      <div class="stat cash plate">${ic('coin',22)}<b id="cashNow" class="num ${S.cash<5e6?'bad':''}" aria-label="현금">${won(S.cash)}</b></div>
+      <div class="plate" title="평판">${ic('star',20)}<span class="num">${S.rep}</span></div>
+      <button class="ib" data-act="menu" aria-label="메뉴">${ic('gear',22)}</button>
+    </div>${S.impair?`<div class="alarm">자본잠식 ${S.impair}/3 · 석 달이면 부도</div>`:''}${jumpBar()}
   </div>
-  <main class="wrap">${({factory:factoryHTML,orders:ordersHTML,people:()=>subNow()==='intern'?(internHTML()||'<p class="mute">인턴이 없어요.</p>'):subPick(peopleHTML(),[['구인','hire'],['스카웃','hire'],['관상 수첩','gwan'],['','staff']]),books:()=>subPick(booksHTML(),[['재무 일','todo'],['차이','pl'],['재산','bs'],['은행','bank'],['투자','inv'],['상장','inv'],['밀린 세금','todo'],['위기','crisis'],['','pl']]),map:()=>fameHTML()+mapHTML()})[S.tab]()}</main>
-  <div class="bottom"><div class="wrap bottomin">
-    <div class="fc">${forecastHTML()}</div>
-    ${S.cert&&!qcTeam().length&&S.certTil&&S.certTil-S.month<=3?`<button class="btn sm" data-act="tab" data-id="orders" style="color:var(--bad)">📜 인증 ${S.certTil-S.month<=0?'이번 달 끝':S.certTil-S.month+'달'}</button>`:''}<button class="btn pri next" data-act="next">다음 달로 ▶</button>
+  <main class="wrap">${({factory:factoryHTML,orders:ordersHTML,people:()=>subNow()==='intern'?(internHTML()||'<p class="mute">인턴이 없어요.</p>'):subPick(peopleHTML(),[['구인','hire'],['스카웃','hire'],['관상 수첩','gwan'],['','staff']]),books:()=>subPick(booksHTML(),[['재무 일','todo'],['차이','pl'],['재산','bs'],['은행','bank'],['투자','inv'],['상장','inv'],['밀린 세금','todo'],['위기','crisis'],['','pl']]),map:()=>{const h=fameHTML()+mapHTML();return subsFor('map').length?subPick(h,[['사업 정리','biz'],['인지도','road'],['목표','road'],['사업 지도','road'],['','co']]):h;}})[S.tab]()}</main>
+  <div class="bottom"><div class="wrap">
+    <div class="fcs">${forecastHTML()}${S.cert&&!qcTeam().length&&S.certTil&&S.certTil-S.month<=3?`<button class="btn sm" data-act="toSub" data-id="orders|boss">📜 인증 ${S.certTil-S.month<=0?'이번 달 끝':S.certTil-S.month+'달'}</button>`:''}</div>
+    <nav class="dock">${[['factory','공장','factory',''],['orders','주문','clip',offerDot],['people','직원','man',candDot],['books','장부','ledger',finLeft()?`<span class="dot">${finLeft()}</span>`:''],['map','지도','map','']].map(([k,n,i,d])=>`<button class="tb ${S.tab===k?'on':''}" data-act="tab" data-id="${k}">${ic(i,28)}${n}${d}</button>`).join('')}<button class="btn pri next" data-act="next">다음 달 ▶</button></nav>
   </div></div>`;
-  flushCanvases(root);paintScene();cashFx();
+  tidy(root);pickify(root);flushCanvases(root);paintScene();cashFx();
   {const st=document.querySelector&&document.querySelector('.subtabs .on');if(st&&st.parentNode){const p=st.parentNode;p.scrollLeft=st.offsetLeft-p.clientWidth/2+st.offsetWidth/2;}}
   if(S.guideQ!=null&&modal.hidden){const g=S.guideQ;S.guideQ=null;startTut(g);save();}
   tutTick();
@@ -2196,13 +2333,13 @@ function forecastHTML(){const c=crew();let u=0,unk=0,rl=0;S.machines.forEach((m,
   (S.ext||[]).forEach((e,k)=>{const p=extPlan(k,c);if(!p.ok)return;if(tried(e.job))rl+=p.units;else unk++;});
   const wage=S.staff.reduce((a,s)=>a+s.salary,0)+internWage();
   const fixed=rentNow()+wage+ovhNow(wage)+facPower()+Math.round(S.loan*rateNow())+instMonthly();
-  return `<div class="fcg"><div><small>예상 생산</small><b class="num">${ea(u)}${rl?` · ${rl.toLocaleString()}롤`:''}</b></div><div title="월세 · 월급 · 보험 · 관리비 · 설비 전기 · 이자${S.inst&&S.inst.length?' · 할부':''}"><small>고정으로 나갈 돈</small><b class="num">${won(fixed)}</b></div></div>${unk||taxDue()?`<div class="warn">${[unk?`시운전 안 한 기계 ${unk}대`:'',taxDue()?`법인세 ${won(taxDue())} 별도`:''].filter(Boolean).join(' · ')}</div>`:''}`;}
+  return `<span class="num" title="예상 생산">${ic('box',18)} ${ea(u)}${rl?` · ${rl.toLocaleString()}롤`:''}</span><span class="num" title="고정으로 나갈 돈: 월세 · 월급 · 보험 · 관리비 · 전기 · 이자">${ic('coin',18)} −${won(fixed)}</span>${unk||taxDue()?`<span class="warn">${[unk?`시운전 필요 ${unk}대`:'',taxDue()?`법인세 ${won(taxDue())}`:''].filter(Boolean).join(' · ')}</span>`:''}`;}
 
 function introHTML(){const has=loadSave();
   const go=has&&!has.over;
   return `<div class="wrap intro"><div class="card">${demoScene()}
     <h1>쫄보 사장님</h1>
-    <p>겁 많은 퇴직자의 플라스틱 공장 창업기. 중고 사출기 한 대로 시작해요.</p>
+    <p>겁 많은 사장의 공장 키우기</p>
     <div style="display:grid;gap:10px;margin-top:16px">
       ${go?`<button class="btn pri big1" data-act="continue">이어 하기<br><span class="small">${esc(has.company)}, ${dateKo(has.month)}</span></button>`:''}
       <label for="cname" class="small mute">회사 이름</label>
@@ -2224,38 +2361,32 @@ function overHTML(){return `<div class="wrap intro"><div class="card">
 function subList(){return [['mach','사출기'],S.stageDone&&!(S.biz&&S.biz.film)?['ext','압출기']:0,S.stage2Done?['clean','청정실']:0,['mold','금형'],S.stage4Done?['forge','단조']:0,S.stage6Done?['kiln','가마']:0,S.stage7Done?['asm','조립']:0,S.stage9Done?['ai','인공지능']:0,S.stage4Done?['lab','연구소']:0,S.stage5Done?['def','보안']:0,['stock','창고']].filter(Boolean);}
 function subsFor(t){if(t==='factory')return subList();
   if(t==='people')return [['staff','직원'],['hire','면접'],['gwan','관상 수첩']].concat(internTab()?[['intern','인턴']]:[]);
-  if(t==='books'){const L=[...(finJobs().length?[['todo','할 일']]:[]),['pl','손익'],['bs','재산'],['bank','은행']];if(investOpen()||S.stage5Done)L.push(['inv','투자 · 상장']);if(S.stageDone)L.push(['crisis','위기 넘기기']);return L;}return [];}
+  if(t==='books'){const L=[...(finJobs().length?[['todo','할 일']]:[]),['pl','손익'],['bs','재산'],['bank','은행']];if(investOpen()||S.stage5Done)L.push(['inv','투자 · 상장']);if(S.stageDone)L.push(['crisis','위기 넘기기']);return L;}
+  if(t==='orders')return [['req','의뢰'],['run','진행'],S.stage3Done?['mold','금형']:0,S.stageDone?['boss','일정']:0,['gov','지원금'],S.stageDone?['rival','경쟁사']:0].filter(Boolean);
+  if(t==='map'){const L=[['road','길']];if(S.stageDone)L.push(['biz','사업 정리']);if(S.stage4Done)L.push(['co','회사']);return L.length>1?L:[];}return [];}
 function subNow(t){t=t||S.tab;const L=subsFor(t);const k=S.ui&&S.ui.subs&&S.ui.subs[t];return L.some(x=>x[0]===k)?k:L.length?L[0][0]:'';}
 // 탭 화면을 칸(section) 단위로 나눠 지금 고른 작은 탭 칸만 남겨요
 function subPick(html,map){const cur=subNow();const parts=html.split(/(?=<section class="sec")/);
   return parts.filter(p=>{if(!p.startsWith('<section'))return cur===map[map.length-1][1];const m=p.match(/<h2>([^<]*)/);const t=m?m[1]:'';return (map.find(([kw])=>t.indexOf(kw)>=0)||map[map.length-1])[1]===cur;}).join('');}
 function jumpBar(){const L=subsFor(S.tab);if(!L.length)return '';const cur=subNow();const idle=S.tab==='factory'?crew().idle:0;
-  return `<nav class="wrap subtabs">${L.map(([k,n])=>`<button data-act="sub" data-id="${k}" class="${k===cur?'on':''}">${n}${k==='mach'&&idle>0?'<span class="dot">!</span>':''}${k==='hire'&&S.cands.length?`<span class="dot">${S.cands.length}</span>`:''}${k==='intern'&&(S.interns||[]).length?`<span class="dot">${S.interns.length}</span>`:''}</button>`).join('')}</nav>`;}
+  return `<nav class="wrap subtabs">${L.map(([k,n])=>`<button data-act="sub" data-id="${k}" class="${k===cur?'on':''}">${ic(SUBI[k]||'box',20)}${n}${k==='req'&&S.offers.length?`<span class="dot">${S.offers.length}</span>`:''}${k==='run'&&S.orders.length?`<span class="dot">${S.orders.length}</span>`:''}${k==='mach'&&idle>0?'<span class="dot">!</span>':''}${k==='hire'&&S.cands.length?`<span class="dot">${S.cands.length}</span>`:''}${k==='intern'&&(S.interns||[]).length?`<span class="dot">${S.interns.length}</span>`:''}</button>`).join('')}</nav>`;}
 function factoryHTML(){
   const c=crew(),sub=subNow();
   let h=sub==='mach'?factoryScene():'';
-  if(sub==='mach'&&!S.tut&&S.month<=3&&!S.staff.length)h+=`<div class="guide"><b class="acc">처음이라면 이렇게 해 보세요</b><ol class="small">
-    <li>위쪽 <b>금형</b> 칸에서 떡 용기 금형을 맞춰요.</li>
-    <li>1호기에서 제품, 재료, 조건을 고르고 <b>시운전</b>을 해 봐요. 시운전을 해야 생산량과 불량률이 보여요.</li>
-    <li><b>주문</b> 탭에서 떡집 의뢰를 받아요. 손님 말을 잘 읽고 맞는 재료를 써야 해요.</li>
-    <li>아래 <b>다음 달로</b>를 누르면 한 달 동안 공장이 돌아가요.</li></ol></div>`;
   if(sub==='mach'){
-  h+=`<section class="sec"><h2>사출기 <small>${floorInj()}/${MAX_MACHINES}대</small>${hq('machine')}</h2><div class="grid g2">`;
-  S.machines.forEach((m,i)=>{if(!m.clean&&m.kind!=='forge'&&m.kind!=='cip'&&!m.mim)h+=machineHTML(m,i,c);});
+  h+=`<section class="sec"><div class="grid g2">`;
+  {const i=selMach();if(i>=0)h+=machineHTML(S.machines[i],i,c);}
   {const nm=S.machines.filter(m=>m.mim&&!m.clean).length;if(nm)h+=`<p class="small mute">⚙ 금속용으로 바꾼 사출기 ${nm}대는 <button class="btn sm" data-act="sub" data-id="kiln">가마 탭</button>에 있어요.</p>`;}
   h+=`</div>`;
-  h+=`<div class="row small" style="margin:6px 0"><button class="btn sm ${S.ot?'pri':''}" data-act="otToggle">잔업 ${S.ot?'켜짐 (하루 12시간)':'꺼짐 (하루 8시간)'}</button><span class="mute">${S.ot?'수당 1.5배 · 피곤해서 불량 ↑ · 불만 ↑':'켜면 사람이 적어도 기계가 오래 돌아요'}</span></div>`;
+  h+=`<div class="row small" style="margin:6px 0"><button class="btn sm ${S.ot?'pri':''}" data-act="otToggle">${ic('clock',18)} 잔업 ${S.ot?'켜짐 · 12시간':'꺼짐 · 8시간'}</button>${S.ot?'<span class="warn">수당 1.5배 · 불량 ↑ · 불만 ↑</span>':''}</div>`;
   if(c.idle>0){const noJob=S.machines.filter(m=>!m.job.prod||!S.molds[m.job.prod]).map(m=>m.name);
-    h+=`<p class="warn small">생산직 ${c.idle}명이 놀고 있어요 ${hq('crew')}<br><span class="mute">${noJob.length?`제품을 안 고른 기계: ${noJob.map(esc).join(', ')} — 제품을 고르면 바로 들어가요`:'모든 기계가 꽉 찼어요 (한 대에 3명까지). 기계를 더 들이거나 사람을 줄여요'}</span></p>`;}
+    h+=`<p class="warn row">${ic('man',20)} ${c.idle}명 노는 중${noJob.length?' · 제품 안 고른 기계가 있어요':' · 기계가 꽉 찼어요'} ${hq('crew')}</p>`;}
   h+=`<div class="row">${floorInj()<MAX_MACHINES?buyBtns('buyMachine','중고 사출기 한 대 더',machineCost()):`<span class="mute small">사출기 칸이 꽉 찼어요.${S.clean&&!S.clean.closed&&cleanInj().length<cleanCap()?' 한 대를 청정실로 옮기면 자리가 나요.':''}${S.stage2Done&&!S.clean?' 청정실을 지으면 두 대 더 놓을 수 있어요.':''}</span>`}</div></section>`;
   h+=storedHTML();}
   else if(sub==='ext')h+=extSecHTML(c);
   else if(sub==='clean')h+=cleanSecHTML(c)+semiSecHTML();
   else if(sub==='mold'){h+=`<section class="sec"><h2>금형 ${hq('mold')}</h2>
-  <details class="card tbl" ${Object.keys(S.molds).length?'':'open'}><summary class="acc" style="cursor:pointer">금형 표 (${Object.keys(S.molds).length}/${moldProds().length}개 있음)</summary><table><tr><th>제품</th><th class="r">보통 단가</th><th class="r">한 교대 생산량</th><th>금형</th></tr>
-  ${moldProds().map(p=>{const P=PROD[p],md=S.molds[p];return `<tr><td>${P.name}${P.semi?' <span class="pill acc">💾 반도체</span>':P.clean?' <span class="pill acc">청정</span>':''}</td><td class="r num">${P.price}원</td><td class="r num">${ea(P.cap)}</td>
-    <td>${md?`<span class="good">있음</span>${md.q!=null?` <span class="small ${md.q>=90?'good':md.q>=80?'mute':'bad'}">${Math.round(md.q)}점</span>`:''}${md.cav===2?' <span class="pill acc">두 칸</span>':''}${md.q!=null&&md.q<80?` <button class="btn sm" data-act="fixMold" data-id="${p}">고치기 ${won(fixCost(p))}</button>`:''}`:`${P.ownMold?'<span class="small mute">직접 깎아야 해요</span>':`<button class="btn sm" data-act="buyMold" data-id="${p}">맞추기 ${won(moldCost(p))}</button>`}`}</td></tr>`;}).join('')}
-  </table></details></section>`;if(S.stage3Done)h+=shopSecHTML();}
+  ${moldTiles()}</section>`;if(S.stage3Done)h+=shopSecHTML();}
   else if(sub==='forge')h+=forgeSecHTML(c);
   else if(sub==='kiln')h+=kilnSecHTML(c)+artSecHTML()+awSecHTML();
   else if(sub==='lab')h+=labSecHTML();
@@ -2456,10 +2587,10 @@ function extHTML(e,k,c){
   const wearCol=e.wear<.3?'var(--good)':e.wear<.6?'var(--warn)':'var(--bad)';
   const crewTxt=ws.length?ws.map(s=>esc(s.name)).join(', '):'<span class="warn">아무도 없어요. 생산직을 뽑으면 압출기부터 보내요</span>';
   const zb=zi=>`<div class="steps" role="group" aria-label="${ZONES[zi][0]} 온도">${LV_T.map((t,v)=>`<button type="button" class="${j.z[zi]===v?'on':''}" data-act="esetv" data-id="${k}|${zi}|${v}" title="${t}" aria-pressed="${j.z[zi]===v}"><i style="height:${6+v*4}px"></i></button>`).join('')}<output>${LV_T[j.z[zi]]}</output></div>`;
-  let h=`<div class="card mach" id="ec-${k}"><div class="row between"><h3>${esc(e.name)}</h3>
-    <span class="small mute">닳은 정도 <span class="wearbar"><i style="width:${Math.round(e.wear*100)}%;background:${wearCol}"></i></span>
-    <button class="btn sm" data-act="emaint" data-id="${k}">정비 ${won(maintCost(e))}</button><button class="btn sm" data-act="store" data-id="e|${k}">치우기</button></span></div>
-    <div class="small mute">일하는 사람: ${crewTxt} · ${pl.shifts?pl.shifts+'교대':'멈춤'}</div>
+  let h=`<div class="card mach" id="ec-${k}"><div class="mhd"><h3>${esc(e.name)}</h3>
+    <span class="row"><span class="wearbar" title="닳은 정도"><i style="width:${Math.round((1-e.wear)*100)}%;background:${wearCol}"></i></span>
+    <button class="btn sm" data-act="emaint" data-id="${k}">${ic('wrench',18)} ${won(maintCost(e))}</button><button class="btn sm" data-act="store" data-id="e|${k}">치우기</button></span></div>
+    <div class="crew">${ws.map(s=>faceCanvas(s.face,2)).join('')}${Array.from({length:Math.max(0,3-ws.length)},()=>'<span class="slot">+</span>').join('')}<span>${ws.length?pl.shifts?pl.shifts+'교대':'쉬는 중':'<span class="warn">일할 사람이 없어요</span>'}</span></div>
     <div class="barrel" aria-hidden="true"><span>알갱이 ▶</span>${j.z.map((v,zi)=>`<i style="background:${HEATC[v]}">${ZONES[zi][0]}</i>`).join('')}<span>▶ 필름</span></div>
     ${open?'':`<div class="sumline">${j.prod?`<b>${PROD[j.prod].name}</b> · <span style="color:var(--${j.mat})">${MAT[j.mat].name}</span>`:'<span class="mute">쉬는 중</span>'}</div>`}
     <div class="ctrl" ${open?'':'hidden'}>
@@ -2470,7 +2601,7 @@ function extHTML(e,k,c){
       ${ZONES.map((z,zi)=>`<label>${zi+1}. ${z[0]}<small>${z[1]}</small></label>${zb(zi)}`).join('')}
     </div>
     <div class="row" style="margin-top:10px">
-      <button class="btn sm" data-act="toggleCtl" data-id="${key}|${open?0:1}">${open?'조건 접기 ▲':'조건 바꾸기 ▼'}</button>
+      <button class="btn sm" data-act="toggleCtl" data-id="${key}|${open?0:1}">${open?'접기':'조절'}</button>
       <button class="btn sm" data-act="etrial" data-id="${k}" ${j.prod?'':'disabled'}>시운전 (${won(FILM_TRIAL)})</button>${bestOf(j)&&!sameCond(bestOf(j),j)?`<button class="btn sm" data-act="useBest" data-id="e|${k}">기억한 조건으로</button>`:''}
       <span class="small">${pl.ok?(tried(j)?`이번 달 예상 <b class="num">${qn(pl.units,j.prod)}</b> · 불량률 ${ms?`<b class="num">약 ${pct(pl.rate)}</b>`:'<span class="mute">이 조건은 아직 시운전 안 했어요</span>'}`:'<span class="mute">시운전을 한 번 해 봐야 생산량과 불량률을 알 수 있어요</span>'):'<span class="mute">이번 달은 쉬어요</span>'}</span>
     </div>`;
@@ -2484,34 +2615,32 @@ function extHTML(e,k,c){
   return h+'</div>';
 }
 function ctlOpen(key,def){const o=S.ui&&S.ui.open;return o&&key in o?o[key]:def;}
+// 공장 그림에서 고른 사출기 (없으면 첫 번째)
+function selMach(){const L=S.machines.map((m,i)=>i).filter(i=>{const m=S.machines[i];return !m.clean&&m.kind!=='forge'&&m.kind!=='cip'&&!m.mim;});return L.includes(S.ui.mi)?S.ui.mi:L.length?L[0]:-1;}
 function machineHTML(m,i,c){
   const pl=machinePlan(i,c);const ws=c.per[i];const j=m.job;
   const wearCol=m.wear<.3?'var(--good)':m.wear<.6?'var(--warn)':'var(--bad)';
   const ms=measured(m);
   const owned=Object.keys(S.molds);
-  const ob=i===0&&onFloor();let crewTxt=(ob?'사장님':'')+(ws.length?(ob?' + ':'')+ws.map(s=>esc(s.name)).join(', '):'');
-  if(!crewTxt)crewTxt=!j.prod?'<span class="warn">제품을 고르면 생산직이 와요</span>':!S.molds[j.prod]?'<span class="warn">금형이 없어서 사람이 안 와요</span>':!canMake(m,j.prod)?'<span class="warn">이 기계로는 못 만드는 제품이에요</span>':'<span class="warn">일할 사람이 없어요 (생산직을 더 뽑아요)</span>';
+  const ob=i===0&&onFloor();
   const key='m'+i;const open=ctlOpen(key,!j.prod||!ms);
-  const sl=(k,lbl,labels)=>`<label>${lbl}</label><div class="steps" role="group" aria-label="${lbl}">${labels.map((t,v)=>`<button type="button" class="${j[k]===v?'on':''}" data-act="setv" data-id="${i}|${k}|${v}" title="${t}" aria-pressed="${j[k]===v}"><i style="height:${6+v*4}px"></i></button>`).join('')}<output>${labels[j[k]]}</output></div>`;
-  let h=`<div class="card mach" id="mc-${i}"><div class="row between"><h3>${esc(m.name)}${m.clean?' <span class="pill acc">청정실</span>':''}${m.mim?' <span class="pill acc">금속용</span>':''}</h3>
-    <span class="small mute">닳은 정도 <span class="wearbar"><i style="width:${Math.round(m.wear*100)}%;background:${wearCol}"></i></span>
-    ${foreman()?'<span class="small good" title="작업반장이 챙겨요">🧰</span>':''}<button class="btn sm" data-act="maint" data-id="${i}">정비 ${won(maintCost(m))}</button><button class="btn sm" data-act="store" data-id="m|${i}">치우기</button></span></div>
-    <div class="small mute">일하는 사람: ${crewTxt} · ${pl.shifts?`하루 ${Math.round(pl.shifts*8)}시간${S.ot&&ws.length&&ws.length<=2?' · <span class="warn">잔업</span>':''}${nightOf(ws.length)?' · 밤 근무':''}`:'멈춤'}</div>
-    ${S.clean&&!m.clean&&!m.kind&&!m.mim&&cleanInj().length<cleanCap()?`<div><button class="btn sm" data-act="moveClean" data-id="${i}">청정실로 옮기기 ${won(MOVE_COST)}</button></div>`:''}${pl.dirty?'<div class="small bad">제약 제품은 청정실에서만 만들 수 있어요</div>':''}${m.clean&&!m.kind?`<div><button class="btn sm" data-act="moveOut" data-id="${i}">청정실에서 꺼내기 ${won(MOVE_COST)}</button></div>`:''}${S.kiln&&!m.kind&&!m.mim&&!m.clean?`<div><button class="btn sm" data-act="mimUp" data-id="${i}">금속용 스크루로 바꾸기 ${won(MIM_UP)}</button></div>`:''}${m.mim&&!m.clean?`<div class="small mute">금속 분말 부품만 찍어요 · <button class="btn sm" data-act="mimDown" data-id="${i}">보통 스크루로 되돌리기 ${won(MIM_UP*.3)}</button></div>`:''}
-    ${open?'':`<div class="sumline">${j.prod?`<b>${PROD[j.prod].name}</b> · <span style="color:var(--${j.mat})">${MAT[j.mat].name}</span> · 온도 ${LV_T[j.T]}${m.kind==='cip'?` · 압력 ${LV_P[j.P]} · 식히기 ${LV_T[j.C]}`:m.kind==='forge'?` · 힘 ${LV_P[j.P]} · 열처리 ${LV_T[j.C]}`:` · 토크 ${LV_P[j.P]} · 금형 ${LV_T[j.C]}`}`:'<span class="mute">쉬는 중</span>'}</div>`}
-    <div class="ctrl" ${open?'':'hidden'}>
-      <label for="m${i}p">제품</label><select id="m${i}p" data-act="job" data-m="${i}" data-k="prod">
+  const cer=m.kind==='cip'||(j.prod&&PROD[j.prod].cer);
+  const N=cer?['굽기','누르기','식히기']:m.kind==='forge'?['달구기','누르기','열처리']:m.kind==='tf'?['데우기','누르기','틀 온도']:['녹이기','밀기','금형'];
+  const sl=(k,lbl,icn,labels)=>`<label>${ic(icn,20)}${lbl}</label><div class="steps" role="group" aria-label="${lbl}">${labels.map((t,v)=>`<button type="button" class="${j[k]===v?'on':''}" data-act="setv" data-id="${i}|${k}|${v}" title="${t}" aria-label="${t}" aria-pressed="${j[k]===v}"><i></i></button>`).join('')}<output>${labels[j[k]]}</output></div>`;
+  const why=!j.prod?'':!S.molds[j.prod]?'금형이 없어요':!canMake(m,j.prod)?'이 기계로는 못 만들어요':!ob&&!ws.length?'일할 사람이 없어요':'';
+  let h=`<div class="card mach" id="mc-${i}"><div class="mhd"><h3>${esc(m.name)}${m.clean?' <span class="pill acc">청정실</span>':''}${m.mim?' <span class="pill acc">금속용</span>':''}</h3>
+    <span title="닳은 정도 ${Math.round(m.wear*100)}%"><span class="wearbar"><i style="width:${Math.round((1-m.wear)*100)}%;background:${wearCol}"></i></span></span>${foreman()?'<span title="작업반장이 챙겨요">🧰</span>':''}<button class="btn sm" data-act="maint" data-id="${i}">${ic('wrench',18)} ${won(maintCost(m))}</button></div>
+    <div class="picks"><select id="m${i}p" data-act="job" data-m="${i}" data-k="prod" aria-label="제품">
         <option value="">${owned.length?'쉬기 (이번 달 안 만들어요)':'— 금형이 없어요 —'}</option>
         ${owned.filter(p=>(kindOf(p)===(m.kind||'inj')||pressPlate(m,p))&&(m.kind||!!PROD[p].mim===!!m.mim)).map(p=>{const no=(PROD[p].clean&&!m.clean)||(PROD[p].mim&&!m.mim);return `<option value="${p}" ${j.prod===p?'selected':''} ${no?'disabled':''}>${PROD[p].name}${no?(PROD[p].mim?' (금속용 스크루 필요)':' (청정실에서만)'):''}</option>`;}).join('')}</select>
-      <label for="m${i}m">재료</label><select id="m${i}m" data-act="job" data-m="${i}" data-k="mat">
-        ${Object.keys(MAT).filter(k=>m.kind==='forge'?(MAT[k].metal||(S.kiln&&MAT[k].cer&&cerOk(k))):m.kind==='cip'?(MAT[k].cer&&cerOk(k)):(m.mim?MAT[k].powder:matOpen(k)||(j.mat===k&&!MAT[k].metal&&!MAT[k].cer))).map(k=>`<option value="${k}" ${j.mat===k?'selected':''}>${MAT[k].name}</option>`).join('')}</select>
-      ${(m.kind==='cip'||(j.prod&&PROD[j.prod].cer))?sl('T','굽는 온도 (가마)',LV_T)+sl('P',m.kind==='cip'?'누르는 압력 (물로 사방에서)':'누르는 힘 (위아래로만 · 불량 ↑)',LV_P)+sl('C','식히는 속도',LV_T):m.kind==='forge'?sl('T','쇠 달구는 온도',LV_T)+sl('P','누르는 힘',LV_P)+sl('C','열처리 온도',LV_T):m.kind==='tf'?sl('T','판 데우는 온도',LV_T)+sl('P','누르는 힘 (공기)',LV_P)+sl('C','틀 온도',LV_T):sl('T','녹이는 온도',LV_T)+sl('P','토크 (스크루가 미는 힘)',LV_P)+sl('C','금형 온도',LV_T)}
-    </div>
-    <div class="row" style="margin-top:10px">
- <button class="btn sm" data-act="toggleCtl" data-id="${key}|${open?0:1}">${open?'조건 접기 ▲':'조건 바꾸기 ▼'}</button>
-      <button class="btn sm" data-act="trial" data-id="${i}" ${j.prod&&S.molds[j.prod]&&canMake(m,j.prod)?'':'disabled'}>시운전 (${won(TRIAL_COST)})</button>${bestOf(j)&&!sameCond(bestOf(j),j)?`<button class="btn sm" data-act="useBest" data-id="m|${i}">기억한 조건으로</button>`:''}
-      <span class="small">${pl.ok?(tried(j)?`이번 달 예상 <b class="num">${ea(pl.units)}</b> · 불량률 ${ms?`<b class="num">약 ${pct(pl.rate)}</b>`:'<span class="mute">이 조건은 아직 시운전 안 했어요</span>'}`:'<span class="mute">시운전을 한 번 해 봐야 생산량과 불량률을 알 수 있어요</span>'):'<span class="mute">이번 달은 쉬어요</span>'}</span>
-    </div>`;
+      <select id="m${i}m" data-act="job" data-m="${i}" data-k="mat" aria-label="재료">
+        ${Object.keys(MAT).filter(k=>m.kind==='forge'?(MAT[k].metal||(S.kiln&&MAT[k].cer&&cerOk(k))):m.kind==='cip'?(MAT[k].cer&&cerOk(k)):(m.mim?MAT[k].powder:matOpen(k)||(j.mat===k&&!MAT[k].metal&&!MAT[k].cer))).map(k=>`<option value="${k}" ${j.mat===k?'selected':''}>${MAT[k].name}</option>`).join('')}</select></div>
+    <div class="crew">${ob?faceCanvas(S.owner,2,{lv:0}):''}${ws.map(s=>faceCanvas(s.face,2)).join('')}${Array.from({length:Math.max(0,3-ws.length-(ob?1:0))},()=>'<span class="slot">+</span>').join('')}<span>${why?`<span class="warn">${why}</span>`:pl.shifts?`하루 ${Math.round(pl.shifts*8)}시간${nightOf(ws.length)?' 🌙':''}`:'쉬는 중'}${pl.dirty?' <span class="bad">청정실에서만 만들어요</span>':''}</span></div>
+    <div class="ctrl" ${open?'':'hidden'}>${sl('T',N[0],'temp',LV_T)+sl('P',N[1],'press',LV_P)+sl('C',N[2],cer||m.kind==='forge'?'fire':'cool',LV_T)}</div>
+    <div class="go2"><button class="btn pri" data-act="trial" data-id="${i}" ${j.prod&&S.molds[j.prod]&&canMake(m,j.prod)?'':'disabled'}>${ic('flask',18)} 시운전 ${won(TRIAL_COST)}</button>
+      <button class="btn" data-act="toggleCtl" data-id="${key}|${open?0:1}">${ic('gear',18)} ${open?'접기':'조절'}</button>
+      ${pl.ok?`<span class="est num">${tried(j)?`${ic('box',18)} ${ea(pl.units)} ${ms?`<span class="${pl.rate<.05?'good':pl.rate<.15?'warn':'bad'}">불량 ${pct(pl.rate)}</span>`:'<span class="mute">불량 ?</span>'}`:'<span class="mute">생산 ? · 불량 ?</span>'}</span>`:''}</div>
+    <div class="tools">${bestOf(j)&&!sameCond(bestOf(j),j)?`<button class="btn sm" data-act="useBest" data-id="m|${i}">${ic('star',16)} 최고 조건으로</button>`:''}${S.clean&&!m.clean&&!m.kind&&!m.mim&&cleanInj().length<cleanCap()?`<button class="btn sm" data-act="moveClean" data-id="${i}">청정실로 ${won(MOVE_COST)}</button>`:''}${m.clean&&!m.kind?`<button class="btn sm" data-act="moveOut" data-id="${i}">밖으로 ${won(MOVE_COST)}</button>`:''}${S.kiln&&!m.kind&&!m.mim&&!m.clean?`<button class="btn sm" data-act="mimUp" data-id="${i}">금속용으로 ${won(MIM_UP)}</button>`:''}${m.mim&&!m.clean?`<button class="btn sm" data-act="mimDown" data-id="${i}">보통용으로 ${won(MIM_UP*.3)}</button>`:''}<button class="btn sm" data-act="store" data-id="m|${i}">${ic('box',16)} 치우기</button></div>`;
   if(m.trial){const t=m.trial;const same=!!ms;
     h+=`<div class="trial" ${open?'':'hidden'}><div>${sampleCanvas(t.prod,t.mat,t.d,6)}</div><div>
       <div class="small mute">마지막 시험품 · ${PROD[t.prod].name} · ${MAT[t.mat].name}${same?'':' <span class="warn">(지금 조건과 달라요)</span>'}</div>${isBest(t)?'<div><span class="pill good">시운전으로 확인한 최고 조건</span></div>':''}
@@ -2568,11 +2697,11 @@ function guideHTML(n,i){const G=GUIDE[n];const st=G.s[i];const last=i===G.s.leng
   <div class="gd-dots">${G.s.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div></div>
   <div class="foot">${i?`<button class="btn" data-act="gStep" data-id="${n}|${i-1}">이전</button>`:''}${last?'':`<button class="btn" data-act="gEnd" data-id="${n}">건너뛰기</button>`}<button class="btn pri" data-act="${last?'gEnd':'gStep'}" data-id="${last?n:n+'|'+(i+1)}">${last?'시작!':'다음 ▶'}</button></div>`;}
 // 직접 눌러 보는 가이드: 진짜 버튼에 빛나는 테두리 + 아래 말풍선. 그 일을 하면 다음 단계로 넘어가요
-const TABKO={factory:'공장',orders:'주문',people:'직원 · 관상',books:'장부',map:'사업 지도'};
+const TABKO={factory:'공장',orders:'주문',people:'직원',books:'장부',map:'지도'};
 const TUT={
  0:[{info:1,t:'🏭 창업 축하해요! 중고 사출기 1대로 플라스틱 그릇을 찍어 팔아요. 첫 달을 같이 해 봐요.'},
   {tab:'factory',sub:'mold',sel:'[data-act="buyMold"][data-id="ttok"]',t:'🔩 떡 용기 금형을 맞춰요. 금형이 있어야 찍을 수 있어요.',ok:()=>!!S.molds.ttok},
-  {tab:'factory',sub:'mach',sel:'#m0p',t:'1호기 제품에서 떡 용기를 골라요.',ok:()=>S.machines[0].job.prod==='ttok'},
+  {tab:'factory',sub:'mach',sel:'#m0p',t:'제품 칸을 눌러 떡 용기를 골라요.',ok:()=>S.machines[0].job.prod==='ttok'},
   {tab:'factory',sub:'mach',sel:'[data-act="trial"][data-id="0"]',t:'🧪 시운전을 눌러요. 재료 · 온도를 바꿔 가며 불량이 적은 조합을 찾아요.',ok:()=>!!S.machines[0].trial},
   {tab:'orders',sel:'[data-act="accept"]',t:'📋 의뢰를 받아요. 손님 말 속에 맞는 재료 힌트가 있어요.',ok:()=>S.orders.length>0},
   {tab:'people',sub:'hire',sel:'[data-act="ad"][data-id="prod"]',t:'👀 생산직 구인 공고를 내요.',ok:()=>S.cands.length>0||S.staff.length>0},
@@ -2633,13 +2762,13 @@ function tutTick0(){let box=null,hl=[];try{box=document.getElementById('tutBox')
   if(mOpen&&modalKind!==st.modal){hide();return;}
   let sel=st.sel,t=st.t;
   if(st.modal&&!mOpen){sel='.cand';t='지원자 얼굴을 다시 눌러 면접해요.';}
-  else if(!st.modal&&st.tab&&S.tab!==st.tab){sel=`[data-act="tab"][data-id="${st.tab}"]`;t=`먼저 위의 "${TABKO[st.tab]}" 탭을 눌러요.`;}
+  else if(!st.modal&&st.tab&&S.tab!==st.tab){sel=`[data-act="tab"][data-id="${st.tab}"]`;t=`아래 "${TABKO[st.tab]}"을 눌러요.`;}
   else if(!st.modal&&st.sub&&subNow()!==st.sub){const nm=(subsFor(S.tab).find(x=>x[0]===st.sub)||[])[1]||'';sel=`[data-act="sub"][data-id="${st.sub}"]`;t=`"${nm}" 칸을 눌러요.`;}
   if(!box){box=document.createElement('div');box.id='tutBox';box.className='tut';document.body.appendChild(box);}
   box.hidden=false;
   box.innerHTML=`<div>👉 ${t}</div><div class="row" style="margin-top:6px;justify-content:space-between"><span class="small mute">${GUIDE[S.tut.n]?GUIDE[S.tut.n].t:''} · ${S.tut.i+1}/${L.length}</span><span class="row" style="gap:6px">${st.info?'<button class="btn sm pri" data-act="tutNext">알겠어요</button>':''}<button class="btn sm" data-act="tutEnd">그만 보기</button></span></div>`;
-  const el=sel&&document.querySelector(sel);
-  if(el){el.classList.add('tut-hl');const r=el.getBoundingClientRect&&el.getBoundingClientRect();if(r&&(r.top<150||r.bottom>window.innerHeight-170)&&el.scrollIntoView)el.scrollIntoView({block:'center'});}}
+  let el=sel&&document.querySelector(sel);if(el&&el.tagName==='SELECT')el=el.previousElementSibling;
+  if(el){el.classList.add('tut-hl');const r=el.getBoundingClientRect&&el.getBoundingClientRect();if(r&&!el.closest('.bottom,.top')&&(r.top<150||r.bottom>window.innerHeight-230)&&el.scrollIntoView)el.scrollIntoView({block:'center'});}}
 function openGuide(n,i){if(!GUIDE[n])return;CANV=[];openModal(guideHTML(n,i),'guide');}
 const hq=id=>`<button class="hq" data-act="help" data-id="${id}" aria-label="설명 보기">?</button>`;
 function helpHTML(){
@@ -3352,27 +3481,6 @@ const canHaggle=()=>S.staff.some(s=>s.role==='sales')||!!S.boss;
 function haggleLeft(){return S.staff.filter(s=>s.role==='sales').length+bossSales()-(S.haggled||0);}
 function haggleBtn(o){if(o.story||o.haggle||!canHaggle())return '';
   return `<button class="btn sm" data-act="haggle" data-id="${o.id}" ${haggleLeft()>0?'':'disabled'}>단가 올려 달라기</button>`;}
-function ordersHTML(){
-  let h=decHTML()+schedHTML()+fsec('govb',govHTML(),govSum())+(S.stageDone?fsec('rival',rivalHTML(),rivalSum()):'')+`<section class="sec"><h2>들어온 의뢰 ${canHaggle()?`<small>흥정 ${Math.max(0,haggleLeft())}번 남음</small>`:''}${hq('orders')}</h2>`;
-  if(!S.offers.length)h+='<p class="mute">이번 달 의뢰는 다 처리했어요.</p>';
-  h+='<div class="grid g2">'+S.offers.map(o=>{const P=PROD[o.prod];return `<div class="card">
-    <div class="row between"><h3>${esc(o.cust)}${o.exp?` <span class="pill acc">✈ 수출 · 환율 ${(S.fx||1).toFixed(2)}</span>`:''}${o.story?' <span class="pill acc">이야기</span>':''}${o.big?' <span class="pill acc">큰 건</span>':''}${o.br&&BR.find(t=>t.k===o.br)?` <span class="pill">${BR.find(t=>t.k===o.br).ico} ${BR.find(t=>t.k===o.br).n}</span>`:''}${o.def?' <span class="pill bad">불량 0.2%까지 · 보안</span>':o.auto?' <span class="pill bad">불량 0.3%까지</span>':o.pharma?' <span class="pill bad">불량 0.5%까지</span>':o.strict?' <span class="pill warn">품질 깐깐</span>':''}</h3><span class="small mute">${P.name}</span></div>
-    <div class="say">${faceCanvas(custFace(o.cust),3,{lv:0})}<p class="bub small">"${esc(o.hint)}"</p></div>
-    <div class="small num">${qn(o.qty,o.prod)} × ${o.price.toLocaleString()}원 = <b>${won(o.qty*o.price)}</b></div>${stockHTML(o.prod)}
-    <div class="small mute">기한 ${o.months}달 <span class="num">(한 교대 ${Math.max(1,Math.ceil(o.qty/P.cap))}달치)</span> · ${TERMS_KO[o.terms]}${P.film?(S.ext&&S.ext.length?'':' · <span class="warn">압출기 없음</span>'):(S.molds[o.prod]?'':' · <span class="warn">금형 없음</span>')+(P.clean&&!S.clean?' · <span class="warn">청정실 없음</span>':'')+(P.forge&&!S.forge?' · <span class="warn">단조 공장 없음</span>':'')}${o.keep?' · <span class="acc">기다려 줘요</span>':''}</div>
-    <div class="small bad">못 지키면 위약금 ${won(penOf(o,o.qty))}</div>
-    ${o.haggle?`<div class="small ${o.haggle>0?'good':'mute'}">${o.haggle>0?`판매 담당이 단가를 ${o.haggle}% 올려 놨어요`:'단가 올리기는 안 된대요'}</div>`:''}
-    <div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="accept" data-id="${o.id}">받기</button><button class="btn sm" data-act="decline" data-id="${o.id}">거절</button>${haggleBtn(o)}</div>
-  </div>`;}).join('')+'</div></section>';
-  h+=`<section class="sec"><h2>진행 중인 주문 ${hq('deliver')}</h2>`;
-  if(!S.orders.length)h+='<p class="mute">진행 중인 주문이 없어요.</p>';
-  h+='<div class="grid g2">'+S.orders.map(o=>{const P=PROD[o.prod];const f=o.delivered/o.qty;return `<div class="card">
-    <div class="row between"><h3>${esc(o.cust)}</h3><span class="small ${o.months<=1?'bad':'mute'}">남은 기한 ${o.months}달</span></div>
-    <div class="small">${P.name} <span class="num">${qn(o.delivered,o.prod)} / ${qn(o.qty,o.prod)}</span> · ${o.price.toLocaleString()}원 · ${TERMS_KO[o.terms]}</div>${stockHTML(o.prod)}
-    <div class="bar" style="margin-top:6px"><i style="width:${Math.round(f*100)}%"></i></div>
-    <div class="small mute" style="margin-top:4px">"${esc(o.hint)}"</div></div>`;}).join('')+'</div></section>';
-  return h+mordersHTML();
-}
 function mordersHTML(){if(!S.stage3Done)return '';let h=`<section class="sec"><h2>금형 의뢰 ${hq('shop')}</h2>`;
   const mo=S.moffers||[];
   h+=mo.length?'<div class="grid g2">'+mo.map(o=>`<div class="card"><div class="row between"><h3>${esc(o.cust)}${o.exp?` <span class="pill acc">✈ 수출 · 환율 ${(S.fx||1).toFixed(2)}</span>`:''}${o.story?' <span class="pill acc">이야기</span>':''}</h3><span class="small mute">${esc(o.what)}</span></div>
@@ -3393,10 +3501,10 @@ function mordersHTML(){if(!S.stage3Done)return '';let h=`<section class="sec"><h
 function peopleHTML(){
   const lv=curLv(),li=lvIdx(),nx=LV[li+1];const J=S.gwan.judged;const hits=J.filter(j=>j.hit).length;
   let h=`<section class="sec"><h2>우리 회사 사람들 <small>월급 합계 ${won(S.staff.reduce((a,s)=>a+s.salary,0))}</small>${S.staff.length?foldBtn('staff'):''}</h2>
-    <div class="row" style="margin-bottom:8px"><button class="btn sm" data-act="dinner" ${S.dinnerM===S.month||!S.staff.length?'disabled':''}>🍖 전체 회식 ${won(dinnerCost())}</button>${S.dinnerM===S.month?'<span class="small good">이번 달 회식 했어요</span>':''}</div><div class="grid g3">`;
+    <div class="row" style="margin-bottom:8px"><button class="btn sm" data-act="dinner" ${S.dinnerM===S.month||!S.staff.length?'disabled':''}>🍖 전체 회식 ${won(dinnerCost())}</button>${S.dinnerM===S.month?'<span class="small good">이번 달 회식 했어요</span>':''}</div><div class="pgrid">`;
   h+=`<div class="card person">${faceCanvas(S.owner,3,{lv:0})}<div><h3>사장님 (나)</h3><div class="small mute">${S.boss?'경영: 영업 · 인사 관리':'1호기 · 판매 · 구매 · 경리 · 청소'}</div><div class="small mute">월급 없음</div>
     ${S.stageDone?`<button class="btn sm ${S.boss?'':'pri'}" data-act="bossMode" style="margin-top:6px">${S.boss?'다시 1호기 돌리기':'기계에서 손 떼고 경영하기'}</button>`:''}</div></div>`;
-  if(isOpen('staff'))S.staff.forEach(s=>{const conf=S.ui.fireConfirm===s.id;
+  if(isOpen('staff'))S.staff.forEach(s=>{const conf=S.ui.fireConfirm===s.id;h+=pcTile(s);if(S.ui.pid!==s.id)return;
     h+=`<div class="card person">${faceCanvas(s.face,3)}<div style="min-width:0"><h3>${esc(s.name)} <span class="small mute">${s.age}세</span></h3>
     <div class="small">${s.role==='rnd'&&s.rk?`<b class="acc">${RK_KO[s.rk]}</b>`:ROLE[s.role].ko}${s.brk&&BR.find(t=>t.k===s.brk)?` <span class="pill acc">📍 ${BR.find(t=>t.k===s.brk).n}장</span>`:''}${s.ctr?' <span class="pill">계약직 · '+(s.ctr-S.month)+'달 남음</span>':''} · ${won(s.salary)} · ${S.month-s.hiredMonth}달째${s.away?` · <span class="warn">🏖 ${s.awayWhy}</span>`:''}</div>
     <div class="small">${satFace(s.sat==null?60:s.sat)} 만족 <b class="num">${Math.round(s.sat==null?60:s.sat)}</b> ${(s.ev||[]).concat(s.why||[]).slice(0,3).map(w=>`<span class="${w[0]>0?'good':'bad'}">${w[0]>0?'+':'−'} ${w[1]}</span>`).join(' · ')}</div>
@@ -3406,14 +3514,14 @@ function peopleHTML(){
     <div class="row" style="margin-top:6px;gap:4px">${rkOk(s)?`<button class="btn sm pri" data-act="rkUp" data-id="${s.id}">🎓 ${RK_KO[rkOk(s)]}로 올리기</button>`:''}${toAsmOk(s)?`<button class="btn sm" data-act="toAsm" data-id="${s.id}">🔧 조립공으로 옮기기</button>`:''}${s.role==='asm'&&s.wasProd?`<button class="btn sm" data-act="toProd" data-id="${s.id}">생산직으로 돌아가기</button>`:''}${foreOk(s)?`<button class="btn sm pri" data-act="promote" data-id="${s.id}">🧰 작업반장으로 올리기</button>`:''}${s.role==='fore'?`<button class="btn sm" data-act="demote" data-id="${s.id}">반장에서 내리기</button>`:''}${s.payM===S.month?'<span class="small mute">이번 달 월급 조정함</span>':`<button class="btn sm" data-act="payUp" data-id="${s.id}">월급 +10%</button><button class="btn sm" data-act="payDown" data-id="${s.id}">−10%</button>`}${conf?`<button class="btn sm red" data-act="fireYes" data-id="${s.id}">해고 (예고 수당 ${won(s.salary)})</button><button class="btn sm" data-act="fireNo">취소</button>`:`<button class="btn sm" data-act="fire" data-id="${s.id}">해고</button>`}</div></div></div>`;});
   h+=`</div>${isOpen('staff')?'':staffSummary()}${hrRiskHTML()}${awayHTML()}</section>`;
   // 성과표
-  if(S.staff.length){h+=`<section class="sec"><h2>성과표 ${hq('perf')}${hasHR()?foldBtn('perf'):''}</h2>`;
+  if(S.staff.length&&hasHR()){h+=`<section class="sec"><h2>성과표 ${hq('perf')}${hasHR()?foldBtn('perf'):''}</h2>`;
     if(!hasHR())h+='<p class="small mute">인사 담당을 뽑으면 직원마다 성과 등급과 시세를 매겨 줘요. 누구 월급을 올리고 깎을지 보여요.</p>';
     else if(!isOpen('perf')){const g={};S.staff.forEach(s=>{const k=perfGrade(perfOf(s));g[k]=(g[k]||0)+1;});h+=`<p class="small" style="margin:0">${['A','B','C','D'].map(k=>`${k} ${g[k]||0}명`).join(' · ')}</p>`;}
     else h+=`<div class="card tbl"><table class="small"><tr><th>이름</th><th>직무</th><th>성과</th><th class="r">월급</th><th class="r">시세</th><th>만족</th><th>이번 달 한 일</th></tr>${S.staff.slice().sort((a,b)=>(perfOf(b)??-1)-(perfOf(a)??-1)).map(s=>`<tr><td>${esc(s.name)}</td><td>${ROLE[s.role].ko}</td><td><b class="${perfOf(s)>=75?'good':perfOf(s)<45?'bad':''}">${perfGrade(perfOf(s))}</b></td><td class="r num">${won(s.salary)}</td><td class="r num">${won(fairPay(s))}</td><td>${satFace(s.sat==null?60:s.sat)} ${Math.round(s.sat==null?60:s.sat)}</td><td class="mute">${s.out||''}</td></tr>`).join('')}</table></div>`;
     h+='</section>';}
   // 구인
-  h+=`<section class="sec"><h2>구인 · 면접 <small>공고 ${won(AD_COST)} · ${adSize()}명씩 · 이번 달 ${adLeft()}번 남음${hasHR()?' (인사 담당 덕분)':''}</small>${hq('hire')}</h2>
-    <div class="row">${Object.keys(ROLE).filter(r=>r!=='ceo'&&(r!=='buy'||S.stageDone)&&(r!=='tool'||S.stage3Done)&&(r!=='rnd'||S.lab)&&(r!=='hr'||S.stageDone)&&(r!=='safe'||S.stageDone)&&(r!=='sec'||S.stage5Done)&&(r!=='acct'||S.stageDone)&&(r!=='cfo'||sizeLv()>=2)&&(r!=='asm'||S.stage7Done)&&r!=='fore').map(r=>`<button class="btn sm" data-act="ad" data-id="${r}" ${adLeft()<=0?'disabled':''}>${ROLE[r].ko} 구함</button>`).join('')}</div>
+  h+=`<section class="sec"><h2>구인 · 면접 <span class="pill">공고 ${won(AD_COST)}</span><span class="pill">${adLeft()}번 남음</span>${hq('hire')}</h2>
+    <div class="adg">${Object.keys(ROLE).filter(r=>r!=='ceo'&&(r!=='buy'||S.stageDone)&&(r!=='tool'||S.stage3Done)&&(r!=='rnd'||S.lab)&&(r!=='hr'||S.stageDone)&&(r!=='safe'||S.stageDone)&&(r!=='sec'||S.stage5Done)&&(r!=='acct'||S.stageDone)&&(r!=='cfo'||sizeLv()>=2)&&(r!=='asm'||S.stage7Done)&&r!=='fore').map(r=>`<button class="btn sm" data-act="ad" data-id="${r}" ${adLeft()<=0?'disabled':''}>${ic(ROLEI[r]||'man',30)}${ROLE[r].ko}</button>`).join('')}</div>
     ${S.kaizen>0.001?`<div class="small">품질 개선 <span class="good">생산 +${(S.kaizen*100).toFixed(1)}%</span></div>`:''}`;
   if(S.cands.length)h+=`<div class="cands">${S.cands.map(c=>`<button class="cand" data-act="interview" data-id="${c.id}">${faceCanvas(c.face,3)}<span>${esc(c.name)}</span><span class="small mute">${ROLE[c.role].ko}${c.verdict?' · '+VKO[c.verdict]:''}</span></button>`).join('')}</div>`;
   h+='</section>';
@@ -3472,10 +3580,9 @@ function booksHTML(){
   if(L){const rows=[['매출 (납품한 만큼)',L.rev,1],['팔린 제품의 재료비',-L.cogs],['불량으로 버린 재료',-L.scrap],['전기료',-L.power],['월급',-L.wage],['잔업 · 밤 근무 수당',-(L.otpay||0)],['창고 월세',-L.rent],
       ['감가상각 (기계·금형 값을 나눠서 비용 처리)',-L.dep],['대출 이자 · 할부 이자',-L.interest],['시운전 비용',-L.test],['구인 광고비',-L.ad],
       ['4대 보험 · 퇴직금 · 사무 관리직 · 의무 비용',-(L.ovh||0)],['정비 · 수리비 · 설비 보험',-L.maint-L.repair],['위약금',-L.penalty],['떼인 외상값 (거래처 부도)',-(L.baddebt||0)],['법인세',-(L.tax||0)],['도난 · 횡령 손실',-L.theft],['연구비 (우리 몫)',-(L.resc||0)],['기타',-L.misc],['떨이로 판 돈',L.dumpRev||0],['🔨 경매 낙찰',L.auction||0],['사업 판 이익 (판 값 − 장부값)',L.gain||0],['자회사 배당',L.subInc||0],['해외 법인 이익',L.brInc||0],['정부 지원금',L.grant||0],['특허료',L.royalty||0],['상표 사용료 (자회사)',L.brand||0],['환급 · 고철 판 돈',L.refund||0],['장비 판 손실 (판 값 − 장부값)',L.equip||0],['투자 수익 (오르내림 포함)',L.invest||0],['떨이 · 폐기한 재고의 재료비',-(L.writeOff||0)],['폐기물 처리비',-(L.disposal||0)]].filter(r=>r[1]!==0||r[2]);
-    h+=`<div class="card tbl"><table>${rows.map(r=>`<tr><td>${r[0]}</td><td class="r num ${r[1]<0?'bad':''}">${won(r[1])}</td></tr>`).join('')}
+    h+=`<div class="card"><div class="hero2"><b class="num ${L.profit>=0?'good':'bad'}">${won(L.profit)}</b><span class="small">통장 <span class="num ${L.cashEnd-L.cashStart>=0?'good':'bad'}">${won(L.cashEnd-L.cashStart)}</span></span></div>${plBars(rows)}<details class="fold"><summary>전부 보기</summary><table>${rows.map(r=>`<tr><td>${r[0]}</td><td class="r num ${r[1]<0?'bad':''}">${won(r[1])}</td></tr>`).join('')}
       <tr><td><b>이번 달 이익</b></td><td class="r num"><b class="${L.profit>=0?'good':'bad'}">${won(L.profit)}</b></td></tr>
-      <tr><td class="mute">실제로 통장에서 바뀐 돈</td><td class="r num ${L.cashEnd-L.cashStart>=0?'good':'bad'}">${won(L.cashEnd-L.cashStart)}</td></tr></table>
-</div>`;}
+      <tr><td class="mute">실제로 통장에서 바뀐 돈</td><td class="r num ${L.cashEnd-L.cashStart>=0?'good':'bad'}">${won(L.cashEnd-L.cashStart)}</td></tr></table></details></div>`;}
   h+='</section>';
   // 차트
   const LL=S.ledger.slice(-12);
@@ -3491,7 +3598,7 @@ function booksHTML(){
   const mach=S.machines.concat(S.ext||[],S.clean?[S.clean]:[],S.cnc||[],S.shop?[S.shop]:[],S.forge?[S.forge]:[],S.lab?[S.lab]:[],S.secZone?[S.secZone]:[],S.kiln?[S.kiln]:[],S.asm?[S.asm]:[],S.arm?[S.arm]:[],aiAssets(),(S.stored||[]).map(x=>x.m)).reduce((a,m)=>a+m.book,0);const molds=Object.values(S.molds).reduce((a,m)=>a+m.book,0)+Object.keys(S.wip||{}).filter(k=>k[0]!=='o').reduce((a,k)=>a+S.wip[k].spent,0);
   const subsV=(S.subs||[]).reduce((a,x)=>a+x.book+(x.owed||0),0);
   const assets=S.cash+recv+invV+mach+molds+subsV+portV()+S.deposit;const pay=payNow();const inst=instNow();const equity=worth().equity;
-  h+=`<section class="sec"><h2>지금 회사 재산 <small>재무상태표</small>${hq('bs')}</h2><div class="grid g2">
+  h+=`<section class="sec"><h2>지금 회사 재산 ${hq('bs')}</h2><div class="card"><div class="hero2"><b class="num ${equity<0?'bad':'good'}">${won(equity)}</b><span class="small">내 몫</span></div><p style="margin:8px 0 4px">가진 것 <span class="num">${won(assets)}</span></p>${stackHTML([['현금',S.cash],['받을 돈',recv],['재고',invV],['기계 · 금형',mach+molds],['그 밖',subsV+portV()+S.deposit]])}<p style="margin:12px 0 4px">갚을 것</p>${S.loan+pay+inst+(S.pLoan||0)+(S.ceoLoan||0)?stackHTML([['은행 빚',S.loan,'#d9694f'],['원료 외상',pay,'#e09a5a'],['할부',inst,'#a87ab0'],['정책 대출',S.pLoan||0,'#7a86b8'],['가수금',S.ceoLoan||0,'#8b9aa8']]):'<span class="good">없음</span>'}</div><details class="fold"><summary>표로 보기</summary><div class="grid g2">
     <div class="card tbl"><table><tr><th>가진 것 (자산)</th><th class="r"></th></tr>
       <tr><td>현금</td><td class="r num">${won(S.cash)}</td></tr>
       <tr><td>받을 돈 (외상)</td><td class="r num">${won(recv)}</td></tr>
@@ -3506,7 +3613,7 @@ ${S.pLoan?`<tr><td>정책자금 대출</td><td class="r num">${won(S.pLoan)}</td
       <tr><td>내 몫 (자본)</td><td class="r num ${equity<0?'bad':equity<capital()?'warn':'good'}">${won(equity)}</td></tr><tr><td class="small mute">자본금 (처음 넣은 돈 + 증자)</td><td class="r num small mute">${won(capital())}</td></tr>${equity>=0&&equity<capital()?'<tr><td colspan="2" class="warn small">일부 자본잠식: 내 몫이 자본금보다 적어요. 정부 지원사업 · 큰 거래에서 빠져요.</td></tr>':''}${S.impair?`<tr><td colspan="2" class="bad small">자본잠식 ${S.impair}/3달째 · 석 달 이어지면 은행이 돈을 회수해요</td></tr>`:''}
 </table>
       ${S.recv.length?`<p class="small mute" style="margin:8px 0 0">들어올 돈: ${S.recv.map(r=>`${dateKo(r.due)} ${won(r.amount)}`).join(', ')}</p>`:''}</div>
-  </div></section>`;
+  </div></details></section>`;
   h+=investHTML();
   h+=ipoHTML();
   // 은행
@@ -3587,11 +3694,8 @@ function mapHTML(){
     <div class="card"><div class="row between small"><span>경매 매출</span><span class="num">${won(ar)} / ${won(GOAL11_REV)}</span></div><div class="bar"><i style="width:${a*100}%"></i></div></div>
     <div class="card"><div class="row between small"><span>인지도</span><span class="num">★${fameLv()} / ★5</span></div><div class="bar"><i style="width:${b*100}%"></i></div></div>
   </div></section>`;}
-  h+=`<section class="sec"><h2>사업 지도 <small>단계마다 기술 하나를 손에 넣고, 그 기술 때문에 다음 손님이 찾아와요</small></h2><div class="map">`;
-  let no=0;MAP.forEach((n,i)=>{const done=(i===0&&S.stageDone)||(i===1&&S.stage2Done)||(i===2&&S.stage3Done)||(i===3&&S.stage4Done)||(i===4&&S.stage5Done)||(i===5&&S.stage6Done)||(i===6&&S.stage7Done)||(i===7&&S.stage8Done)||(i===8&&S.stage9Done)||(i===9&&S.stage10Done)||(i===10&&S.stage11Done);const ci=st;const cur=i===ci||done;if(!n.side)no++;
-    h+=`<div class="node ${cur?'now':'lock'} ${n.side?'side':''}"><div class="no">${n.side?'곁':no}</div><div><h3>${n.n} ${done?'<span class="pill good">완료</span>':i===ci?'<span class="pill acc">지금</span>':'<span class="pill mute">잠김</span>'}</h3>
-    <div class="small">${n.d}</div><div class="small mute">얻는 기술: ${n.tech}</div></div></div>`;});
-  return h+'</div></section>'+bizHTML()+hqHTML()+brHTML()+genHTML()+acqHTML()+luxHTML();
+  h+=roadHTML(st);
+  return h+bizHTML()+hqHTML()+brHTML()+genHTML()+acqHTML()+luxHTML();
 }
 
 /* ───────── 창 ───────── */
@@ -3608,14 +3712,14 @@ function interviewHTML(c){
     <p class="bub" id="ivSay">"${esc(c.line)}"</p></div><div style="min-width:0">
     <dl class="facts"><div><dt>지원 직무</dt><dd>${ROLE[c.role].ko}</dd></div><div><dt>나이</dt><dd>${c.age}세</dd></div><div><dt>경력</dt><dd>${c.career?c.career+'년':'신입'}</dd></div><div><dt>바라는 월급</dt><dd class="num">${won(c.salary)}</dd></div></dl>
     ${secPre(c)?`<p class="small" style="margin:8px 0 0">🛡 신원 조회: ${c.chk==='bad'?'<b class="bad">횡령 전과가 나왔어요!</b>':'<span class="good">전과 없음</span> <span class="mute">(열에 둘은 못 잡아요)</span>'}</p>`:''}
-    <h3 style="margin-top:12px">관상 보기 <span class="small mute">부위를 눌러서 비법서를 펼쳐요</span></h3>
+    <h3 style="margin-top:12px">관상 보기</h3>
     <div class="feats" style="margin-top:6px">${FEATS.map(f=>{const lock=f.lv&&li<f.lv;return `<button class="feat ${read.includes(f.k)?'on':''} ${lock?'lock':''}" data-act="${lock?'':'read'}" data-id="${f.k}" ${lock?'disabled':''}>${f.ko}${lock?` (${f.lv+1}단계)`:''}</button>`;}).join('')}</div>
     <div class="reads">${read.map(k=>{const f=FEATS.find(x=>x.k===k);const s=c.face.signs[k];
       return `<div class="${s==='good'?'g':s==='bad'?'b':''}"><b>${f.ko}</b>: ${f.look[s]}<br><span class="mute">비법서: ${f.book[s]}</span></div>`;}).join('')}</div>
   </div>
-  <h3 style="margin-top:14px">관상가의 판정</h3>
+  <h3 style="margin-top:14px">판정 <span class="pill">적중률 ${curLv().acc}%</span></h3>
   <div class="verd" style="margin-top:6px">${['talent','normal','villain'].map(v=>`<button class="btn ${c.verdict===v?'on':''}" data-act="verdict" data-id="${v}">${VKO[v]}<br><span class="small">${VDESC[v]}</span></button>`).join('')}</div>
-  <p class="small mute">관상이 맞을 확률은 지금 ${curLv().acc}%예요. 판정은 나중에 정체가 드러날 때 채점돼요.</p>
+  
   <div class="foot ivfoot">
     <button class="btn" data-act="hire" data-id="-10" ${c.verdict?'':'disabled'}>깎아서 뽑기<b>${won(c.salary*.9)}</b></button>
     <button class="btn pri" data-act="hire" data-id="0" ${c.verdict?'':'disabled'}>뽑기<b>${won(c.salary)}</b></button>
@@ -3627,6 +3731,117 @@ function interviewHTML(c){
 let ivId=null;
 function openInterview(id){ivId=id;const c=S.cands.find(x=>x.id===id);if(!c)return;CANV=[];openModal(interviewHTML(c),'iv');ivSay(c);}
 
+
+/* ───── v106: 도트 아이콘과 글자 대신 그림으로 보여 주는 화면 ───── */
+const ICK={k:'#0f1318',y:'#f2b631',Y:'#ffe08a',o:'#b87a14',w:'#f6f0e0',g:'#a9b8c6',G:'#62717f',r:'#ec6b5e',R:'#a63c32',b:'#7cc0ee',B:'#356c94',n:'#6cc58a',N:'#2f7d4c',s:'#f2c9a0',p:'#c08c50',P:'#6a4826'};
+// 색글자 + 가로,세로,너비,높이 (16칸)
+const ICD={
+coin:'k4,1,8,14 k2,3,12,10 k1,5,14,6 y4,2,8,12 y3,3,10,10 y2,5,12,6 Y5,3,3,2 Y4,4,2,4 o7,5,2,6',
+star:'k6,0,4,6 k0,5,16,5 k2,8,12,4 k2,11,5,5 k9,11,5,5 y7,1,2,5 y1,6,14,2 y3,8,10,3 y3,10,3,4 y10,10,3,4 Y7,2,1,5',
+gear:'k6,0,4,16 k0,6,16,4 k2,2,12,12 g7,1,2,14 g1,7,14,2 g3,3,10,10 k6,6,4,4',
+cup:'k3,1,10,8 k1,2,14,5 k6,9,4,4 k4,12,8,4 y4,2,8,6 y2,3,1,3 y13,3,1,3 y7,8,2,4 o5,13,6,2 Y5,3,2,3',
+book:'k1,2,14,12 w2,3,5,9 w9,3,5,9 B7,3,2,10 g3,5,3,1 g3,7,3,1 g10,5,3,1 g10,7,3,1',
+factory:'k0,7,16,8 k1,0,5,8 k6,4,5,4 k11,4,5,4 G2,1,3,7 y1,8,14,6 y7,5,3,3 y12,5,3,3 o1,8,14,1 b3,10,2,2 b7,10,2,2 b11,10,2,2',
+clip:'k2,1,12,15 p3,2,10,13 w4,4,8,10 k5,0,6,4 g6,1,4,2 G5,6,6,1 G5,8,6,1 G5,10,4,1',
+man:'k4,0,8,9 s5,3,6,5 P5,1,6,2 k6,5,1,1 k9,5,1,1 k2,9,12,7 b3,10,10,6 w7,10,2,3',
+ledger:'k2,1,12,14 N3,2,10,12 n5,2,8,12 w6,4,5,3 k3,2,1,12 y6,9,5,2',
+map:'k0,2,16,12 n1,3,4,10 N5,3,5,10 n10,3,5,10 y3,10,2,2 y6,8,2,2 r10,4,4,3 r11,7,2,2',
+box:'k1,3,14,12 p2,4,12,10 y2,4,12,2 o7,4,2,10 w10,10,3,2',
+clock:'k4,1,8,14 k2,3,12,10 k1,5,14,6 w4,3,8,10 w3,4,10,8 w2,6,12,4 k7,4,2,5 k7,8,4,2',
+warn:'k6,1,4,3 k4,4,8,4 k2,8,12,4 k0,11,16,4 r7,2,2,3 r5,5,6,4 r3,9,10,3 r1,12,14,2 w7,5,2,4 w7,11,2,2',
+lock:'k4,1,8,7 g5,2,6,5 k7,4,2,3 k2,7,12,9 y3,8,10,7 k7,10,2,3',
+wrench:'k1,1,6,6 g2,2,4,4 k3,0,2,3 k5,5,4,4 g6,6,2,2 k7,7,4,4 g7,7,3,3 k9,9,6,6 g9,9,2,2 g10,10,4,4',
+mold:'k1,1,14,6 k1,9,14,6 g2,2,12,4 g2,10,12,4 k5,5,6,5 y6,6,4,4',
+mach:'k0,9,16,6 G1,10,14,4 k1,2,5,8 y2,3,3,6 k6,5,9,4 o6,6,8,2 k11,1,4,5 g12,2,2,3',
+roll:'k2,2,12,12 b3,3,10,10 w3,3,3,10 k6,6,4,4 G7,7,2,2',
+clean:'k5,0,7,4 w6,1,5,2 k3,3,10,13 b4,4,8,11 w5,5,2,7 k13,1,2,1 k13,3,2,1',
+fire:'k6,0,4,3 k4,3,8,4 k2,6,12,10 r3,7,10,8 r6,2,3,5 r5,4,6,4 y5,9,6,6 w7,12,2,3',
+kiln:'k1,3,14,12 R2,4,12,10 k4,7,8,7 y5,8,6,6 r6,8,4,2 k10,0,4,4 P11,1,2,3',
+truck:'k0,3,10,9 b1,4,8,7 k9,5,7,7 y10,6,5,5 w12,6,3,2 k2,10,4,5 g3,11,2,3 k10,10,4,5 g11,11,2,3',
+chip:'k2,2,12,12 N3,3,10,10 k5,5,6,6 g6,6,4,4 y0,4,2,1 y0,7,2,1 y0,10,2,1 y14,4,2,1 y14,7,2,1 y14,10,2,1',
+flask:'k5,0,6,2 k6,1,4,6 w7,2,2,5 k4,6,8,3 k2,9,12,6 b5,7,6,3 b3,10,10,4 w5,10,2,2',
+shield:'k2,1,12,8 k3,9,10,3 k5,12,6,2 k7,14,2,1 B3,2,10,7 B4,9,8,2 B6,11,4,2 b3,2,5,7 w7,4,2,5 w5,5,6,2',
+eye:'k1,5,14,6 k3,3,10,10 w2,6,12,4 w4,4,8,8 B6,5,4,6 k7,7,2,2',
+bank:'k0,4,16,3 k3,1,10,4 w4,2,8,3 w1,5,14,1 k2,7,3,7 k7,7,3,7 k12,7,3,7 g3,7,1,7 g8,7,1,7 g13,7,1,7 k0,13,16,3 g1,14,14,1',
+chart:'k0,1,3,15 k0,13,16,3 g1,2,1,12 g1,14,14,1 k4,8,4,5 k8,5,4,8 k12,2,4,11 r5,9,2,4 y9,6,2,7 n13,3,2,10',
+check:'k11,1,5,5 k8,4,5,5 k5,7,5,6 k0,6,5,5 k2,8,6,6 n12,2,3,3 n9,5,3,3 n6,8,3,3 n1,7,3,3 n3,9,4,4',
+x:'k1,1,5,5 k10,1,5,5 k4,4,8,8 k1,10,5,5 k10,10,5,5 r2,2,3,3 r11,2,3,3 r5,5,6,6 r2,11,3,3 r11,11,3,3',
+temp:'k6,0,4,10 k4,8,8,8 w7,1,2,8 r7,5,2,5 r5,9,6,6 w6,10,1,2',
+press:'k5,0,6,8 k2,6,12,3 k4,9,8,2 k6,11,4,1 k1,13,14,3 y6,1,4,7 y4,7,8,1 y6,8,4,2 g2,14,12,1',
+cool:'b7,0,2,16 b0,7,16,2 b3,3,2,2 b11,3,2,2 b3,11,2,2 b11,11,2,2 b5,5,6,6 w6,6,4,4 b7,7,2,2',
+flag:'k2,0,3,16 g3,1,1,14 k4,1,11,9 r5,2,9,7 w7,4,4,3',
+vase:'k5,0,6,3 k4,3,8,2 k2,5,12,8 k4,13,8,3 w6,1,4,3 w3,6,10,6 w5,12,6,3 b5,7,6,2',
+heart:'k2,2,5,2 k9,2,5,2 k1,3,14,6 k2,9,12,2 k4,11,8,2 k6,13,4,2 r3,3,4,6 r9,3,4,6 r2,4,12,4 r3,8,10,2 r5,10,6,2 r7,12,2,2 w4,4,2,2'};
+const ICM={};
+function ic(k,s){let u=ICM[k];if(!u&&ICD[k]){const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');ICD[k].split(' ').forEach(r=>{const[a,b,w,h]=r.slice(1).split(',').map(Number);x.fillStyle=ICK[r[0]];x.fillRect(a,b,w,h);});u=ICM[k]=c.toDataURL();}
+  s=s||16;return `<img class="ic" src="${u||''}" width="${s}" height="${s}" alt="">`;}
+const SUBI={mach:'mach',ext:'roll',clean:'clean',mold:'mold',forge:'fire',kiln:'kiln',asm:'truck',ai:'chip',lab:'flask',def:'lock',stock:'box',staff:'man',hire:'clip',gwan:'eye',intern:'book',todo:'check',pl:'chart',bs:'coin',bank:'bank',inv:'star',crisis:'heart',req:'clip',run:'clock',boss:'cup',gov:'bank',rival:'flag',road:'map',biz:'box',co:'factory'};
+const ROLEI={prod:'mach',qc:'eye',sales:'clip',buy:'box',hr:'man',tool:'mold',rnd:'flask',safe:'shield',sec:'lock',acct:'ledger',cfo:'bank',asm:'truck'};
+const q=(i,t,c)=>`<span class="q ${c||''}">${ic(i,16)}${t}</span>`;
+const empty=(i,t)=>`<div class="empty">${ic(i,48)}${t}</div>`;
+const D0={dT:0,dP:0,dC:0,dS:0,dD:0,dH:0};
+const matOf=p=>PROD[p].film?'pp':PROD[p].cer?'alu':PROD[p].forge?'cs':PROD[p].mim?'ss':'pp';
+function prodArt(p,s,mat){return PROD[p].film?filmCanvas(p,mat||'pp',D0,s):sampleCanvas(p,mat||matOf(p),D0,s);}
+
+/* 고르는 칸: 글자 목록 대신 그림 창 */
+function pickArt(k,v,s){try{if(!v)return ic('clock',s*9);if(k==='prod')return prodArt(v,s);if(k==='mat')return `<i class="sw" style="background:${MAT[v].px}"></i>`;if(k==='steel')return `<i class="sw" style="background:${STEEL[v].px}"></i>`;return moldCanvas('mild',D0,s);}catch(e){return ic('box',s*9);}}
+const optName=o=>o?o.textContent.replace(/\s*\(이번 달 안 만들어요\)|—/g,'').trim():'';
+function pickify(el){el.querySelectorAll('select').forEach(s=>{if(!s.id||s.previousElementSibling&&s.previousElementSibling.classList.contains('pickb'))return;const o=s.options[s.selectedIndex],b=document.createElement('button');
+  b.type='button';b.className='pickb'+(!s.value&&s.dataset.k==='prod'&&s.options.length>1?' none':'');b.dataset.act='pickOpen';b.dataset.id=s.id;const lb=el.querySelector(`label[for="${s.id}"]`);b.setAttribute('aria-label',(lb?lb.textContent+': ':'')+optName(o));
+  b.innerHTML=`<span class="art">${pickArt(s.dataset.k,s.value,2)}</span><span>${!s.value&&s.dataset.k==='prod'?(s.options.length>1?'제품 고르기':'금형 없음'):esc(optName(o))}</span>`;s.hidden=true;s.before(b);});}
+let pickId=null;
+function openPick(id){const s=document.getElementById(id);if(!s)return;pickId=id;const k=s.dataset.k;
+  openModal(`<h2>${{prod:'무엇을 만들까요?',mat:'무슨 재료로?',steel:'무슨 강철로?'}[k]||'무엇을 깎을까요?'}</h2><div class="pgr">${[...s.options].map(o=>{const v=o.value,pr=v&&(k==='mat'?MAT[v]:k==='steel'?STEEL[v]:0),no=/\(([^)]*(필요|에서만)[^)]*)\)/.exec(o.textContent);
+    return `<button class="ptile ${s.value===v?'on':''}" data-act="pickOpt" data-id="${esc(v)}" ${o.disabled?'disabled':''}>${pickArt(k,v,4)}<span>${esc(no?o.textContent.replace(no[0],''):optName(o))}</span>${no?`<small>${esc(no[1])}</small>`:pr&&pr.props?`<small>${pr.props.join('<br>')}</small>`:''}</button>`;}).join('')}</div><div class="foot"><button class="btn" data-act="closeH">닫기</button></div>`,'pick');}
+function choosePick(v){const s=document.getElementById(pickId);if(!s)return;s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}));closeModal();}
+modal.addEventListener('click',e=>{if(e.target===modal&&modalKind==='pick')closeModal();});
+
+/* 설명 문장은 숨기고 ⋯ 를 누르면 보여 줘요 */
+const MORE=new Set();
+const TALKY=t=>t.length>=10&&/(요|다|음)[.!)]*$/.test(t);
+function tidy(el){el.querySelectorAll('main>p.mute').forEach(m=>{if(TALKY(m.textContent.trim())&&!m.querySelector('button'))m.remove();});el.querySelectorAll('.sec').forEach(sec=>{const h=sec.querySelector('h2');if(!h)return;const hid=[];
+  sec.querySelectorAll('.mute,h2 small').forEach(m=>{if(m.closest('button,.bub,.trial,details,.tk2,.empty')||m.querySelector('button,select,canvas,.warn,.bad,.good,.num'))return;if(TALKY(m.textContent.trim())){m.classList.add('tiny');hid.push(m);const pv=m.previousSibling;if(pv&&pv.nodeType===3)pv.textContent=pv.textContent.replace(/\s*·\s*$/,' ');}});
+  if(!hid.length)return;
+  if(![...sec.children].some(c=>c!==h&&!c.classList.contains('tiny')&&(c.querySelector('button,canvas,table,img,.bar')||[...c.querySelectorAll('*')].concat(c).some(n=>!n.closest('.tiny')&&[...n.childNodes].some(t=>t.nodeType===3&&t.textContent.trim()))))){hid.forEach(m=>{if(!h.contains(m))m.classList.remove('tiny');});return;}
+  const key=S.tab+h.firstChild.textContent.trim(),b=document.createElement('button');b.className='hq';b.textContent='⋯';b.dataset.act='more';b.dataset.id=key;b.setAttribute('aria-label','설명 펼치기');h.appendChild(b);if(MORE.has(key))sec.classList.add('more');});}
+
+/* 의뢰 = 종이 주문서 */
+const payIn=t=>t?`${t}달 뒤 입금`:'바로 입금';
+function ticketHTML(o){const P=PROD[o.prod];const br=o.br&&BR.find(t=>t.k===o.br);
+  const need=P.film?(S.ext&&S.ext.length?'':'압출기'):[S.molds[o.prod]?'':'금형',P.clean&&!S.clean?'청정실':'',P.forge&&!S.forge?'단조 공장':''].filter(Boolean).join(' · ');
+  const tol=o.def?'불량 0.2%↓ · 보안':o.auto?'불량 0.3%↓':o.pharma?'불량 0.5%↓':o.strict?'품질 깐깐':'';
+  const have=Object.keys(MAT).map(m=>{const iv=S.inv[o.prod+'|'+m];return iv&&iv.n>0?`${MAT[m].name} ${qn(iv.n,o.prod)}`:'';}).filter(Boolean).join(' · ');
+  return `<div class="tk2"><div class="hd"><h3>${esc(o.cust)}</h3>${o.story?ic('star',18):''}${o.big?'<span class="pill">큰 건</span>':''}${o.exp?`<span class="pill">✈ 환율 ${(S.fx||1).toFixed(2)}</span>`:''}${br?`<span class="pill">${br.ico} ${br.n}</span>`:''}${tol?`<span class="pill bad">${tol}</span>`:''}</div>
+    <div class="say">${faceCanvas(custFace(o.cust),3,{lv:0})}<p class="bub">${esc(o.hint)}</p></div>
+    <div class="want">${prodArt(o.prod,4)}<div class="n num">${P.name} ${qn(o.qty,o.prod)}<b>${won(o.qty*o.price)}</b></div></div>
+    <div class="chs num">${q('clock',o.months+'달 안에')}${q('coin',payIn(o.terms))}${q('mach',`${Math.max(1,Math.ceil(o.qty/P.cap))}달치 일`)}${q('warn','못 지키면 −'+won(penOf(o,o.qty)),'bad')}${need?q('x',need+' 없음','bad'):''}${have?q('box','재고 '+have,'good'):''}${o.keep?q('heart','기다려 줘요','good'):''}${o.haggle?q('star',o.haggle>0?`단가 +${o.haggle}%`:'흥정 실패'):''}</div>
+    <div class="acts"><button class="btn pri" data-act="accept" data-id="${o.id}">받기</button><button class="btn" data-act="decline" data-id="${o.id}">거절</button>${haggleBtn(o).replace('btn sm','btn sm wide')}</div></div>`;}
+function reqHTML(){return `<section class="sec">${S.offers.length?`<h2>들어온 의뢰 ${canHaggle()?`<span class="pill">흥정 ${Math.max(0,haggleLeft())}번</span>`:''}${hq('orders')}</h2><div class="grid g2">${S.offers.map(ticketHTML).join('')}</div>`:`<h2>들어온 의뢰 ${hq('orders')}</h2>${empty('clip','새 의뢰 없음')}`}</section>`;}
+function runHTML(){return `<section class="sec"><h2>만드는 중 ${hq('deliver')}</h2>${S.orders.length?`<div class="grid g2">${S.orders.map(o=>{const f=o.delivered/o.qty;return `<div class="tk2"><div class="hd"><h3 style="flex:1">${esc(o.cust)}</h3>${q('clock',o.months+'달 남음',o.months<=1?'bad':'')}</div><div class="say">${prodArt(o.prod,4)}<p class="bub">${esc(o.hint)}</p></div><div class="bar"><i style="width:${Math.round(f*100)}%"></i></div>
+    <div class="chs num">${q('box',`${qn(o.delivered,o.prod)} / ${qn(o.qty,o.prod)}`)}${q('coin',`${won(o.qty*o.price)} · ${payIn(o.terms)}`)}</div>${stockHTML(o.prod)}</div>`;}).join('')}</div>`:empty('clock','만드는 주문 없음')}</section>`;}
+function ordersHTML(){const s=subNow();return decHTML()+(s==='run'?runHTML():s==='mold'?mordersHTML():s==='boss'?schedHTML():s==='gov'?fsec('govb',govHTML(),govSum()):s==='rival'?fsec('rival',rivalHTML(),rivalSum()):reqHTML());}
+
+/* 사람 카드 */
+function pcTile(s){const v=Math.round(s.sat==null?60:s.sat);return `<button class="pc ${S.ui.pid===s.id?'on':''} ${s.revealed?(s.type==='villain'?'v':s.type==='talent'?'t':''):''}" data-act="selP" data-id="${s.id}" aria-expanded="${S.ui.pid===s.id}">${faceCanvas(s.face,3)}<span>${esc(s.name)}</span><small>${s.role==='rnd'&&s.rk?RK_KO[s.rk]:ROLE[s.role].ko}</small><span class="mood" title="만족 ${v}"><i style="width:${v}%;background:${v>=70?'var(--good)':v>=40?'var(--accent)':'var(--bad)'}"></i></span>${s.away?'<span class="tag">🏖</span>':foreOk(s)||rkOk(s)?`<span class="tag">${ic('star',18)}</span>`:''}</button>`;}
+
+/* 지도 = 길 */
+const RIC=['box','roll','flask','mold','truck','shield','kiln','flag','shield','chip','vase'];
+function roadHTML(st){const fl=['stageDone','stage2Done','stage3Done','stage4Done','stage5Done','stage6Done','stage7Done','stage8Done','stage9Done','stage10Done','stage11Done'],L=MAP.filter(n=>!n.side),X=[24,50,76,50],H=104,pt=i=>[X[i%4],H*(i+.5)];
+  const at=S.ui.node!=null&&L[S.ui.node]?S.ui.node:Math.min(st,L.length-1),N=L[at],seg=(a,b)=>L.slice(a,b).map((n,i)=>pt(a+i).join(',')).join(' ');
+  return `<section class="sec"><h2>사업 지도</h2><div class="card row" style="flex-wrap:nowrap">${ic(RIC[at],40)}<div><h3>${at+1}. ${N.n}</h3><div class="small">${N.d}</div><div class="small acc">${ic('star',14)} ${N.tech}</div></div></div>
+    <div class="road" style="height:${H*L.length}px"><svg viewBox="0 0 100 ${H*L.length}" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke-width="10"><polyline points="${seg(0,L.length)}" stroke="#0f1318" vector-effect="non-scaling-stroke"/><polyline points="${seg(0,L.length)}" stroke="#3a4653" stroke-width="5" stroke-dasharray="10 8" vector-effect="non-scaling-stroke"/><polyline points="${seg(0,st+1)}" stroke="#f2b631" stroke-width="5" vector-effect="non-scaling-stroke"/></g></svg>
+    ${L.map((n,i)=>{const d=!!S[fl[i]],c=!d&&i===st,[x,y]=pt(i);return `<button class="rn ${d?'done':c?'cur':'lock'} ${at===i?'sel':''}" style="left:${x}%;top:${y}px" data-act="selN" data-id="${i}" aria-label="${i+1}단계 ${n.n}, ${d?'완료':c?'지금':'잠김'}"><i>${ic(d||c?RIC[i]:'lock',34)}</i><span>${n.n}</span></button>`;}).join('')}</div></section>`;}
+
+/* 장부 = 막대 */
+function plBars(rows){const R=rows.filter(r=>r[1]).map(r=>[r[0].replace(/\s*[(·].*$/,''),r[1]]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,7),mx=Math.max(1,...R.map(r=>Math.abs(r[1])));
+  return `<div class="money">${R.sort((a,b)=>(b[1]>0)-(a[1]>0)).map(r=>`<div><span>${r[0]}</span><span class="tr"><i style="width:${Math.max(2,Math.abs(r[1])/mx*100)}%;background:${r[1]>0?'var(--good)':'#d9694f'}"></i></span><span class="num ${r[1]>0?'good':''}">${won(r[1])}</span></div>`).join('')}</div>`;}
+function stackHTML(L){const C=['#f2b631','#7cc0ee','#c08c50','#8b9aa8','#6cc58a'],V=L.filter(x=>x[1]>0),t=V.reduce((a,x)=>a+x[1],0)||1;
+  return `<div class="stack">${V.map((x,i)=>`<i style="width:${x[1]/t*100}%;background:${x[2]||C[i%5]}"></i>`).join('')}</div><div class="lg num">${V.map((x,i)=>`<span><i style="background:${x[2]||C[i%5]}"></i>${x[0]} ${won(x[1])}</span>`).join('')}</div>`;}
+TUT&&Object.values(TUT).forEach(L=>L.forEach(t=>{if(t.tab==='orders'&&!t.sub)t.sub='req';}));
+
+
+/* 금형 = 그림 칸 */
+function moldTiles(){return `<div class="mt">${moldProds().map(p=>{const P=PROD[p],md=S.molds[p];return `<div class="ptile ${md?'':'no'}">${prodArt(p,3)}<span>${P.name}</span><small class="num">${P.price}원${P.semi?' · 반도체':P.clean?' · 청정':''}</small>${md?`<span class="${md.q==null||md.q>=80?'good':'bad'}">${ic('check',14)}${md.q!=null?' '+Math.round(md.q)+'점':''}${md.cav===2?' ×2':''}</span>${md.q!=null&&md.q<80?`<button class="btn sm" data-act="fixMold" data-id="${p}">고치기 ${won(fixCost(p))}</button>`:''}`:P.ownMold?'<small>직접 깎기</small>':`<button class="btn sm pri" data-act="buyMold" data-id="${p}">${won(moldCost(p))}</button>`}</div>`;}).join('')}</div>`;}
 /* ───────── 행동 ───────── */
 function act(a,id,el){if(busy())return;
   switch(a){
@@ -3781,7 +3996,7 @@ function act(a,id,el){if(busy())return;
   case 'secAudit':{if(S.secure||!secReady().ok)break;if(S.cash<AUDIT_COST){toast('현금이 모자라요.');break;}S.cash-=AUDIT_COST;S.cur.misc+=AUDIT_COST;
     S.secure=true;S.secAt=S.month;toast('보안 심사에 붙었어요! 이제 방산 의뢰가 들어와요.');render();break;}
   case 'fold':{const o=isOpen(id);S.ui.fold=S.ui.fold||{};S.ui.fold[id]=!o;render();break;}
-  case 'sub':{S.ui=S.ui||{};S.ui.subs=S.ui.subs||{};S.ui.subs[S.tab]=id;S.ui.fold=S.ui.fold||{};const F=S.ui.fold;if(id==='clean'){F.cleanO=true;F.cleanC=true;}if(id==='staff'){F.staff=true;F.perf=true;}if(id==='gwan')F.gwan=true;render();if(window.scrollTo)window.scrollTo(0,0);break;}
+  case 'sub':{S.ui=S.ui||{};S.ui.subs=S.ui.subs||{};S.ui.subs[S.tab]=id;S.ui.fold=S.ui.fold||{};const F=S.ui.fold;if(id==='clean'){F.cleanO=true;F.cleanC=true;}if(id==='staff'){F.staff=true;F.perf=true;}if(id==='gwan')F.gwan=true;if(id==='gov')F.govb=true;if(id==='rival')F.rival=true;render();if(window.scrollTo)window.scrollTo(0,0);break;}
   case 'jump':{S.ui.fold=S.ui.fold||{};S.ui.fold[id]=true;if(id==='clean')S.ui.fold[S.clean&&S.clean.closed?'cleanC':'cleanO']=true;render();const el=root.querySelector&&root.querySelector('#s-'+id);if(el&&el.getBoundingClientRect){const tp=document.querySelector&&document.querySelector('.top');window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-(tp?tp.offsetHeight:0)-8,behavior:'smooth'});}break;}
   case 'foldAll':{S.ui.fold=S.ui.fold||{};['mach','mold','stock','ext','shop','forge','lab','def','kiln','stored','cleanO','cleanC'].forEach(k=>S.ui.fold[k]=false);render();break;}
   case 'buyLab':{if(S.lab||!S.stage4Done)break;const cost=labCost();if(!payEquip('연구소',cost,id))break;S.lab={name:'연구소',cost,book:cost,prog:{},cur:null};toast('연구소를 차렸어요. 직원 탭에서 연구원을 뽑고 연구 과제를 골라요.');render();break;}
@@ -3992,7 +4207,14 @@ function act(a,id,el){if(busy())return;
   case 'next':{const n=certNag();if(n&&S.ui.certNag!==S.month){S.ui.certNag=S.month;toast(n+' 그래도 넘기려면 한 번 더 누르세요.');render();break;}endMonth();break;}
   case 'closeR':afterReport();break;
   case 'cfg':CANV=[];openModal(cfgHTML(),'help');break;
-  case 'goMach':{const [s,k]=id.split('|');if(subNow()!==s&&subsFor('factory').some(x=>x[0]===s))act('sub',s);const e=document.getElementById(k);if(e){e.scrollIntoView({block:'center',behavior:calm()?'auto':'smooth'});e.classList.add('flash-card');}break;}
+  case 'pickOpen':openPick(id);break;
+  case 'pickOpt':choosePick(id);break;
+  case 'more':if(MORE.has(id))MORE.delete(id);else MORE.add(id);render();break;
+  case 'selP':S.ui.pid=S.ui.pid===+id?null:+id;S.ui.fireConfirm=null;render();break;
+  case 'selN':S.ui.node=+id;render();break;
+  case 'toSub':{const [a1,b1]=id.split('|');S.tab=a1;act('sub',b1);break;}
+  case 'menu':CANV=[];openModal(`<h2>${esc(S.company)}</h2><div class="chs">${S.stageDone?q('factory',SIZE[sizeLv()].t):''}${q('box','납품 '+ea(S.totals.delivered))}${q('eye','관상 '+curLv().acc+'%')}${fameOn()?q('heart','팬 '+bigN(fans())):''}</div><div class="adg" style="margin-top:14px"><button class="btn" data-act="rank" data-id="fame">${ic('cup',34)}랭킹</button><button class="btn" data-act="help" data-id="start">${ic('book',34)}설명서</button><button class="btn" data-act="cfg">${ic('gear',34)}설정</button></div><div class="foot"><button class="btn pri" data-act="closeH">닫기</button></div>`,'menu');break;
+  case 'goMach':{const [s,k]=id.split('|');if(k.startsWith('mc-'))S.ui.mi=+k.slice(3);if(subNow()!==s&&subsFor('factory').some(x=>x[0]===s))act('sub',s);else render();sfx('click');const e=document.getElementById(k);if(e){e.scrollIntoView({block:'center',behavior:calm()?'auto':'smooth'});e.classList.add('flash-card');}break;}
   case 'gStep':{const [n,i]=id.split('|').map(Number);openGuide(n,i);break;}
   case 'gEnd':S.guideSeen=S.guideSeen||{};S.guideSeen[id]=true;save();closeModal();break;
   case 'guide':startTut(+id);modal.hidden=true;sheet.innerHTML='';modalKind=null;render();break;
@@ -4736,8 +4958,8 @@ function machineArt(c,M,q,t){const{x,y,kind}=q,on=q.run&&!q.dead,p=on?(t*.55+q.i
   const[a,b]=isoP(M,x+42,y+12);c.fillStyle='#22272d';c.fillRect(a,b-14,1,9);c.fillStyle=q.dead?'#ec6b5e':on?'#6cc58a':'#f08a3c';if(!on||Math.sin(t*4)>-.6)c.fillRect(a-1,b-17,3,3);}
 function sceneSize(M){const n=M.cells.length;M.nx=n<=4?2:n<=9?3:4;M.ny=Math.max(n<=1?1:2,Math.ceil(n/M.nx));M.RW=M.nx*CW+10;M.RD=M.ny*CD+20;M.ox=M.RD+4;M.oy=WALL+5;M.W=M.RW+M.RD+9;M.H=WALL+Math.ceil((M.RW+M.RD)/2)+12;
   M.cells.forEach((q,i)=>{q.i=i;q.x=7+i%M.nx*CW;q.y=3+Math.floor(i/M.nx)*CD;});return M;}
-function sceneModel(){const c=crew(),fb=onFloor();const sub=m=>m.kind==='forge'?'forge':m.kind==='cip'||m.mim&&!m.clean?'kiln':m.clean?'clean':'mach';
-  const cells=S.machines.map((m,i)=>{const pl=machinePlan(i,c),j=m.job;return{name:m.name,kind:m.kind||'inj',clean:!!m.clean,mim:!!m.mim,run:pl.ok,wear:m.wear,sub:sub(m),card:'mc-'+i,ws:c.per[i].slice(0,3).map(s=>pal(s.face)),boss:i===0&&fb,
+function sceneModel(){const c=crew(),fb=onFloor();const sel=subNow()==='mach'?selMach():-1;const sub=m=>m.kind==='forge'?'forge':m.kind==='cip'||m.mim&&!m.clean?'kiln':m.clean?'clean':'mach';
+  const cells=S.machines.map((m,i)=>{const pl=machinePlan(i,c),j=m.job;return{name:m.name,sel:i===sel,kind:m.kind||'inj',clean:!!m.clean,mim:!!m.mim,run:pl.ok,wear:m.wear,sub:sub(m),card:'mc-'+i,ws:c.per[i].slice(0,3).map(s=>pal(s.face)),boss:i===0&&fb,
       why:pl.ok?'':!j.prod?'제품 고르기':!S.molds[j.prod]?'금형 없음':pl.dirty||!canMake(m,j.prod)?'제품 바꾸기':'사람 없음'};})
     .concat((S.ext||[]).map((e,k)=>{const pl=extPlan(k,c);return{name:e.name,kind:'ext',run:pl.ok,wear:e.wear,sub:'ext',card:'ec-'+k,ws:(c.per[S.machines.length+k]||[]).slice(0,3).map(s=>pal(s.face)),why:pl.ok?'':!e.job.prod?'제품 고르기':'사람 없음'};}));
   const stock=Object.values(S.inv).reduce((a,v)=>a+(v.n||0),0);
@@ -4763,8 +4985,8 @@ function drawScene(c,M,t){if(!M.bg)M.bg=sceneBg(M);c.drawImage(M.bg,0,0);
     if(q.run&&!q.dead){const u=(t*.55+q.i*.37)%1;if(u>.6){const v=(u-.6)/.4,[a,b]=isoP(M,q.x+14,q.y+12),[a2,b2]=isoP(M,M.RW-14,ay);const o=Motion.poseAt('arcPath',v,{x:a2-a,y:b2-6-(b-8),height:16,ease:'linear'});c.fillStyle='#d9a863';c.fillRect(Math.round(a+o.x)-2,Math.round(b-8+o.y)-2,4,4);c.fillStyle='#8a6232';c.fillRect(Math.round(a+o.x)-2,Math.round(b-8+o.y)+1,4,1);}}});}
 let SCN=null,sceneAcc=0,FT=0;
 function sceneHTML(M,cap,hot){SCN=M;return `<div class="scene"><div class="in" style="width:min(100%,${Math.round(cap*M.W/M.H)}px)"><canvas id="fsc" width="${M.W}" height="${M.H}" role="img" aria-label="위에서 본 우리 공장. 기계 ${M.cells.length}대 중 ${M.cells.filter(q=>q.run).length}대가 돌아가요"></canvas>${hot?M.cells.map(q=>{const[a,b]=isoP(M,q.x+22,q.y+9);
-  return `<button class="hot" style="left:${(a/M.W*100).toFixed(1)}%;top:${((b-9)/M.H*100).toFixed(1)}%" data-act="goMach" data-id="${q.sub}|${q.card}" aria-label="${esc(q.name)} 보기${q.why?', '+q.why:''}">${q.why?`<span>${M.cells.length>4?"!":q.why}</span>`:''}</button>`;}).join(''):''}</div></div>`;}
-const factoryScene=()=>S.machines.length||(S.ext||[]).length?sceneHTML(sceneModel(),window.innerWidth>620?300:205,true):'';
+  return `<button class="hot ${q.sel?'sel':''}" style="left:${(a/M.W*100).toFixed(1)}%;top:${((b-9)/M.H*100).toFixed(1)}%" data-act="goMach" data-id="${q.sub}|${q.card}" aria-label="${esc(q.name)} 보기${q.why?', '+q.why:''}">${q.why?`<span>!</span>`:''}</button>`;}).join(''):''}</div></div>`;}
+const factoryScene=()=>S.machines.length||(S.ext||[]).length?sceneHTML(sceneModel(),window.innerWidth>620?320:250,true):'';
 const demoScene=()=>sceneHTML(sceneSize({cells:[{name:'1호기',kind:'inj',run:true,wear:0,ws:[],boss:true}],boss:{sk:SKINS[0][0],sh:'#3f6e8c',boss:true},bossOn:true,folk:[],boxes:4,season:0}),230);
 function paintScene(){const cv=document.getElementById('fsc');if(cv&&SCN&&cv.width===SCN.W){const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);drawScene(c,SCN,FT);}}
 
