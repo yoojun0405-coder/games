@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#191d22">
 <style>[hidden]{display:none!important}</style>
@@ -14,6 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="쫄보사장님">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </head>
+<meta charset="utf-8">
 <title>쫄보 사장님</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -255,12 +255,491 @@ input[type=text]{background:var(--panel2);border:2px solid #000;padding:7px 10px
   .bottomin{gap:8px;padding-block:8px}
   .bottomin .fc{font-size:12px}
 }
+
+/* ───── v105 화면 · 연출 ───── */
+.ib{flex:none;width:34px;height:32px;display:grid;place-items:center;padding:0;background:var(--panel2);border:2px solid #000;font-size:15px;line-height:1}
+.brand{align-items:center;width:100%}
+.brand .ttl{min-width:0;flex:1;display:grid}
+.brand .ttl .date{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;line-height:1.3}
+.topin{row-gap:8px}
+.stats{width:100%;margin:0;display:grid;grid-template-columns:1.5fr 1fr 1.2fr 1fr;gap:2px 12px;align-items:end}
+.stat.cash{position:relative}
+.stat.cash b{font-size:24px;line-height:1.05;white-space:nowrap}
+.delta{position:absolute;left:0;top:-4px;font-family:var(--f-title);font-size:16px;pointer-events:none;white-space:nowrap;text-shadow:1px 1px 0 #000,-1px 0 0 #000;animation:dl 1.5s ease-out forwards}
+@keyframes dl{0%{opacity:0;transform:translateY(8px)}15%,65%{opacity:1;transform:translateY(-4px)}100%{opacity:0;transform:translateY(-16px)}}
+.bottomin .fc{display:grid;gap:3px}
+.fcg{display:flex;gap:4px 18px;flex-wrap:wrap}
+.fcg div{display:grid;line-height:1.15}
+.fcg small{font-size:11px}
+.fcg b{font-family:var(--f-title);font-size:17px;white-space:nowrap}
+.btn.next{font-size:19px;padding:10px 16px;white-space:nowrap}
+
+/* 공장 장면 */
+.scene{position:relative;background:#11151a;border:2px solid #000;margin-bottom:16px;display:flex;justify-content:center;overflow:hidden}
+.scene .in{position:relative;flex:none}
+.scene canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.hot{position:absolute;width:56px;height:44px;transform:translate(-50%,-50%);background:none;border:0;padding:0;display:grid;place-items:start center}
+.hot span{background:var(--bad);color:#fff;font-size:12px;line-height:1;padding:4px 6px;border:2px solid #000;white-space:nowrap}
+.hot:hover span{filter:brightness(1.15)}
+.flash-card{animation:fcd 1.1s ease-out}
+@keyframes fcd{0%,45%{border-color:var(--accent);background:#3a3830}100%{border-color:var(--line)}}
+
+/* 한 달 장면 */
+.month{position:fixed;inset:0;z-index:80;background:#11151a;display:grid;place-content:center;justify-items:center;gap:14px;padding:16px;text-align:center;cursor:pointer;outline:0;overflow:hidden}
+.month canvas{image-rendering:pixelated;display:block;max-width:100%}
+.month h2{font-size:40px;line-height:1;color:var(--accent)}
+.month .days{width:min(320px,80vw);height:12px;background:var(--panel2);border:2px solid #000}
+.month .days i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,var(--accent) 0 8px,#1b1608 8px 16px)}
+.month .made{font-family:var(--f-title);font-size:22px;min-height:1.5em}
+
+/* 대화 */
+.talk{position:fixed;inset:0;z-index:70;background:rgba(5,7,9,.74);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:12px max(12px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));cursor:pointer;outline:0}
+.tkf{width:min(640px,100%);display:flex;justify-content:space-between;align-items:flex-end;padding:0 10px}
+.tkf canvas{width:min(168px,40vw);height:auto;image-rendering:pixelated;border:3px solid #000;border-bottom:0;transform-origin:50% 100%;transition:filter .15s,transform .15s;filter:brightness(.5)}
+.tkf canvas.on{filter:none;transform:scale(1.04)}
+.tkb{position:relative;width:min(640px,100%);background:var(--panel);border:3px solid #000;box-shadow:6px 6px 0 #000;padding:14px 16px;min-height:150px;display:flex;flex-direction:column;gap:8px}
+.tkb .nm{font-family:var(--f-title);font-size:18px;color:var(--accent)}
+.tkb .tx{font-size:17px;line-height:1.6;margin:0;flex:1}
+.tkb .ch{display:grid;gap:8px}
+.tkb .ch .btn{text-align:left;padding:10px 12px}
+.tkb .ft{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute)}
+.c.h{visibility:hidden}
+i.sk,i.wv{font-style:normal;white-space:nowrap;color:var(--accent)}
+i.sk .c,i.wv .c{display:inline-block}
+i.sk .c{animation:sk .16s steps(2) infinite}
+i.sk .c:nth-child(2n){animation-delay:-.07s;animation-direction:reverse}
+@keyframes sk{0%{transform:translate(1px,-1px)}50%{transform:translate(-1px,1px)}100%{transform:translate(1px,1px)}}
+i.wv .c{animation:wv 1s ease-in-out infinite}
+@keyframes wv{0%,100%{transform:translateY(3px)}50%{transform:translateY(-3px)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* 말풍선 */
+.say{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin:8px 0}
+.say canvas{border:2px solid #000}
+.bub{position:relative;margin:0;background:var(--fg);color:#1c1a16;padding:8px 12px;border:2px solid #000;min-width:0;line-height:1.45}
+.bub::before{content:"";position:absolute;left:-9px;top:50%;width:12px;height:12px;margin-top:-7px;background:inherit;border:solid #000;border-width:0 0 2px 2px;transform:rotate(45deg)}
+.guide .say{margin:6px 0}
+
+/* 면접 */
+.ivtop{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ivface{position:relative;border:3px solid #000;line-height:0}
+.stamp{display:inline-block;font-family:var(--f-title);line-height:1;border:4px solid currentColor;padding:6px 10px;transform:rotate(-12deg);background:rgba(20,16,12,.72)}
+.ivface .stamp{position:absolute;right:-22px;bottom:-8px;font-size:24px}
+.facts{display:grid;grid-template-columns:repeat(4,auto);gap:4px 14px;margin:12px 0 0;font-size:14px;justify-content:space-between}
+.facts dt{color:var(--mute);font-size:12px}.facts dd{margin:0}.facts div{min-width:0}
+.feat{min-height:36px}
+.ivfoot{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px!important}
+.ivfoot .btn{padding:7px 4px;min-width:0}
+.ivfoot .btn b{display:block;font-weight:400;font-size:13px;font-family:var(--f-body)}
+.ivfoot .w2{grid-column:span 3;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* 결산 */
+.rhero{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;background:#11151a;border:2px solid #000;padding:14px;margin:4px 0 12px}
+.rhero .pf{font-family:var(--f-title);font-size:clamp(30px,9vw,44px);line-height:1.05;white-space:nowrap}
+.rhero .stamp{font-size:28px}
+.rhero .sub{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 18px;font-size:14px;border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
+
+/* 첫 화면 */
+.intro .card{width:100%}
+.intro .scene{margin:-22px -22px 18px;border-width:0 0 3px;background:#11151a}
+.intro h1{font-size:clamp(44px,14vw,64px)}
+.intro .btn.big1{font-size:21px;padding:12px 18px;width:100%}
+.intro details{margin-top:14px}.intro summary{cursor:pointer;color:var(--mute);font-size:13px;padding:6px 0}
+.cfg{display:grid;gap:8px}.cfg .btn{display:flex;justify-content:space-between;padding:12px}
+@media (max-width:620px){
+  .stats{grid-template-columns:1.5fr .9fr 1.2fr 1fr;gap:2px 10px}
+  .stat.cash b{font-size:21px}
+  .ivtop{gap:14px}.facts{grid-template-columns:repeat(2,1fr)}
+  .btn.next{font-size:17px;padding:10px 12px}
+}
+main>.guide{margin-bottom:16px}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
 <div id="root"></div>
 <div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
 
+<script>
+/* Motion_Library: 게임용 모션 모음 (외부 라이브러리 없음, canvas와 HTML 요소 둘 다 가능)
+   사용법은 README.md, 눈으로 고르기는 미리보기.html */
+(function (root) {
+  'use strict';
+  const PI = Math.PI;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  /* ───────── 1. 이징: 0~1을 넣으면 0~1 근처 값이 나와요 ───────── */
+  const bounceOut = t => {
+    const n = 7.5625, d = 2.75;
+    if (t < 1 / d) return n * t * t;
+    if (t < 2 / d) return n * (t -= 1.5 / d) * t + .75;
+    if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + .9375;
+    return n * (t -= 2.625 / d) * t + .984375;
+  };
+  // in 모양만 정하면 out, inOut은 뒤집어서 만들어요
+  const IN = {
+    Sine: t => 1 - Math.cos(t * PI / 2),
+    Quad: t => t * t,
+    Cubic: t => t * t * t,
+    Quart: t => t * t * t * t,
+    Expo: t => Math.pow(2, 10 * t - 10),
+    Circ: t => 1 - Math.sqrt(1 - t * t),
+    Back: t => 2.70158 * t * t * t - 1.70158 * t * t,
+    Elastic: t => -Math.pow(2, 10 * t - 10) * Math.sin((t * 10 - 10.75) * 2 * PI / 3),
+    Bounce: t => 1 - bounceOut(1 - t),
+  };
+  const fix = f => t => t <= 0 ? 0 : t >= 1 ? 1 : f(t);   // 시작과 끝은 항상 정확히 0과 1
+  // 스프링 곡선. bounce: 0이면 거의 안 출렁, 1이면 많이 출렁
+  const springEase = (bounce = .5) => {
+    const k = 7, w = 4 + clamp(bounce, 0, 1) * 26;
+    return fix(t => 1 - Math.exp(-k * t) * (Math.cos(w * t) + k / w * Math.sin(w * t)));
+  };
+  const ease = { linear: fix(t => t) };
+  for (const n in IN) {
+    const f = IN[n];
+    ease['in' + n] = fix(f);
+    ease['out' + n] = fix(t => 1 - f(1 - t));
+    ease['inOut' + n] = fix(t => t < .5 ? f(2 * t) / 2 : 1 - f(2 - 2 * t) / 2);
+  }
+  ease.easeIn = ease.inCubic;
+  ease.easeOut = ease.outCubic;
+  ease.easeInOut = ease.inOutCubic;
+  ease.bounce = ease.outBounce;
+  ease.springSoft = springEase(.2);
+  ease.spring = springEase(.5);
+  ease.springWild = springEase(1);
+  // 계단처럼 뚝뚝 끊어서 (도트 느낌)
+  const steps = (n = 5) => fix(t => Math.floor(t * n + 1e-9) / n);
+  // CSS cubic-bezier와 같은 곡선. x1, x2는 0~1
+  const cubicBezier = (x1, y1, x2, y2) => fix(t => {
+    const at = (a, b, s) => 3 * a * s * (1 - s) * (1 - s) + 3 * b * s * s * (1 - s) + s * s * s;
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (at(x1, x2, m) < t) lo = m; else hi = m; }
+    return at(y1, y2, (lo + hi) / 2);
+  });
+  ease.overshoot = ease.outBack;
+  ease.anticipation = ease.inBack;
+  ease.elastic = ease.outElastic;
+  ease.steps = steps(5);
+  const getEase = e => {
+    if (typeof e === 'function') return e;
+    const f = ease[e || 'easeOut'];
+    if (!f) throw new Error('Motion: 없는 이징 이름이에요: ' + e);
+    return f;
+  };
+
+  /* ───────── 2. 트윈: 숫자를 A에서 B로 ───────── */
+  const tweens = new Set();
+  // Motion.tween(대상, {x:100}, {dur:.4, ease:'outBack', delay:0, loop:false, yoyo:false, onUpdate, onDone})
+  function tween(target, to, opt = {}) {
+    const tw = { target, to, opt, t: -(opt.delay || 0), dur: Math.max(opt.dur == null ? .4 : opt.dur, 1e-6), e: getEase(opt.ease), from: null,
+      stop() { tweens.delete(tw); } };
+    tweens.add(tw);
+    return tw;
+  }
+  function stepTween(tw, dt) {
+    tw.t += dt;
+    if (tw.t < 0) return;
+    if (!tw.from) { tw.from = {}; for (const k in tw.to) tw.from[k] = tw.target[k]; }
+    const o = tw.opt, n = Math.floor(tw.t / tw.dur), endless = !!o.loop, last = o.yoyo ? 2 : 1;
+    const done = !endless && n >= last;
+    let u = done ? 1 : tw.t / tw.dur - n;
+    if (o.yoyo && (done || n % 2 === 1)) u = done ? 0 : 1 - u;
+    const p = tw.e(u);
+    for (const k in tw.to) tw.target[k] = tw.from[k] + (tw.to[k] - tw.from[k]) * p;
+    if (o.onUpdate) o.onUpdate(tw.target);
+    if (done) { tweens.delete(tw); if (o.onDone) o.onDone(tw.target); }
+  }
+  const stopTweens = target => { for (const tw of [...tweens]) if (!target || tw.target === target) tweens.delete(tw); };
+
+  /* ───────── 3. 따라가는 스프링: 목표가 계속 움직일 때 (카메라, 체력바, 끌기) ───────── */
+  // const s = Motion.spring(0, {stiff:180, damp:14}); 매 프레임 s.to = 목표; s.update(dt); s.v 사용
+  function spring(v = 0, { stiff = 180, damp = 14 } = {}) {
+    return { v, to: v, vel: 0, stiff, damp,
+      kick(n) { this.vel += n; return this; },
+      update(dt) {
+        for (let left = Math.min(dt, .1); left > 1e-9;) {   // 잘게 나눠야 프레임이 끊겨도 안 터져요
+          const h = Math.min(left, 1 / 240); left -= h;
+          this.vel += ((this.to - this.v) * this.stiff - this.vel * this.damp) * h;
+          this.v += this.vel * h;
+        }
+        return this.v;
+      } };
+  }
+
+  /* ───────── 4. 캐릭터 모션 ─────────
+     자세: x,y 이동(px, y는 위가 -) / rot 회전(라디안) / sx,sy 크기 / a 투명도. 전부 "평소 자세"에서의 차이예요.
+     발밑이 기준점이라 찌부될 때 발이 땅에 붙어 있어요. */
+  const REST = { x: 0, y: 0, rot: 0, sx: 1, sy: 1, a: 1 };
+  const KEYS = Object.keys(REST);
+  const S = Math.sin;
+
+  // 반복 모션: 시간 t초 → 자세
+  const loops = {
+    idle: { ko: '숨쉬기', f: t => ({ sx: 1 - .025 * S(t * 3), sy: 1 + .035 * S(t * 3) }) },
+    walk: { ko: '걷기', f: t => ({ y: -5 * Math.abs(S(t * 8)), rot: .07 * S(t * 8), sy: 1 + .03 * Math.abs(S(t * 8)) }) },
+    run: { ko: '달리기', f: t => { const j = Math.abs(S(t * 12)); return { y: -11 * j, rot: .14 + .05 * S(t * 12), sx: 1.06 - .1 * j, sy: .94 + .12 * j }; } },
+    hop: { ko: '통통 뛰기', f: t => { const j = Math.abs(S(t * 5)), g = Math.pow(1 - j, 3); return { y: -26 * j, sx: 1 + .22 * g - .05 * j, sy: 1 - .22 * g + .07 * j }; } },
+    float: { ko: '둥둥', f: t => ({ y: -10 - 7 * S(t * 2.2), rot: .05 * S(t * 1.6) }) },
+    tremble: { ko: '벌벌', f: t => ({ x: 1.6 * S(t * 55), rot: .015 * S(t * 47) }) },
+    dizzy: { ko: '어질어질', f: t => ({ x: 5 * S(t * 3), rot: .16 * S(t * 3 + .6), sy: .96 }) },
+    charge: { ko: '힘 모으기', f: t => ({ x: 1.3 * S(t * 60), sx: 1.1 + .03 * S(t * 9), sy: .86 - .03 * S(t * 9) }) },
+  };
+
+  // 한 번 모션: [걸리는 시간, 도착 자세, 이징, 표시]. 표시(mark)는 그 순간에 onMark로 알려줘요. 소리와 타격은 여기에 맞추세요.
+  const clips = {
+    jump: { ko: '점프', k: [
+      [.10, { sx: 1.25, sy: .72 }, 'outQuad', 'jump'], [.26, { y: -80, sx: .86, sy: 1.18 }, 'outQuad'],
+      [.24, { sx: .92, sy: 1.12 }, 'inQuad', 'land'], [.07, { sx: 1.32, sy: .68 }, 'outQuad'], [.35, {}, 'spring']] },
+    attack: { ko: '몸통 박치기', k: [
+      [.16, { x: -18, rot: -.18, sx: .92, sy: 1.05 }, 'outCubic', 'swing'], [.07, { x: 46, rot: .24, sx: 1.22, sy: .86 }, 'inQuad', 'hit'],
+      [.09, { x: 42, rot: .2, sx: 1.05, sy: .96 }, 'outQuad'], [.28, {}, 'inOutCubic']] },
+    smash: { ko: '내려찍기', k: [
+      [.14, { sx: 1.2, sy: .75 }, 'outQuad', 'jump'], [.26, { x: 20, y: -95, rot: -.4, sx: .9, sy: 1.15 }, 'outCubic'],
+      [.10, { x: 20, y: -98, rot: -.5, sx: .95, sy: 1.1 }, 'linear', 'swing'], [.08, { x: 46, rot: .15, sx: 1.4, sy: .6 }, 'inQuad', 'hit'],
+      [.16, { x: 46, sx: 1.2, sy: .8 }, 'outQuad'], [.32, {}, 'outBack']] },
+    shoot: { ko: '발사 반동', k: [
+      [.10, { x: 4, sx: 1.08, sy: .94 }, 'outQuad', 'shoot'], [.05, { x: -16, rot: -.14, sx: .86, sy: 1.08 }, 'outQuad'], [.32, {}, 'spring']] },
+    cast: { ko: '마법 쓰기', k: [
+      [.35, { y: -6, sx: 1.14, sy: .86 }, 'inOutSine', 'charge'], [.12, { y: -24, sx: .88, sy: 1.22 }, 'outBack', 'cast'], [.2, { y: -20, sx: .95, sy: 1.08 }, 'linear'], [.3, {}, 'outBounce']] },
+    dash: { ko: '대시', k: [
+      [.06, { x: -8, sx: .85, sy: 1.08 }, 'outQuad', 'dash'], [.12, { x: 80, rot: .2, sx: 1.4, sy: .75 }, 'outExpo'], [.3, {}, 'inOutCubic']] },
+    dodge: { ko: '뒤로 피하기', k: [
+      [.12, { x: -44, y: -14, rot: -.28, sx: .92 }, 'outCubic', 'dash'], [.10, { x: -48, rot: -.1, sx: 1.12, sy: .88 }, 'inQuad', 'land'], [.28, {}, 'inOutCubic']] },
+    hurt: { ko: '맞음', k: [
+      [.05, { x: -20, rot: -.26, sx: .78, sy: 1.14 }, 'outQuad', 'hurt'], [.42, {}, 'spring']] },
+    knockback: { ko: '크게 날아감', k: [
+      [.16, { x: -50, y: -42, rot: -.7, sx: .9 }, 'outQuad', 'hurt'], [.15, { x: -84, rot: -1.1, sx: 1.12, sy: .85 }, 'inQuad', 'land'],
+      [.12, { x: -94, y: -8, rot: -1.2 }, 'outQuad'], [.10, { x: -98, rot: -1.25 }, 'inQuad'], [.40, {}, 'inOutCubic']] },
+    block: { ko: '막기', k: [
+      [.05, { x: -8, sx: .88, sy: 1.03 }, 'outQuad', 'block'], [.10, { x: 3, sx: 1.05, sy: .98 }, 'outQuad'], [.14, {}, 'inOutSine']] },
+    die: { ko: '쓰러짐', hold: true, k: [
+      [.10, { x: -10, rot: -.2, sx: .85, sy: 1.1 }, 'outQuad', 'die'], [.45, { x: -26, rot: -1.5 }, 'outBounce', 'land'], [.35, { x: -26, rot: -1.5 }, 'linear'], [.3, { x: -26, y: 4, rot: -1.5, a: 0 }, 'inQuad']] },
+    spawn: { ko: '뿅 등장', from: { sx: 0, sy: 0 }, k: [
+      [.02, { sx: .05, sy: .05 }, 'linear', 'spawn'], [.45, {}, 'spring']] },
+    drop: { ko: '하늘에서 쿵', from: { y: -240, sx: .85, sy: 1.2 }, k: [
+      [.28, { sx: .85, sy: 1.2 }, 'inQuad', 'land'], [.07, { sx: 1.4, sy: .6 }, 'outQuad'], [.4, {}, 'spring']] },
+    vanish: { ko: '뿅 사라짐', hold: true, k: [
+      [.12, { sx: 1.2, sy: 1.2 }, 'outQuad', 'vanish'], [.2, { sx: 0, sy: 0, rot: .5, a: 0 }, 'inBack']] },
+    pop: { ko: '톡 커짐', k: [
+      [.08, { sx: 1.28, sy: 1.28 }, 'outQuad', 'pop'], [.35, {}, 'spring']] },
+    collect: { ko: '아이템 먹음', hold: true, k: [
+      [.12, { y: -14, sx: 1.2, sy: 1.2 }, 'outBack', 'collect'], [.24, { y: -70, sx: .3, sy: .3, a: 0 }, 'inCubic']] },
+    cheer: { ko: '만세', k: [
+      [.08, { sx: 1.2, sy: .8 }, 'outQuad', 'cheer'], [.16, { y: -38, rot: -.14, sx: .9, sy: 1.12 }, 'outQuad'], [.14, { sx: 1.15, sy: .85 }, 'inQuad'],
+      [.16, { y: -38, rot: .14, sx: .9, sy: 1.12 }, 'outQuad'], [.14, { sx: 1.18, sy: .82 }, 'inQuad'], [.3, {}, 'spring']] },
+    levelup: { ko: '레벨업', k: [
+      [.25, { sx: 1.25, sy: .7 }, 'inOutSine', 'charge'], [.2, { y: -46, sx: .85, sy: 1.35 }, 'outBack', 'levelup'], [.3, { y: -46, sx: 1.12, sy: 1.12 }, 'spring'], [.35, {}, 'outBounce']] },
+    no: { ko: '안 돼 (도리도리)', k: [
+      [.05, { x: -9 }, 'outQuad', 'no'], [.08, { x: 8 }, 'inOutSine'], [.08, { x: -6 }, 'inOutSine'], [.08, { x: 4 }, 'inOutSine'], [.07, {}, 'inOutSine']] },
+    press: { ko: '버튼 눌림', k: [
+      [.05, { sx: .9, sy: .9 }, 'outQuad', 'press'], [.3, {}, 'spring']] },
+  };
+
+  const liveEls = new Set();
+  // Motion.actor({el, dir:1, scale:1})  el을 주면 HTML 요소에 바로 적용, 안 주면 draw로 canvas에 그려요
+  function actor(opt = {}) {
+    const A = {
+      pose: { ...REST }, dir: opt.dir || 1, scale: opt.scale || 1, el: opt.el || null,
+      loopName: null, loopT: 0, loopW: 1, clip: null, one: { ...REST },
+      loop(name) {
+        if (name && !loops[name]) throw new Error('Motion: 없는 반복 모션이에요: ' + name);
+        if (name !== A.loopName) { A.loopName = name || null; A.loopT = 0; A.loopW = 0; }
+        return A;
+      },
+      // play('attack', {power:1, speed:1, onMark(이름), onDone()})  새로 부르면 하던 동작을 끊고 이어받아요
+      play(name, o = {}) {
+        const c = clips[name];
+        if (!c) throw new Error('Motion: 없는 모션이에요: ' + name);
+        A.clip = { name, c, o, i: 0, t: 0, from: c.from ? { ...REST, ...c.from } : { ...A.one } };
+        A.one = { ...A.clip.from };
+        if (A.el) { liveEls.add(A); compose(); }
+        return A;
+      },
+      reset() { A.clip = null; A.one = { ...REST }; compose(); return A; },
+      busy() { return !!A.clip; },
+      playing() { return A.clip ? A.clip.name : null; },
+      update(dt) {
+        A.loopT += dt;
+        let left = dt;
+        while (A.clip && left >= 0) {
+          const run = A.clip, speed = run.o.speed || 1, power = run.o.power == null ? 1 : run.o.power;
+          const [dur, to, e, mark] = run.c.k[run.i];
+          run.t += left * speed;
+          const u = clamp(run.t / dur, 0, 1), p = getEase(e)(u);
+          for (const k of KEYS) {
+            const end = k in to ? (k === 'a' ? to.a : Math.max(REST[k] + (to[k] - REST[k]) * power, k === 'sx' || k === 'sy' ? 0 : -Infinity)) : REST[k];
+            A.one[k] = run.from[k] + (end - run.from[k]) * p;
+          }
+          if (u < 1) break;
+          left = (run.t - dur) / speed;
+          run.from = { ...A.one }; run.t = 0; run.i++;
+          const last = run.i >= run.c.k.length;
+          if (last) A.clip = null;                          // 콜백 안에서 다음 play를 불러도 되게 먼저 비워요
+          if (mark && run.o.onMark) run.o.onMark(mark);
+          if (last && run.o.onDone) run.o.onDone();
+          if (A.clip !== run) break;
+        }
+        const want = A.clip || A.one.a === 0 ? 0 : 1;       // 한 번 모션 중에는 걷기 같은 반복을 줄여요
+        A.loopW += clamp(want - A.loopW, -dt * 12, dt * 8);
+        compose();
+        return A;
+      },
+      // draw(ctx, x, y, c => {...})  x,y는 발밑 위치. 안에서는 (0,0)이 발밑이에요
+      draw(ctx, x, y, fn) {
+        const p = A.pose;
+        if (p.a <= 0) return;
+        ctx.save();
+        ctx.translate(x + p.x, y + p.y); ctx.rotate(p.rot); ctx.scale(p.sx, p.sy);
+        ctx.globalAlpha *= p.a;
+        fn(ctx);
+        ctx.restore();
+      },
+    };
+    function compose() {
+      const L = A.loopName ? loops[A.loopName].f(A.loopT) : null, w = A.loopW, p = A.pose, o = A.one;
+      const l = k => L && k in L ? REST[k] + (L[k] - REST[k]) * w : REST[k];
+      p.x = (o.x + l('x')) * A.dir * A.scale; p.y = (o.y + l('y')) * A.scale;
+      p.rot = (o.rot + l('rot')) * A.dir;
+      p.sx = Math.max(0, o.sx * l('sx')); p.sy = Math.max(0, o.sy * l('sy')); p.a = clamp(o.a, 0, 1);
+      if (A.el) {
+        A.el.style.transform = `translate(${p.x.toFixed(2)}px,${p.y.toFixed(2)}px) rotate(${p.rot.toFixed(4)}rad) scale(${p.sx.toFixed(4)},${p.sy.toFixed(4)})`;
+        A.el.style.opacity = p.a;
+      }
+    }
+    if (A.el) { A.el.style.transformOrigin = opt.origin || '50% 100%'; liveEls.add(A); }
+    return A;
+  }
+
+  /* ───────── 5. 타격감: 화면 흔들림, 멈칫(히트스톱), 슬로모션 ───────── */
+  const camera = { x: 0, y: 0, rot: 0 };
+  let trauma = 0, shakeT = 0, stopLeft = 0, slowLeft = 0, slowScale = 1;
+  const shake = (power = .5) => { trauma = clamp(trauma + power, 0, 1); };   // .2 톡, .5 퍽, 1 쾅
+  const hitstop = (sec = .07) => { stopLeft = Math.max(stopLeft, sec); };
+  const slowmo = (scale = .3, sec = .5) => { slowScale = scale; slowLeft = sec; };
+  // 약하게 치면 톡, 세게 치면 쾅. power 0~1
+  const impact = (power = .5) => { shake(.2 + power * .6); hitstop(.03 + power * .1); };
+
+  // 높이 뛰면 화면이 저절로 멀어져요. need: 보여야 하는 높이, room: 바닥 위로 보이는 높이. 돌려받은 배율로 바닥을 기준으로 그리세요
+  const zoomer = () => { let z = 1; return (need, room, dt) => { const to = Math.min(1, room / Math.max(1, need)); z += (to - z) * (1 - Math.exp(-(to < z ? 22 : 4) * dt)); return z; }; };
+
+  // 매 프레임 한 번. 실제 dt(초)를 넣으면 멈칫과 슬로모션이 적용된 게임용 dt를 돌려줘요
+  function tick(dt) {
+    dt = clamp(dt, 0, .1);
+    shakeT += dt;
+    trauma = Math.max(0, trauma - dt * 1.8);
+    const s = trauma * trauma;
+    camera.x = 18 * s * S(shakeT * 91 + 1); camera.y = 18 * s * S(shakeT * 113 + 4); camera.rot = .035 * s * S(shakeT * 77 + 2);
+    let g = dt;
+    const st = Math.min(stopLeft, g); stopLeft -= st; g -= st;
+    if (slowLeft > 0) { slowLeft -= g; g *= slowScale; }
+    for (const tw of [...tweens]) if (tweens.has(tw)) stepTween(tw, g);
+    for (const A of liveEls) A.el.isConnected ? A.update(g) : liveEls.delete(A);
+    return g;
+  }
+  // 게임 루프가 없는 HTML 화면용. 한 번만 부르면 돼요. 이미 루프가 있으면 tick을 직접 부르세요
+  let running = false;
+  function autoRun(onFrame) {
+    if (running) return;
+    running = true;
+    let last = performance.now();
+    const f = now => { const g = tick((now - last) / 1000); last = now; if (onFrame) onFrame(g); requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  }
+
+  /* ───────── 6. 화면 효과: 42가지 모션 명령어 중 요소에 거는 것들 ─────────
+     Motion.fx(요소, 'slideUp', {dur, ease, delay, onDone, ...})  → stop() 가능. transform을 덮어써요.
+     pose가 있는 효과는 canvas에서도 써요: Motion.drawPose(ctx, Motion.poseAt('slideUp', 진행도0~1), x, y, 그리기) */
+  const TAU = PI * 2, or = (v, d) => v == null ? d : v;
+  const addSpan = (el, css) => {
+    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+    const s = document.createElement('span'); s.style.cssText = 'position:absolute;pointer-events:none;' + css; el.append(s); return s;
+  };
+  const effects = {
+    fadeIn: { ko: '서서히 나타남', pose: p => ({ a: p }) },
+    slideUp: { ko: '아래에서 올라옴', pose: (p, o) => ({ y: or(o.dist, 40) * (1 - p), a: clamp(p * 2, 0, 1) }) },
+    scaleIn: { ko: '작았다가 제 크기로', ease: 'overshoot', pose: p => ({ sx: p, sy: p }) },
+    zoomIn: { ko: '가까이 확대', dur: .8, ease: 'easeInOut', pose: (p, o) => { const s = 1 + (or(o.zoom, 1.5) - 1) * p; return { sx: s, sy: s }; } },
+    flip: { ko: '카드 뒤집기', dur: .7, ease: 'easeInOut', f: (el, p, o) => { el.style.transform = `perspective(500px) rotate${o.axis || 'Y'}(${180 * (1 - p)}deg)`; } },
+    rotate: { ko: '빙글 돌기', dur: .8, ease: 'easeInOut', pose: (p, o) => ({ rot: TAU * or(o.turns, 1) * p }) },
+    blurIn: { ko: '흐렸다가 또렷', dur: .7, f: (el, p, o) => { el.style.filter = p < 1 ? `blur(${or(o.blur, 14) * (1 - p)}px)` : ''; el.style.opacity = p; } },
+    maskReveal: { ko: '동그랗게 드러남', dur: .8, ease: 'easeInOut', f: (el, p) => { el.style.clipPath = p < 1 ? `circle(${75 * p}% at 50% 50%)` : ''; } },
+    wipe: { ko: '옆으로 쓸어 드러냄', dur: .6, ease: 'easeInOut', f: (el, p) => { el.style.clipPath = p < 1 ? `inset(0 ${100 * (1 - p)}% 0 0)` : ''; } },
+    push: { ko: '새 것이 옛 것을 밀어냄 (out: 나갈 요소)', dur: .6, ease: 'easeInOut', f: (el, p, o) => {
+      el.style.transform = `translateX(${100 * (1 - p)}%)`; if (o.out) o.out.style.transform = `translateX(${-100 * p}%)`; } },
+    crossfade: { ko: '겹쳐서 바뀜 (out: 나갈 요소)', dur: .7, ease: 'linear', f: (el, p, o) => { el.style.opacity = p; if (o.out) o.out.style.opacity = 1 - p; } },
+    morph: { ko: '모양이 변함 (radius: [처음, 끝])', dur: .8, ease: 'easeInOut', f: (el, p, o) => {
+      const [a, b] = o.radius || [10, 50], [c, d] = o.stretch || [1, 1]; el.style.borderRadius = a + (b - a) * p + '%'; el.style.transform = `scaleX(${c + (d - c) * p})`; } },
+    loop: { ko: '끝없이 반복 회전', dur: 1.4, ease: 'linear', loop: true, pose: p => ({ rot: TAU * p }) },
+    yoyo: { ko: '갔다가 되돌아옴', dur: .7, ease: 'easeInOut', loop: true, yoyo: true, pose: (p, o) => ({ x: or(o.dist, 60) * p }) },
+    squashStretch: { ko: '찌부 쭈욱', dur: .8, ease: 'linear', pose: (p, o) => {
+      const h = 4 * p * (1 - p), g = Math.pow(1 - h, 4) * Math.min(1, 12 * p, 12 * (1 - p)); return { y: -or(o.height, 40) * h, sx: 1 - .12 * h + .35 * g, sy: 1 + .14 * h - .3 * g }; } },
+    followThrough: { ko: '몸이 멈춘 뒤 꼬리가 따라옴 (tail: 꼬리 요소)', dur: 1.4, ease: 'linear', f: (el, p, o) => {
+      const q = clamp(p / .35, 0, 1), r = clamp((p - .35) / .65, 0, 1);
+      el.style.transform = `translateX(${or(o.dist, 60) * ease.inOutQuad(q)}px)`;
+      if (o.tail) o.tail.style.transform = `rotate(${(-.7 * (q < 1 ? S(q * PI / 2) : Math.exp(-3 * r) * Math.cos(r * PI * 5) * (1 - r))).toFixed(4)}rad)`; } },
+    arcPath: { ko: '포물선으로 이동', dur: .7, ease: 'linear', pose: (p, o) => ({ x: or(o.x, 80) * p, y: or(o.y, 0) * p - 4 * or(o.height, 40) * p * (1 - p) }) },
+    shake: { ko: '좌우로 부르르 (오류, 피격)', dur: .45, ease: 'linear', pose: (p, o) => ({ x: or(o.power, 10) * (1 - p) * S(p * TAU * 4) }) },
+    pulse: { ko: '두근두근', dur: .9, ease: 'linear', loop: true, pose: (p, o) => { const s = 1 + or(o.power, .15) * Math.pow(S(p * PI), 2); return { sx: s, sy: s }; } },
+    float: { ko: '둥둥 떠 있음', dur: 2.4, ease: 'linear', loop: true, pose: (p, o) => ({ y: or(o.dist, 8) * S(p * TAU) }) },
+    typewriter: { ko: '한 글자씩 타자', ease: 'linear', init: (el, o) => { const text = [...(or(o.text, el.textContent))]; return { text, dur: text.length * or(o.each, .07) }; },
+      f: (el, p, o, st) => { el.textContent = st.text.slice(0, Math.floor(st.text.length * p + 1e-6)).join(''); }, end: (el, st) => { el.textContent = st.text.join(''); } },
+    countUp: { ko: '숫자가 올라감 (from, to, suffix)', dur: 1, init: (el, o) => ({ from: or(o.from, 0), to: or(o.to, parseFloat(el.textContent.replace(/,/g, '')) || 0), sfx: o.suffix || '' }),
+      f: (el, p, o, st) => { el.textContent = Math.round(st.from + (st.to - st.from) * p).toLocaleString() + st.sfx; }, end: (el, st) => { el.textContent = Math.round(st.to).toLocaleString() + st.sfx; } },
+    drawOn: { ko: '선이 그려짐 (svg path)', dur: 1, ease: 'easeInOut', init: el => ({ len: el.getTotalLength() }),
+      f: (el, p, o, st) => { el.style.strokeDasharray = st.len; el.style.strokeDashoffset = st.len * (1 - p); } },
+    sharedElement: { ko: '작은 것이 큰 화면으로 이어짐 (from: 출발 요소)', dur: .55, ease: 'easeInOut',
+      init: (el, o) => { el.style.transform = ''; const b = el.getBoundingClientRect(), a = o.from ? o.from.getBoundingClientRect() : b, org = el.style.transformOrigin; el.style.transformOrigin = '0 0';
+        return { x: a.left - b.left, y: a.top - b.top, w: b.width ? a.width / b.width : 1, h: b.height ? a.height / b.height : 1, org }; },
+      f: (el, p, o, st) => { const q = 1 - p; el.style.transform = `translate(${st.x * q}px,${st.y * q}px) scale(${1 + (st.w - 1) * q},${1 + (st.h - 1) * q})`; },
+      end: (el, st) => { el.style.transform = ''; el.style.transformOrigin = st.org; } },
+    ripple: { ko: '물결 퍼짐 (x, y: 누른 위치)', dur: .6, init: (el, o) => { const w = el.clientWidth, h = el.clientHeight, d = or(o.size, Math.max(w, h) * 2);
+        return { s: addSpan(el, `left:${or(o.x, w / 2) - d / 2}px;top:${or(o.y, h / 2) - d / 2}px;width:${d}px;height:${d}px;border-radius:50%;background:${o.color || 'rgba(255,255,255,.6)'}`) }; },
+      f: (el, p, o, st) => { st.s.style.transform = `scale(${p})`; st.s.style.opacity = 1 - p; }, end: (el, st) => st.s.remove() },
+    orbit: { ko: '둘레를 돎', dur: 1.8, ease: 'linear', loop: true, pose: (p, o) => ({ x: or(o.radius, 30) * S(p * TAU), y: -or(o.radius, 30) * Math.cos(p * TAU) }) },
+    wiggle: { ko: '갸우뚱갸우뚱', dur: .6, ease: 'linear', pose: (p, o) => ({ rot: or(o.power, .25) * (1 - p) * S(p * TAU * 3) }) },
+    shimmer: { ko: '빛이 훑고 지나감', dur: 1.3, ease: 'linear', loop: true, init: el => ({ clip: el.style.overflow, s: (el.style.overflow = 'hidden', addSpan(el, 'inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%)')) }),
+      f: (el, p, o, st) => { st.s.style.transform = `translateX(${-100 + 200 * p}%)`; }, end: (el, st) => { st.s.remove(); el.style.overflow = st.clip; } },
+  };
+  const fxOf = name => { const d = effects[name]; if (!d) throw new Error('Motion: 없는 효과예요: ' + name); return d; };
+  const poseAt = (name, u, o = {}) => {
+    const d = fxOf(name);
+    if (!d.pose) throw new Error('Motion: canvas에서는 못 쓰는 효과예요: ' + name);
+    return { ...REST, ...d.pose(getEase(o.ease || d.ease)(clamp(u, 0, 1)), o) };
+  };
+  function drawPose(ctx, p, x, y, fn) {
+    if (p.a <= 0) return;
+    ctx.save(); ctx.translate(x + p.x, y + p.y); ctx.rotate(p.rot); ctx.scale(p.sx, p.sy); ctx.globalAlpha *= clamp(p.a, 0, 1); fn(ctx); ctx.restore();
+  }
+  const fxLive = new WeakMap();
+  function fx(el, name, o = {}) {
+    const d = fxOf(name);
+    if (fxLive.has(el)) fxLive.get(el).stop();              // 같은 요소에 새 효과를 걸면 앞의 것은 끝내요
+    const st = d.init ? d.init(el, o) : {}, cur = { p: 0 }, loop = or(o.loop, !!d.loop);
+    const apply = p => {
+      if (!d.pose) return d.f(el, p, o, st);
+      const q = { ...REST, ...d.pose(p, o) };
+      el.style.transform = `translate(${q.x.toFixed(2)}px,${q.y.toFixed(2)}px) rotate(${q.rot.toFixed(4)}rad) scale(${q.sx.toFixed(4)},${q.sy.toFixed(4)})`;
+      if (d.pose(0, o).a != null) el.style.opacity = clamp(q.a, 0, 1);
+    };
+    const close = () => { fxLive.delete(el); if (d.end) d.end(el, st); };
+    apply(0);                                               // delay 동안에도 시작 모습으로 기다려요
+    const tw = tween(cur, { p: 1 }, { dur: or(o.dur, or(st.dur, d.dur || .5)), ease: o.ease || d.ease, delay: o.delay, loop, yoyo: or(o.yoyo, !!d.yoyo),
+      onUpdate: () => { if (loop && !el.isConnected) return h.stop(); apply(cur.p); }, onDone: () => { close(); if (o.onDone) o.onDone(); } });
+    const h = { stop() { if (fxLive.get(el) !== h) return; tw.stop(); if (loop && d.pose) el.style.transform = ''; close(); } };
+    fxLive.set(el, h);
+    return h;
+  }
+  // 여러 개를 차례로. gap은 간격(초)
+  const stagger = (els, name, o = {}) => [...els].map((el, i) => fx(el, name, { ...o, delay: (o.delay || 0) + i * or(o.gap, .08) }));
+  // 멀수록 천천히. depths는 0(안 움직임)~1(카메라와 같이). canvas에서는 x - 카메라 * depth 로 그리면 돼요
+  const parallax = (layers, depths, camX) => [...layers].forEach((el, i) => { el.style.transform = `translateX(${(-camX * depths[i]).toFixed(2)}px)`; });
+
+  root.Motion = { get freeze() { return { left: stopLeft, time: shakeT }; },   // time은 멈칫 중에도 흐르는 실제 시간
+    ease, springEase, steps, cubicBezier, fx, effects, stagger, parallax, poseAt, drawPose, tween, stopTweens, spring, actor, loops, clips, camera, shake, hitstop, slowmo, impact, zoomer, tick, autoRun };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
 <script>
 "use strict";
 /* ───────── 기본 도구 ───────── */
@@ -1682,7 +2161,7 @@ function genCand(role){
 const root=document.getElementById('root');
 function render(){
   CANV=[];
-  if(!S){root.innerHTML=introHTML();flushCanvases(root);return;}
+  if(!S){cashWas=null;root.innerHTML=introHTML();flushCanvases(root);paintScene();return;}
   if(S.over){root.innerHTML=overHTML();return;}
   const lv=curLv();const judged=S.gwan.judged;const hits=judged.filter(j=>j.hit).length;
   if(S.tab==='intern'){S.tab='people';S.ui=S.ui||{};S.ui.subs=S.ui.subs||{};S.ui.subs.people='intern';}
@@ -1691,9 +2170,9 @@ function render(){
   root.innerHTML=`
   <div class="top"><div class="stripe"></div>
     <div class="wrap topin">
-      <div class="brand" style="width:100%"><h1>${esc(S.company)}</h1>${S.stageDone?`<span class="pill acc" style="white-space:nowrap">${SIZE[sizeLv()].t}</span>`:''}<span class="date">${dateKo(S.month)}${S.impair?` <span class="pill bad">자본잠식 ${S.impair}/3</span>`:''}</span><button class="hbtn" data-act="rank" data-id="fame">랭킹</button><button class="hbtn" style="margin-left:4px" data-act="help" data-id="start">설명서</button>${sndBtns()}</div>
+      <div class="brand"><div class="ttl"><h1>${esc(S.company)}</h1><span class="date">${dateKo(S.month)}${S.stageDone?` <span class="pill acc">${SIZE[sizeLv()].t}</span>`:''}${S.impair?` <span class="pill bad">자본잠식 ${S.impair}/3</span>`:''}</span></div><button class="ib" data-act="rank" data-id="fame" aria-label="랭킹" title="랭킹">🏆</button><button class="ib" data-act="help" data-id="start" aria-label="설명서" title="설명서">📖</button><button class="ib" data-act="cfg" aria-label="설정" title="설정">⚙️</button></div>
       <div class="stats">
-        <div class="stat"><small>현금</small><b class="num ${S.cash<5e6?'bad':''}">${won(S.cash)}</b></div>
+        <div class="stat cash"><small>현금</small><b id="cashNow" class="num ${S.cash<5e6?'bad':''}">${won(S.cash)}</b></div>
         <div class="stat"><small>평판${fameOn()?' · 인지도':''}</small><b class="num">${S.rep}${fameOn()?` <span class="acc" style="font-size:.8em">🌟${bigN(fans())}</span>`:''}</b></div>
         <div class="stat"><small>누적 납품</small><b class="num">${ea(S.totals.delivered)}</b></div>
         <div class="stat"><small>관상 적중률</small><b class="num acc">${lv.acc}%</b></div>
@@ -1706,9 +2185,9 @@ function render(){
   <main class="wrap">${({factory:factoryHTML,orders:ordersHTML,people:()=>subNow()==='intern'?(internHTML()||'<p class="mute">인턴이 없어요.</p>'):subPick(peopleHTML(),[['구인','hire'],['스카웃','hire'],['관상 수첩','gwan'],['','staff']]),books:()=>subPick(booksHTML(),[['재무 일','todo'],['차이','pl'],['재산','bs'],['은행','bank'],['투자','inv'],['상장','inv'],['밀린 세금','todo'],['위기','crisis'],['','pl']]),map:()=>fameHTML()+mapHTML()})[S.tab]()}</main>
   <div class="bottom"><div class="wrap bottomin">
     <div class="fc">${forecastHTML()}</div>
-    ${S.cert&&!qcTeam().length&&S.certTil&&S.certTil-S.month<=3?`<button class="btn sm" data-act="tab" data-id="orders" style="color:var(--bad)">📜 인증 ${S.certTil-S.month<=0?'이번 달 끝':S.certTil-S.month+'달'}</button>`:''}<button class="btn pri" data-act="next">다음 달로 ▶</button>
+    ${S.cert&&!qcTeam().length&&S.certTil&&S.certTil-S.month<=3?`<button class="btn sm" data-act="tab" data-id="orders" style="color:var(--bad)">📜 인증 ${S.certTil-S.month<=0?'이번 달 끝':S.certTil-S.month+'달'}</button>`:''}<button class="btn pri next" data-act="next">다음 달로 ▶</button>
   </div></div>`;
-  flushCanvases(root);
+  flushCanvases(root);paintScene();cashFx();
   {const st=document.querySelector&&document.querySelector('.subtabs .on');if(st&&st.parentNode){const p=st.parentNode;p.scrollLeft=st.offsetLeft-p.clientWidth/2+st.offsetWidth/2;}}
   if(S.guideQ!=null&&modal.hidden){const g=S.guideQ;S.guideQ=null;startTut(g);save();}
   tutTick();
@@ -1717,27 +2196,20 @@ function forecastHTML(){const c=crew();let u=0,unk=0,rl=0;S.machines.forEach((m,
   (S.ext||[]).forEach((e,k)=>{const p=extPlan(k,c);if(!p.ok)return;if(tried(e.job))rl+=p.units;else unk++;});
   const wage=S.staff.reduce((a,s)=>a+s.salary,0)+internWage();
   const fixed=rentNow()+wage+ovhNow(wage)+facPower()+Math.round(S.loan*rateNow())+instMonthly();
-  return `이번 달 예상 생산 <b class="num">${ea(u)}</b>${rl?` · <b class="num">${rl.toLocaleString()}롤</b>`:''}${unk?` <span class="warn">+ 시운전 안 한 기계 ${unk}대</span>`:''}<br>고정으로 나갈 돈 <b class="num">${won(fixed)}</b> <span class="small">(월세 · 월급 · 보험 · 관리비 · 설비 전기 · 이자${S.inst&&S.inst.length?' · 할부':''})</span>${taxDue()?` · <span class="warn">법인세 ${won(taxDue())}</span>`:''}`;}
+  return `<div class="fcg"><div><small>예상 생산</small><b class="num">${ea(u)}${rl?` · ${rl.toLocaleString()}롤`:''}</b></div><div title="월세 · 월급 · 보험 · 관리비 · 설비 전기 · 이자${S.inst&&S.inst.length?' · 할부':''}"><small>고정으로 나갈 돈</small><b class="num">${won(fixed)}</b></div></div>${unk||taxDue()?`<div class="warn">${[unk?`시운전 안 한 기계 ${unk}대`:'',taxDue()?`법인세 ${won(taxDue())} 별도`:''].filter(Boolean).join(' · ')}</div>`:''}`;}
 
 function introHTML(){const has=loadSave();
-  return `<div class="wrap intro"><div class="card">
-    <div class="stripe" style="margin:-22px -22px 16px"></div>
+  const go=has&&!has.over;
+  return `<div class="wrap intro"><div class="card">${demoScene()}
     <h1>쫄보 사장님</h1>
-    <p class="mute">1단계 · 떡집 사장님의 한마디</p>
-    <p>회사를 그만두고 퇴직금 5천만 원을 손에 쥐었다. 사업은 늘 꿈이었지만, 겁이 나서 미루기만 했다.</p>
-    <p>그러던 어느 날, 단골 떡집 할머니가 한숨을 쉬었다.</p>
-    <p class="quote">"떡이 하루만 지나도 굳어. 데워 먹을 수 있는 괜찮은 용기가 있으면 좋겠는데, 파는 건 비싸기만 하고…"</p>
-    <p>그 말이 머리에서 떠나지 않았다. 공단 구석의 작은 창고를 빌리고 <span class="mute">(보증금 1,000만 원, 월세 100만 원)</span>, 문 닫은 공장에서 중고 사출기 한 대를 1,800만 원에 들여왔다.</p>
-    <p>남은 돈은 <b class="acc">2,200만 원</b>. 이제 진짜 사장이다. 쫄지 말자.</p>
-    <div style="display:grid;gap:8px;margin-top:16px">
+    <p>겁 많은 퇴직자의 플라스틱 공장 창업기. 중고 사출기 한 대로 시작해요.</p>
+    <div style="display:grid;gap:10px;margin-top:16px">
+      ${go?`<button class="btn pri big1" data-act="continue">이어 하기<br><span class="small">${esc(has.company)}, ${dateKo(has.month)}</span></button>`:''}
       <label for="cname" class="small mute">회사 이름</label>
       <input id="cname" type="text" maxlength="12" value="쫄보산업">
-      <div class="row" style="margin-top:6px">
-        <button class="btn pri" data-act="start">창업하기</button>
-        ${has&&!has.over?`<button class="btn" data-act="continue">이어 하기 (${esc(has.company)}, ${dateKo(has.month)})</button>`:''}
-      </div>
-      <div class="row" style="margin-top:6px"><button class="btn sm" data-act="test3">시험용: 3단계부터 해 보기</button><button class="btn sm" data-act="test4">시험용: 4단계부터 해 보기</button><button class="btn sm" data-act="test5">시험용: 5단계부터 해 보기</button><button class="btn sm" data-act="test6">시험용: 6단계부터 해 보기</button><button class="btn sm" data-act="test7">시험용: 7단계부터 해 보기</button><button class="btn sm" data-act="test8">시험용: 8단계부터 해 보기</button><button class="btn sm" data-act="test9">시험용: 9단계부터 해 보기</button></div>
+      <button class="btn ${go?'':'pri big1'}" data-act="start">${go?'새로 창업하기 (지금 회사는 지워져요)':'창업하기'}</button>
     </div>
+    <details><summary>시험용: 뒤 단계부터 해 보기</summary><div class="row"><button class="btn sm" data-act="test3">3단계</button><button class="btn sm" data-act="test4">4단계</button><button class="btn sm" data-act="test5">5단계</button><button class="btn sm" data-act="test6">6단계</button><button class="btn sm" data-act="test7">7단계</button><button class="btn sm" data-act="test8">8단계</button><button class="btn sm" data-act="test9">9단계</button></div></details>
   </div></div>`;}
 function overHTML(){return `<div class="wrap intro"><div class="card">
   <div class="stripe" style="margin:-22px -22px 16px"></div>
@@ -1761,7 +2233,7 @@ function jumpBar(){const L=subsFor(S.tab);if(!L.length)return '';const cur=subNo
   return `<nav class="wrap subtabs">${L.map(([k,n])=>`<button data-act="sub" data-id="${k}" class="${k===cur?'on':''}">${n}${k==='mach'&&idle>0?'<span class="dot">!</span>':''}${k==='hire'&&S.cands.length?`<span class="dot">${S.cands.length}</span>`:''}${k==='intern'&&(S.interns||[]).length?`<span class="dot">${S.interns.length}</span>`:''}</button>`).join('')}</nav>`;}
 function factoryHTML(){
   const c=crew(),sub=subNow();
-  let h='';
+  let h=sub==='mach'?factoryScene():'';
   if(sub==='mach'&&!S.tut&&S.month<=3&&!S.staff.length)h+=`<div class="guide"><b class="acc">처음이라면 이렇게 해 보세요</b><ol class="small">
     <li>위쪽 <b>금형</b> 칸에서 떡 용기 금형을 맞춰요.</li>
     <li>1호기에서 제품, 재료, 조건을 고르고 <b>시운전</b>을 해 봐요. 시운전을 해야 생산량과 불량률이 보여요.</li>
@@ -1984,7 +2456,7 @@ function extHTML(e,k,c){
   const wearCol=e.wear<.3?'var(--good)':e.wear<.6?'var(--warn)':'var(--bad)';
   const crewTxt=ws.length?ws.map(s=>esc(s.name)).join(', '):'<span class="warn">아무도 없어요. 생산직을 뽑으면 압출기부터 보내요</span>';
   const zb=zi=>`<div class="steps" role="group" aria-label="${ZONES[zi][0]} 온도">${LV_T.map((t,v)=>`<button type="button" class="${j.z[zi]===v?'on':''}" data-act="esetv" data-id="${k}|${zi}|${v}" title="${t}" aria-pressed="${j.z[zi]===v}"><i style="height:${6+v*4}px"></i></button>`).join('')}<output>${LV_T[j.z[zi]]}</output></div>`;
-  let h=`<div class="card mach"><div class="row between"><h3>${esc(e.name)}</h3>
+  let h=`<div class="card mach" id="ec-${k}"><div class="row between"><h3>${esc(e.name)}</h3>
     <span class="small mute">닳은 정도 <span class="wearbar"><i style="width:${Math.round(e.wear*100)}%;background:${wearCol}"></i></span>
     <button class="btn sm" data-act="emaint" data-id="${k}">정비 ${won(maintCost(e))}</button><button class="btn sm" data-act="store" data-id="e|${k}">치우기</button></span></div>
     <div class="small mute">일하는 사람: ${crewTxt} · ${pl.shifts?pl.shifts+'교대':'멈춤'}</div>
@@ -2021,7 +2493,7 @@ function machineHTML(m,i,c){
   if(!crewTxt)crewTxt=!j.prod?'<span class="warn">제품을 고르면 생산직이 와요</span>':!S.molds[j.prod]?'<span class="warn">금형이 없어서 사람이 안 와요</span>':!canMake(m,j.prod)?'<span class="warn">이 기계로는 못 만드는 제품이에요</span>':'<span class="warn">일할 사람이 없어요 (생산직을 더 뽑아요)</span>';
   const key='m'+i;const open=ctlOpen(key,!j.prod||!ms);
   const sl=(k,lbl,labels)=>`<label>${lbl}</label><div class="steps" role="group" aria-label="${lbl}">${labels.map((t,v)=>`<button type="button" class="${j[k]===v?'on':''}" data-act="setv" data-id="${i}|${k}|${v}" title="${t}" aria-pressed="${j[k]===v}"><i style="height:${6+v*4}px"></i></button>`).join('')}<output>${labels[j[k]]}</output></div>`;
-  let h=`<div class="card mach"><div class="row between"><h3>${esc(m.name)}${m.clean?' <span class="pill acc">청정실</span>':''}${m.mim?' <span class="pill acc">금속용</span>':''}</h3>
+  let h=`<div class="card mach" id="mc-${i}"><div class="row between"><h3>${esc(m.name)}${m.clean?' <span class="pill acc">청정실</span>':''}${m.mim?' <span class="pill acc">금속용</span>':''}</h3>
     <span class="small mute">닳은 정도 <span class="wearbar"><i style="width:${Math.round(m.wear*100)}%;background:${wearCol}"></i></span>
     ${foreman()?'<span class="small good" title="작업반장이 챙겨요">🧰</span>':''}<button class="btn sm" data-act="maint" data-id="${i}">정비 ${won(maintCost(m))}</button><button class="btn sm" data-act="store" data-id="m|${i}">치우기</button></span></div>
     <div class="small mute">일하는 사람: ${crewTxt} · ${pl.shifts?`하루 ${Math.round(pl.shifts*8)}시간${S.ot&&ws.length&&ws.length<=2?' · <span class="warn">잔업</span>':''}${nightOf(ws.length)?' · 밤 근무':''}`:'멈춤'}</div>
@@ -2517,7 +2989,7 @@ function taxAudit(pro){if(pro&&!S.taxPro){S.cash-=3e6;S.cur.misc+=3e6;}
   if(pro)fine=Math.round(fine*.5/1e5)*1e5;if(!fine)return '장부가 깔끔하다고 그냥 돌아갔어요.';
   S.cash-=fine;S.cur.tax=(S.cur.tax||0)+fine;return `${fraud?'자회사 분식회계 흔적이 걸렸어요. ':'놓친 세금이 나왔어요. '}추징금 ${won(fine)}${pro?' (세무사 덕에 반으로 줄었어요)':''}`;}
 function decHTML(){const d=S.dec;if(!d)return '';const D=DECS[d.k];const os=D.opts(d);
-  return `<section class="sec"><div class="guide"><b class="acc">${D.ico} ${D.t(d)}</b><p class="small" style="margin:6px 0">${D.body(d)}</p>
+  return `<section class="sec"><div class="guide"><b class="acc">${D.ico} ${D.t(d)}</b><div class="say">${faceCanvas(decWho(d).face,3,{lv:0})}<p class="bub small">${D.body(d)||D.t(d)}</p></div>
   <div class="row">${os.map((o,i)=>`<button class="btn sm ${i===0?'pri':''}" data-act="decide" data-id="${i}">${o.l}</button>`).join('')}</div>
   <div class="small mute" style="margin-top:4px">안 고르면 다음 달에 "${os[D.def].l}"로 정해져요</div></div></section>`;}
 /* 투자 */
@@ -2885,7 +3357,7 @@ function ordersHTML(){
   if(!S.offers.length)h+='<p class="mute">이번 달 의뢰는 다 처리했어요.</p>';
   h+='<div class="grid g2">'+S.offers.map(o=>{const P=PROD[o.prod];return `<div class="card">
     <div class="row between"><h3>${esc(o.cust)}${o.exp?` <span class="pill acc">✈ 수출 · 환율 ${(S.fx||1).toFixed(2)}</span>`:''}${o.story?' <span class="pill acc">이야기</span>':''}${o.big?' <span class="pill acc">큰 건</span>':''}${o.br&&BR.find(t=>t.k===o.br)?` <span class="pill">${BR.find(t=>t.k===o.br).ico} ${BR.find(t=>t.k===o.br).n}</span>`:''}${o.def?' <span class="pill bad">불량 0.2%까지 · 보안</span>':o.auto?' <span class="pill bad">불량 0.3%까지</span>':o.pharma?' <span class="pill bad">불량 0.5%까지</span>':o.strict?' <span class="pill warn">품질 깐깐</span>':''}</h3><span class="small mute">${P.name}</span></div>
-    <p class="quote small" style="margin:6px 0;padding:4px 10px;border-left:3px solid var(--accent);background:var(--panel2)">"${esc(o.hint)}"</p>
+    <div class="say">${faceCanvas(custFace(o.cust),3,{lv:0})}<p class="bub small">"${esc(o.hint)}"</p></div>
     <div class="small num">${qn(o.qty,o.prod)} × ${o.price.toLocaleString()}원 = <b>${won(o.qty*o.price)}</b></div>${stockHTML(o.prod)}
     <div class="small mute">기한 ${o.months}달 <span class="num">(한 교대 ${Math.max(1,Math.ceil(o.qty/P.cap))}달치)</span> · ${TERMS_KO[o.terms]}${P.film?(S.ext&&S.ext.length?'':' · <span class="warn">압출기 없음</span>'):(S.molds[o.prod]?'':' · <span class="warn">금형 없음</span>')+(P.clean&&!S.clean?' · <span class="warn">청정실 없음</span>':'')+(P.forge&&!S.forge?' · <span class="warn">단조 공장 없음</span>':'')}${o.keep?' · <span class="acc">기다려 줘요</span>':''}</div>
     <div class="small bad">못 지키면 위약금 ${won(penOf(o,o.qty))}</div>
@@ -2904,7 +3376,7 @@ function ordersHTML(){
 function mordersHTML(){if(!S.stage3Done)return '';let h=`<section class="sec"><h2>금형 의뢰 ${hq('shop')}</h2>`;
   const mo=S.moffers||[];
   h+=mo.length?'<div class="grid g2">'+mo.map(o=>`<div class="card"><div class="row between"><h3>${esc(o.cust)}${o.exp?` <span class="pill acc">✈ 수출 · 환율 ${(S.fx||1).toFixed(2)}</span>`:''}${o.story?' <span class="pill acc">이야기</span>':''}</h3><span class="small mute">${esc(o.what)}</span></div>
-    <p class="quote small" style="margin:6px 0;padding:4px 10px;border-left:3px solid var(--accent);background:var(--panel2)">"${esc(o.hint)}"</p>
+    <div class="say">${faceCanvas(custFace(o.cust),3,{lv:0})}<p class="bub small">"${esc(o.hint)}"</p></div>
     <div class="small num"><b>${won(o.price)}</b> · 정밀도 <b>${o.minQ}점</b> 넘게</div>
     <div class="small mute">기한 ${o.months}달 · 깎는 양 ${o.work} (기계 한 대 약 ${Math.ceil(o.work/5)}달) · ${TERMS_KO[o.terms]}${S.shop?'':' · <span class="warn">작업장 없음</span>'}${o.keep?' · <span class="acc">기다려 줘요</span>':''}</div>
     <div class="small bad">못 지키면 위약금 ${won(Math.round(o.price*.3))}</div>
@@ -3125,43 +3597,40 @@ function mapHTML(){
 /* ───────── 창 ───────── */
 const modal=document.getElementById('modal'),sheet=document.getElementById('sheet');
 let modalKind=null;
-function openModal(html,kind,keep){const st=sheet.scrollTop;sheet.innerHTML=html;modal.hidden=false;modalKind=kind||null;flushCanvases(sheet);sheet.scrollTop=keep?st:0;tutTick();}
+function openModal(html,kind,keep){const st=sheet.scrollTop;sheet.innerHTML=html;if(typing)typing.stop();const was=modal.hidden;modal.hidden=false;modalKind=kind||null;flushCanvases(sheet);sheet.scrollTop=keep?st:0;if(was&&!calm())Motion.fx(sheet,'slideUp',{dur:.2,dist:22,onDone:()=>{sheet.style.transform='';sheet.style.opacity='';}});tutTick();}
 function closeModal(){modal.hidden=true;sheet.innerHTML='';modalKind=null;render();}
 
 function interviewHTML(c){
   const li=lvIdx();
   const read=c.read;const hlF=FEATS.find(f=>f.k===read[read.length-1]);
-  let h=`<h2>면접 · ${esc(c.name)}</h2><div class="iv"><div class="facecol">${faceCanvas(c.face,9,{hl:hlF?hlF.box:null})}</div><div style="min-width:0">
-    <div class="tbl"><table class="small">
-      <tr><td class="mute">지원 직무</td><td>${ROLE[c.role].ko}</td></tr>
-      <tr><td class="mute">나이</td><td>${c.age}세</td></tr>
-      <tr><td class="mute">경력</td><td>${c.career?c.career+'년':'신입'}</td></tr>
-      <tr><td class="mute">바라는 월급</td><td class="num">${won(c.salary)}</td></tr>
-      <tr><td class="mute">한마디</td><td>"${esc(c.line)}"</td></tr>${secPre(c)?`<tr><td class="mute">🛡 신원 조회</td><td>${c.chk==='bad'?'<b class="bad">횡령 전과가 나왔어요!</b>':'<span class="good">전과 없음</span> <span class="small mute">(열에 둘은 못 잡아요)</span>'}</td></tr>`:''}</table></div>
+  const col={talent:'good',normal:'mute',villain:'bad'}[c.verdict];
+  let h=`<h2>면접 · ${esc(c.name)}</h2><div class="ivtop"><div class="ivface">${faceCanvas(c.face,7,{hl:hlF?hlF.box:null})}${c.verdict?`<span class="stamp ${col}">${VKO[c.verdict]}</span>`:''}</div>
+    <p class="bub" id="ivSay">"${esc(c.line)}"</p></div><div style="min-width:0">
+    <dl class="facts"><div><dt>지원 직무</dt><dd>${ROLE[c.role].ko}</dd></div><div><dt>나이</dt><dd>${c.age}세</dd></div><div><dt>경력</dt><dd>${c.career?c.career+'년':'신입'}</dd></div><div><dt>바라는 월급</dt><dd class="num">${won(c.salary)}</dd></div></dl>
+    ${secPre(c)?`<p class="small" style="margin:8px 0 0">🛡 신원 조회: ${c.chk==='bad'?'<b class="bad">횡령 전과가 나왔어요!</b>':'<span class="good">전과 없음</span> <span class="mute">(열에 둘은 못 잡아요)</span>'}</p>`:''}
     <h3 style="margin-top:12px">관상 보기 <span class="small mute">부위를 눌러서 비법서를 펼쳐요</span></h3>
     <div class="feats" style="margin-top:6px">${FEATS.map(f=>{const lock=f.lv&&li<f.lv;return `<button class="feat ${read.includes(f.k)?'on':''} ${lock?'lock':''}" data-act="${lock?'':'read'}" data-id="${f.k}" ${lock?'disabled':''}>${f.ko}${lock?` (${f.lv+1}단계)`:''}</button>`;}).join('')}</div>
     <div class="reads">${read.map(k=>{const f=FEATS.find(x=>x.k===k);const s=c.face.signs[k];
       return `<div class="${s==='good'?'g':s==='bad'?'b':''}"><b>${f.ko}</b>: ${f.look[s]}<br><span class="mute">비법서: ${f.book[s]}</span></div>`;}).join('')}</div>
-  </div></div>
+  </div>
   <h3 style="margin-top:14px">관상가의 판정</h3>
   <div class="verd" style="margin-top:6px">${['talent','normal','villain'].map(v=>`<button class="btn ${c.verdict===v?'on':''}" data-act="verdict" data-id="${v}">${VKO[v]}<br><span class="small">${VDESC[v]}</span></button>`).join('')}</div>
   <p class="small mute">관상이 맞을 확률은 지금 ${curLv().acc}%예요. 판정은 나중에 정체가 드러날 때 채점돼요.</p>
-  <div class="foot">
-    <button class="btn" data-act="closeIv">나중에</button>
-    <button class="btn red" data-act="rejectC" ${c.verdict?'':'disabled'}>떨어뜨리기</button>
-    <button class="btn" data-act="hire" data-id="-10" ${c.verdict?'':'disabled'}>깎아서 뽑기 ${won(c.salary*.9)}</button>
-    <button class="btn pri" data-act="hire" data-id="0" ${c.verdict?'':'disabled'}>뽑기 ${won(c.salary)}</button>
-    <button class="btn" data-act="hire" data-id="10" ${c.verdict?'':'disabled'}>더 얹어서 ${won(c.salary*1.1)}</button>
+  <div class="foot ivfoot">
+    <button class="btn" data-act="hire" data-id="-10" ${c.verdict?'':'disabled'}>깎아서 뽑기<b>${won(c.salary*.9)}</b></button>
+    <button class="btn pri" data-act="hire" data-id="0" ${c.verdict?'':'disabled'}>뽑기<b>${won(c.salary)}</b></button>
+    <button class="btn" data-act="hire" data-id="10" ${c.verdict?'':'disabled'}>더 얹어 뽑기<b>${won(c.salary*1.1)}</b></button>
+    <div class="w2"><button class="btn" data-act="closeIv">나중에</button><button class="btn red" data-act="rejectC" ${c.verdict?'':'disabled'}>떨어뜨리기</button></div>
   </div>`;
   return h;
 }
 let ivId=null;
-function openInterview(id){ivId=id;const c=S.cands.find(x=>x.id===id);if(!c)return;CANV=[];openModal(interviewHTML(c),'iv');}
+function openInterview(id){ivId=id;const c=S.cands.find(x=>x.id===id);if(!c)return;CANV=[];openModal(interviewHTML(c),'iv');ivSay(c);}
 
 /* ───────── 행동 ───────── */
-function act(a,id,el){
+function act(a,id,el){if(busy())return;
   switch(a){
-  case 'start':{const n=(document.getElementById('cname').value||'').trim()||'쫄보산업';newGame(n);save();render();break;}
+  case 'start':{const n=(document.getElementById('cname').value||'').trim()||'쫄보산업';newGame(n);save();const g=S.guideQ;S.guideQ=null;render();S.guideQ=g;talk(INTRO_TALK(),{onEnd:()=>render()});break;}
   case 'continue':S=loadSave();if(S){S.machines.concat((S.stored||[]).map(x=>x.m)).forEach(m=>{const t=m&&m.trial;if(!t||!t.prod||!PROD[t.prod]||!PROD[t.prod].cer||t.coolFix)return;t.coolFix=1;t.slow=t.C<=1;t.fast=t.C>=3;const dC=t.d&&t.d.dC||0;(t.types||[]).forEach(x=>{if(x.n==='휘어짐 (너무 천천히 식힘)'||x.n==='식히다 금이 감 (너무 빨리 식힘)')x.n=dC>0?'식히다 금이 감 (너무 빨리 식힘)':'휘어짐 (너무 천천히 식힘)';});});if(!S.ui)S.ui={fireConfirm:null};[...(S.staff||[]),...(S.cands||[])].forEach(x=>{if(x.role==='acct'&&!x.fem){x.fem=true;x.name=x.name[0]+pick(x.age>=45?GIVF_OLD:GIVF);if(x.face){x.face.fem=true;x.face.style=x.age>=50?'perm':'long';}}});if((S.subs||[]).length&&!S.fame){S.fameOn=true;S.fame=30+60*S.subs.length+(S.ipo?80:0)+(S.stage5Done?40:0)+Math.round(Object.keys(S.tech||{}).length*12);S.fameMark=S.fame;}if(!S.v3){S.opt=genOpt();S.tried={};S.machines.forEach(m=>m.trial=null);S.v2=S.v3=true;}
     S.offers.concat(S.orders).forEach(o=>{if(o.cust==='한솔식품')o.cust='두솔식품';});
     if(!S.ext){S.ext=[];S.optF=genOptF();S.totals.rolls=0;if(S.stageDone)S.offers.push(hansolOffer());}
@@ -3467,7 +3936,7 @@ function act(a,id,el){
     S.cash-=AD_COST;S.cur.ad+=AD_COST;S.adPosted=(+S.adPosted||0)+1;for(let i=0;i<adSize();i++)S.cands.push(genCand(id));render();break;}
   case 'interview':openInterview(+id);break;
   case 'read':{const c=S.cands.find(x=>x.id===ivId);if(!c)break;c.read=c.read.filter(k=>k!==id);c.read.push(id);CANV=[];openModal(interviewHTML(c),'iv',true);break;}
-  case 'verdict':{const c=S.cands.find(x=>x.id===ivId);if(!c)break;c.verdict=id;CANV=[];openModal(interviewHTML(c),'iv',true);break;}
+  case 'verdict':{const c=S.cands.find(x=>x.id===ivId);if(!c)break;const nv=c.verdict!==id;c.verdict=id;CANV=[];openModal(interviewHTML(c),'iv',true);if(nv)stampIn(sheet.querySelector('.stamp'));break;}
   case 'closeIv':save();closeModal();break;
   case 'rejectC':{const i=S.cands.findIndex(x=>x.id===ivId);if(i<0)break;const c=S.cands.splice(i,1)[0];
     S.pending.push({p:c,at:S.month+rnd(2,4)});toast(`${c.name}씨를 떨어뜨렸어요. 언젠가 소식이 들려올 거예요.`);save();closeModal();break;}
@@ -3521,7 +3990,9 @@ function act(a,id,el){
     S.staff.push(Object.assign(c,{salary:ctrPay(x.role),hiredMonth:S.month,revealed:true,kept:false,sat:60,ctr:x.leave,ctrFor:x.id,verdict:'normal',away:0}));
     toast(`${c.name}씨를 ${x.leave-S.month}달 단기 계약직으로 뽑았어요. ${esc(x.name)}씨가 돌아오면 계약이 끝나요.`);render();break;}
   case 'next':{const n=certNag();if(n&&S.ui.certNag!==S.month){S.ui.certNag=S.month;toast(n+' 그래도 넘기려면 한 번 더 누르세요.');render();break;}endMonth();break;}
-  case 'closeR':closeModal();break;
+  case 'closeR':afterReport();break;
+  case 'cfg':CANV=[];openModal(cfgHTML(),'help');break;
+  case 'goMach':{const [s,k]=id.split('|');if(subNow()!==s&&subsFor('factory').some(x=>x[0]===s))act('sub',s);const e=document.getElementById(k);if(e){e.scrollIntoView({block:'center',behavior:calm()?'auto':'smooth'});e.classList.add('flash-card');}break;}
   case 'gStep':{const [n,i]=id.split('|').map(Number);openGuide(n,i);break;}
   case 'gEnd':S.guideSeen=S.guideSeen||{};S.guideSeen[id]=true;save();closeModal();break;
   case 'guide':startTut(+id);modal.hidden=true;sheet.innerHTML='';modalKind=null;render();break;
@@ -3531,7 +4002,7 @@ function act(a,id,el){
   case 'rank':openModal(rankHTML(id),'rank');break;
   case 'rvDo':{const [a,k]=id.split('|');if(!RV_ACT[a]||!RVS[k]||!RV_ACT[a].ok(k)||rvOf(k).cd>S.month)break;const t=rvDo(a,k);toast(t);render();break;}
   case 'closeH':modal.hidden=true;sheet.innerHTML='';modalKind=null;break;
-  case 'stageGo':closeModal();S.tab='map';render();break;
+  case 'stageGo':afterReport('map');break;
   }
   if(S&&!S.over)save();
 }
@@ -3547,7 +4018,7 @@ modal.addEventListener('click',e=>{if(e.target===modal&&modalKind==='help'){moda
 
 let toastT=null;
 /* ───────── 소리: 배경 음악 · 효과음 (파일 없이 직접 만들어요) ───────── */
-const SND=(()=>{try{return Object.assign({bgm:1,sfx:1},JSON.parse(localStorage.getItem('jjolbo_snd')||'{}'));}catch(e){return {bgm:1,sfx:1};}})();
+const SND=(()=>{try{return Object.assign({bgm:1,sfx:1,fx:1},JSON.parse(localStorage.getItem('jjolbo_snd')||'{}'));}catch(e){return {bgm:1,sfx:1,fx:1};}})();
 let AC=null,BUS=null,MBUS=null;
 try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
 function sndSave(){try{localStorage.setItem('jjolbo_snd',JSON.stringify(SND));}catch(e){}}
@@ -3563,6 +4034,8 @@ function tone(f,t0,dur,type,vol,dest,slide){if(!AC)return;const t=Math.max(AC.cu
   o.connect(g).connect(dest||BUS);o.start(t);o.stop(t+dur+.05);}
 function sfx(k){if(!SND.sfx||!AC||AC.state!=='running')return;const t=AC.currentTime;
   const T=(n,d,ty,v,at,sl)=>tone(typeof n==='number'&&n<200?mf(n):n,t+(at||0),d,ty,v,BUS,sl);
+  if(k==='stamp'){T(95,.12,'square',.07,0,.5);T(55,.2,'sine',.2,0,.6);return;}
+  if(k==='boom'){const n=AC.createBuffer(1,AC.sampleRate*.7,AC.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=n;s.playbackRate.value=.8+Math.random()*.3;f.type='lowpass';f.frequency.value=900;g.gain.value=.35;s.connect(f).connect(g).connect(BUS);s.start(t);T(70,.5,'sine',.25,0,.4);return;}
   if(k==='click')T(1500,.035,'sine',.04);
   else if(k==='tab')T(900,.05,'triangle',.05);
   else if(k==='deal'){T(88,.1,'square',.045);T(93,.35,'square',.045,.08);T(100,.3,'sine',.05,.08);}
@@ -3593,15 +4066,14 @@ function bgmTick(){if(!AC||AC.state!=='running')return;
 function bgmStart(){if(!AC||bgmT)return;bgmNext=AC.currentTime+.1;bgmStep=0;bgmT=setInterval(bgmTick,100);}
 function bgmStop(){if(bgmT){clearInterval(bgmT);bgmT=null;}}
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(SND.bgm||SND.sfx)AC.resume();});
-function sndToggle(k){SND[k]=SND[k]?0:1;sndSave();if(k==='bgm'){if(SND.bgm){unlockAudio();if(MBUS)MBUS.gain.value=1;bgmStart();}else{if(MBUS)MBUS.gain.value=0;bgmStop();}}else if(SND.sfx){unlockAudio();sfx('click');}
-  document.querySelectorAll('[data-snd]').forEach(b=>{b.style.opacity=SND[b.dataset.snd]?1:.4;b.title=(b.dataset.snd==='bgm'?'배경 음악 ':'효과음 ')+(SND[b.dataset.snd]?'켜짐':'꺼짐');});}
-const sndBtns=()=>['bgm','sfx'].map(k=>`<button class="hbtn" style="margin-left:4px;opacity:${SND[k]?1:.4}" data-snd="${k}" title="${k==='bgm'?'배경 음악':'효과음'} ${SND[k]?'켜짐':'꺼짐'}">${k==='bgm'?'🎵':'🔔'}</button>`).join('');
+function sndToggle(k){SND[k]=SND[k]?0:1;sndSave();if(k==='bgm'){if(SND.bgm){unlockAudio();if(MBUS)MBUS.gain.value=1;bgmStart();}else{if(MBUS)MBUS.gain.value=0;bgmStop();}}else if(k==='sfx'&&SND.sfx){unlockAudio();sfx('click');}
+  document.querySelectorAll('[data-snd] .v').forEach(v=>{v.textContent=SND[v.parentNode.dataset.snd]?'켜짐':'꺼짐';});}
 document.addEventListener('click',e=>{const s=e.target.closest('[data-snd]');if(s){sndToggle(s.dataset.snd);return;}
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
   sfx(a==='accept'?'deal':a==='hire'?'hire':a==='tab'?'tab':a==='next'?null:'click');},true);
 function toast(msg){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';
-  t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--accent);color:var(--accentInk);border:2px solid #000;box-shadow:3px 3px 0 #000;padding:8px 14px;max-width:min(560px,calc(100% - 32px));font-size:14px';document.body.appendChild(t);}
-  t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;},3200);}
+  t.style.cssText='position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--accent);color:var(--accentInk);border:2px solid #000;box-shadow:3px 3px 0 #000;padding:8px 14px;max-width:min(560px,calc(100% - 32px));font-size:14px';document.body.appendChild(t);}
+  t.textContent=msg;t.hidden=false;if(!calm())Motion.fx(t,'slideUp',{dur:.25,dist:18,ease:'overshoot'});clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;},3200);}
 
 /* ───────── 한 달 지나기 ───────── */
 function judge(p,hired){
@@ -3613,7 +4085,7 @@ function judge(p,hired){
   return{hit,up:after>before?LV[after]:null};
 }
 function endMonth(){
-  if(!S||S.over)return;
+  if(!S||S.over||busy())return;const snap=calm()?null:sceneModel();
   const R={prod:[],deliv:[],news:[],m:S.month};
   if(S.dec&&S.dec.m<S.month){const D=DECS[S.dec.k];const o=D.opts(S.dec)[D.def];const r=o.f();R.news.push({text:`결정을 미뤄서 "${o.l}"로 정해졌어요. ${r}`});S.dec=null;}
   const cashStart=S.mcash!=null?S.mcash:S.cash;
@@ -4070,9 +4542,9 @@ function endMonth(){
   else if(S.stage3Done&&!S.stage4Done&&(S.totals.molds||0)>=GOAL4_MOLDS&&S.rep>=GOAL4_REP){S.stage4Done=true;stage=4;S.m5=true;S.offers.unshift(autoOffer());}
   if(stage&&stage<9)S.guideQ=stage;
   save();
-  sfx(S.over?'over':stage?'fanfare':profit>=0?'good':'bad');
-  if(S.over){render();return;}
-  showReport(R,fin,profit,emergency,stage,cashStart);
+  playMonth(snap,R,()=>{sfx(S.over?'over':stage?'fanfare':profit>=0?'good':'bad');
+    if(S.over){render();return;}
+    pendTalk=stage?STAGE_TALK[stage]:null;showReport(R,fin,profit,emergency,stage,cashStart);});
 }
 function villainAct(s){const n=esc(s.name);const opts=['steal'];
   if(s.role==='prod')opts.push('slack','hide');if(s.role==='qc')opts.push('hide');if(s.role==='sales'||s.role==='buy')opts.push('kick');
@@ -4093,7 +4565,8 @@ function talentAct(s){const n=esc(s.name);
 
 function showReport(R,fin,profit,emergency,stage,cashStart){
   CANV=[];
-  let h=`<h2>${dateKo(R.m)} 결산</h2>`;
+  let h=`<h2>${dateKo(R.m)} 결산</h2><div class="rhero"><div><div class="small mute">이번 달 ${profit>=0?'이익':'손실'}</div><div class="pf num ${profit>=0?'good':'bad'}" id="rPf">${won(profit)}</div></div><span class="stamp ${profit>=0?'good':'bad'}" id="rSt">${profit>=0?'흑자':'적자'}</span>
+    <div class="sub num"><span>매출 <b>${won(fin.rev)}</b></span><span>통장 <b>${won(cashStart)} → ${won(S.cash)}</b></span></div></div>`;
   {const run=R.prod.filter(p=>!p.idle),bk=run.filter(p=>p.broke),rcs=bk.reduce((a,p)=>a+(p.rc||REPAIR_COST),0);
    const tu=run.reduce((a,p)=>a+(p.units||0),0),td=run.reduce((a,p)=>a+(p.defects||0),0),tr=tu?td/tu:0;
    h+=`<details class="card tbl" style="padding:8px 10px"><summary class="acc" style="cursor:pointer">🏭 공장 <span class="small mute">기계 ${run.length}대 돌림 · 불량 <span class="${tr>.15?'bad':tr>.05?'warn':'good'}">${pct(tr)}</span>${bk.length?` · <span class="bad">고장 ${bk.length}대 · 수리 ${won(rcs)}</span>`:''} · 눌러서 내역 보기</span></summary>`;}
@@ -4102,10 +4575,7 @@ function showReport(R,fin,profit,emergency,stage,cashStart){
     `<tr><td>${esc(p.name)}</td><td>${p.prod} · ${p.mat}</td><td class="r num">${qn(p.units,p.k)}</td><td class="r num ${p.rate>.15?'bad':p.rate>.05?'warn':'good'}">${qn(p.defects,p.k)} (${pct(p.rate)})</td>
     <td class="small">${p.broke?`<span class="bad">고장 · 수리 ${won(p.rc||REPAIR_COST)}</span>`:''}${p.escaped?` <span class="mute">검사에서 놓친 불량 ${qn(p.escaped,p.k)}</span>`:''}</td></tr>`).join('')}</table></details>`;
   h+=`<h3 style="margin-top:12px">납품</h3>${R.deliv.length?`<ul class="small" style="margin:4px 0;padding-left:18px">${R.deliv.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p class="small mute">이번 달 납품은 없어요.</p>'}`;
-  h+=`<h3 style="margin-top:12px">돈</h3><div class="row small num" style="gap:18px">
-    <span>매출 <b>${won(fin.rev)}</b></span><span>이익 <b class="${profit>=0?'good':'bad'}">${won(profit)}</b></span>
-    <span>통장 <b>${won(cashStart)} → ${won(S.cash)}</b></span></div>
-    ${emergency?`<p class="small warn">통장이 바닥나서 은행에 사정사정해 ${won(emergency)}을 급하게 빌렸어요.</p>`:''}${S.impair?`<p class="small bad">자본잠식 ${S.impair}/3달째예요. 회사 재산보다 빚이 많아요. 석 달 이어지면 은행이 빌려준 돈을 모두 회수해요.</p>`:''}`;
+  h+=`${emergency?`<p class="small warn">통장이 바닥나서 은행에 사정사정해 ${won(emergency)}을 급하게 빌렸어요.</p>`:''}${S.impair?`<p class="small bad">자본잠식 ${S.impair}/3달째예요. 회사 재산보다 빚이 많아요. 석 달 이어지면 은행이 빌려준 돈을 모두 회수해요.</p>`:''}`;
   if(R.news.length){h+=`<h3 style="margin-top:12px">소식</h3><div style="display:grid;gap:8px;margin-top:6px">`+R.news.map(n=>`<div class="news ${n.face?'':'noface'}">${n.face?faceCanvas(n.face,3,{lv:lvIdx()}):''}<div class="small">${n.text}
     ${n.badge?`<div style="margin-top:4px">${n.badge}</div>`:''}${n.up?`<div class="acc" style="margin-top:4px">관상가 단계가 올랐어요! "${n.up.t}" · 적중률 ${n.up.acc}%</div>`:''}
     ${n.choice&&S.staff.find(x=>x.id===n.choice)?`<div class="row" style="margin-top:6px"><button class="btn sm red" data-act="fireR" data-id="${n.choice}">해고하기</button><button class="btn sm" data-act="keepR" data-id="${n.choice}">한 번 봐주기</button></div>`:''}</div></div>`).join('')+'</div>';}
@@ -4131,8 +4601,211 @@ function showReport(R,fin,profit,emergency,stage,cashStart){
   else if(stage)h+=`<div class="guide" style="margin-top:14px"><b class="acc">전화가 왔어요</b><p class="small" style="margin:6px 0 0">"안녕하세요, 두솔식품 구매팀입니다. 동네 떡집 용기를 만드신 곳 맞죠? 소문 듣고 연락드렸어요. 혹시 과자 봉지 필름도 만들 수 있으세요?"</p>
     <p class="small" style="margin:6px 0 0"><b>1단계 완료!</b> 사출 성형 기술을 손에 넣었어요. 2단계 "식품 회사"가 열렸어요. 주문 탭에 두솔식품 의뢰가 와 있고, 공장 탭에서 필름 압출기를 들일 수 있어요. 두솔식품 의뢰는 압출기를 들일 때까지 기다려 줘요.</p></div>`;
   h+=`<div class="foot">${stage?'<button class="btn" data-act="stageGo">사업 지도 보기</button>':''}<button class="btn pri" data-act="closeR">확인</button></div>`;
-  openModal(h,'report');
+  openModal(h,'report');countTo(document.getElementById('rPf'),0,profit,.8);stampIn(document.getElementById('rSt'),.75);
 }
+
+/* ───────── 연출: 공장 장면 · 한 달 장면 · 대화 (game-recipes 스킬 + Motion_Library) ───────── */
+const calm=()=>!SND.fx||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches);
+const hashN=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h;};
+/* 손님 얼굴: 이름이 같으면 늘 같은 얼굴 */
+const FACE_SET={'할매 떡방':{fem:true,hair:-1,style:'perm',glasses:false,shirt:1,skin:0}};
+const MID_S={forehead:'mid',brow:'mid',eye:'mid',nose:'mid',ear:'mid',mouth:'mid',mole:'mid',wrinkle:'mid',glow:'mid'};
+const FACE_MEMO={};
+function custFace(name){if(FACE_MEMO[name])return FACE_MEMO[name];const r=mulberry(hashN(name)),n=k=>Math.floor(r()*k),fem=r()<.45;
+  return FACE_MEMO[name]=Object.assign({fem,shape:['round','oval','square'][n(3)],skin:n(4),hair:n(4),style:fem?['long','bob','tie'][n(3)]:['short','part'][n(2)],shirt:n(6),bg:n(4),glasses:r()<.25,blush:fem,tilt:0,signs:MID_S},FACE_SET[name]||{});}
+const MOOD={happy:{mouth:'good',eye:'good'},sad:{mouth:'bad',brow:'bad'},angry:{mouth:'bad',brow:'good',eye:'bad'},calm:{}};
+const moodFace=(f,m)=>m&&MOOD[m]?Object.assign({},f,{signs:Object.assign({},f.signs,MOOD[m])}):f;
+const voiceOf=(f,who)=>f&&f.hair<0?(f.fem?300:140):(f&&f.fem?360:170)+hashN(who)%50;
+function paintFace(cv,face,o){o=o||{};const sc=cv.width/24,x=cv.getContext('2d'),G=facePixels(face,o.lv||0),sk=SKINS[face.skin][0];
+  if(o.blink){for(let y=11;y<=12;y++)[8,9,10,13,14,15].forEach(c=>{G[y][c]=sk;});[8,9,14,15].forEach(c=>{G[12][c]='#1a1410';});}
+  if(o.talk){[10,11,12,13].forEach(c=>{G[16][c]='#4a1714';});[11,12].forEach(c=>{G[17][c]=face.fem?'#c4485a':'#a8473f';});}
+  G.forEach((row,y)=>row.forEach((col,i)=>{x.fillStyle=col;x.fillRect(i*sc,y*sc,sc,sc);}));
+  if(o.hl){x.strokeStyle='#f2b631';x.lineWidth=Math.max(2,sc/3);o.hl.forEach(([a,b,w,h])=>x.strokeRect(a*sc+1,b*sc+1,w*sc-2,h*sc-2));}}
+
+/* 한 글자씩: 줄바꿈이 안 튀게 글 전체를 먼저 깔고 하나씩 보여 줘요 */
+let typing=null;
+const fxTag=s=>s.replace(/\[떨림\]/g,'<i class="sk">').replace(/\[물결\]/g,'<i class="wv">').replace(/\[\/\]/g,'</i>');
+const waitCh=ch=>ch==='…'?.5:'.?!'.includes(ch)?.35:',、'.includes(ch)?.18:.04;
+function typeInto(el,html,hz,onDone){if(typing)typing.stop();
+  el.innerHTML=fxTag(html);const cs=[],nodes=[],w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(n=>{const f=document.createDocumentFragment();for(const ch of n.nodeValue){const s=document.createElement('span');s.className='c h';s.textContent=ch;s.style.animationDelay=n.parentNode.className==='wv'?-(cs.length*.09)+'s':'';cs.push(s);f.appendChild(s);}n.parentNode.replaceChild(f,n);});
+  let i=0,said=0,tm=0;const me={on:true,stop(){clearTimeout(tm);me.on=false;if(typing===me)typing=null;},
+    all(){if(!me.on)return;me.stop();cs.forEach(s=>s.classList.remove('h'));if(onDone)onDone();}};
+  typing=me;
+  const step=()=>{if(!me.on)return;if(!el.isConnected){me.stop();return;}if(i>=cs.length){me.all();return;}const ch=cs[i].textContent;cs[i++].classList.remove('h');
+    if(/[\p{L}\p{N}]/u.test(ch)&&said++%2===0)blip(hz);tm=setTimeout(step,i<cs.length?waitCh(ch)*1000:0);};
+  if(calm())me.all();else step();return me;}
+function blip(hz){if(!SND.sfx||!AC||AC.state!=='running')return;tone(hz*(.94+Math.random()*.12),AC.currentTime,.06,'square',.022,BUS);}
+
+/* 대화창. lines:[{who,face,me,mood,text}] · choices:[{l,f}]는 마지막 대사가 다 나온 뒤에 떠요 */
+let TK=null;
+function talk(lines,o){o=o||{};if(TK||!lines.length)return;
+  const el=document.createElement('div');el.className='talk';el.tabIndex=-1;el.setAttribute('role','dialog');el.setAttribute('aria-label','대화');
+  const them=lines.find(l=>!l.me),mine=lines.some(l=>l.me);
+  el.innerHTML=`<div class="tkf">${them?'<canvas data-s="t" width="192" height="192"></canvas>':'<span></span>'}${mine?'<canvas data-s="m" width="192" height="192"></canvas>':''}</div>
+    <div class="tkb">${o.title?`<div class="small mute">${o.title}</div>`:''}<div class="nm"></div><p class="tx" aria-hidden="true"></p><div class="sr" aria-live="polite"></div><div class="ch"></div><div class="ft"><span class="go"></span>${o.choices?'':'<button class="btn sm" data-skip>건너뛰기</button>'}</div></div>`;
+  document.body.appendChild(el);
+  const q=s=>el.querySelector(s),cv={t:q('[data-s=t]'),m:q('[data-s=m]')},face={t:them&&them.face,m:S&&S.owner};
+  TK={el,cv,face,side:'t',key:{}};let i=-1;
+  const close=f=>{if(typing)typing.stop();el.remove();TK=null;if(f)f();};
+  const next=()=>{if(++i>=lines.length){if(!o.choices)close(o.onEnd);return;}const L=lines[i],k=L.me?'m':'t',was=TK.side;TK.side=k;
+    const nf=moodFace(L.me?S.owner:L.face,L.mood);const moved=nf!==face[k];face[k]=nf;TK.key={};
+    ['t','m'].forEach(s=>cv[s]&&cv[s].classList.toggle('on',s===k));
+    if(cv[k]&&moved&&!calm()){const c=cv[k];Motion.fx(c,'squashStretch',{dur:.4,onDone:()=>{c.style.transform='';}});}
+    q('.nm').textContent=L.me?'사장님 (나)':L.who;q('.sr').textContent=(L.me?'나':L.who)+': '+L.text.replace(/\[[^\]]*\]|<[^>]*>/g,'');
+    q('.go').textContent='';
+    typeInto(q('.tx'),L.text,voiceOf(face[k],L.me?'나':L.who),()=>{const last=i===lines.length-1;
+      if(last&&o.choices){q('.ch').innerHTML=o.choices.map((c,j)=>`<button class="btn ${j===0?'pri':''}" data-c="${j}">${c.l}</button>`).join('');if(!calm())Motion.stagger(q('.ch').children,'slideUp',{dur:.22,gap:.06,dist:14});}
+      else q('.go').textContent=last?'눌러서 닫기 ▼':'눌러서 계속 ▼';});};
+  const push=()=>{if(typing&&typing.on)typing.all();else if(!(o.choices&&i===lines.length-1))next();};
+  el.addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c){sfx('click');close(o.choices[+c.dataset.c].f);return;}
+    if(e.target.closest('[data-skip]')){close(o.onEnd);return;}push();});
+  el.addEventListener('keydown',e=>{if(e.target.closest('button'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)push();}});
+  el.focus();next();}
+
+const whoF=(who,mood,text)=>({who,face:custFace(who),mood,text});
+const meF=(mood,text)=>({me:true,mood,text});
+const INTRO_TALK=()=>[
+  meF('sad','퇴직금 5천만 원… 사업은 늘 꿈이었는데, [떨림]겁이 나서[/] 미루기만 했지.'),
+  whoF('할매 떡방','sad','총각, 떡이 하루만 지나도 굳어. 데워 먹을 수 있는 괜찮은 용기가 있으면 좋겠는데, 파는 건 비싸기만 하고…'),
+  meF('calm','…용기? 플라스틱 용기라면, 내가 좀 아는데.'),
+  meF('calm','공단에 작은 창고를 빌리고, 중고 사출기도 한 대 들였다. 보증금 1,000만 원, 기계값 1,800만 원, 월세는 100만 원.'),
+  meF('happy','남은 돈은 2,200만 원. 이제 진짜 사장이다. [물결]쫄지 말자![/]')].map(l=>l.me?l:Object.assign(l,{text:l.text.replace('총각, ','')}));
+const STAGE_TALK={
+  1:()=>[whoF('두솔식품 구매팀','happy','안녕하세요! 동네 떡집 용기를 만드신 곳 맞죠? 소문 듣고 연락드렸어요.'),meF('sad','시, [떨림]식품 회사[/]요…?'),whoF('두솔식품 구매팀','calm','혹시 과자 봉지 필름도 만들 수 있으세요? 압출기를 들이실 때까지 기다릴게요.')],
+  2:()=>[whoF('튼튼제약','calm','두솔식품에서 소개받았습니다. 약통도 만드세요?'),meF('calm','약통이면… 먼지 한 톨도 안 되겠네요.'),whoF('튼튼제약','happy','맞아요. 청정실을 지으실 때까지 기다리겠습니다.')],
+  3:()=>[whoF('금형집 사장','angry','다음 달부터 금형값 30% 올립니다. 납기도 좀 밀려요.'),meF('angry','또요? …그럼 이제 [떨림]직접 깎겠습니다.[/]'),whoF('한빛 플라스틱','happy','직접 깎으신다고요? 그럼 저희 금형도 부탁드려요!')],
+  4:()=>[whoF('다온 부품','calm','금형을 그렇게 잘 깎으신다면서요. 전조등 렌즈도 만드세요?'),meF('happy','자동차 부품이라… 해 보겠습니다!')],
+  5:()=>[whoF('한길 방산','calm','군용 트럭 기어를 맡아 주실 곳을 찾고 있습니다. 보안 심사는 받으셔야 합니다.'),meF('sad','[떨림]보, 보안 심사[/]요?')],
+  6:()=>[whoF('든든 방탄','calm','세라믹 방탄판을 구워 볼 생각 없으세요?'),meF('happy','가마부터 알아봐야겠네요!')],
+  7:()=>[meF('calm','언제까지 남의 부품만 만들 순 없지.'),meF('happy','이번엔 [물결]우리 이름을 단[/] 트럭을 만들어 보자!')],
+  8:()=>[whoF('군 구매 담당','calm','트럭 만드는 회사가 장갑차도 만들어 볼래요?'),meF('sad','자, [떨림]장갑차[/]요?!')],
+  9:()=>[whoF('한결 반도체','happy','청정실, 정밀 금형, 세라믹을 다 가진 회사는 드물어요. 저희 부품을 맡아 주세요.'),meF('happy','드디어 반도체까지…!')],
+  10:()=>[whoF('할매 떡방','happy','사장님, 텔레비전에서 봤어. 우리 떡 용기 만들던 사람이 맞지?'),meF('happy','할머니! 다 그 한마디 덕분이에요.'),whoF('할매 떡방','calm','이번엔 돈 말고, 오래 두고 볼 [물결]예쁜 그릇[/] 하나 만들어 봐.')],
+  11:()=>[whoF('할매 떡방','happy','곱다… 떡 담기 아까울 만큼 [물결]곱다.[/]'),meF('happy','쫄보라서 여기까지 오는 데 오래 걸렸네요. 고맙습니다, 할머니.')]};
+/* 결정 카드: 누가 말하는지 */
+function decWho(d){const st=S.staff.find(x=>x.id===d.id||(d.who&&x.name===d.who));const sb=d.sid!=null&&subById(d.sid);
+  if(d.k==='sreq'&&sb&&sb.ceo)return{who:sb.ceo.name+' 사장',face:sb.ceo.face};
+  if(st&&st.face)return{who:st.name,face:st.face};
+  if((d.k==='wage'||d.k==='union')&&S.staff.length)return{who:'직원 대표 '+S.staff[0].name,face:S.staff[0].face};
+  const n=d.k==='tax'?'세무서 조사관':d.k==='hurt'?'공장 직원':d.cust||d.who||'손님';return{who:n,face:custFace(n)};}
+function decTalk(){const d=S&&S.dec;if(!d||d.seen||S.tut||S.over||!modal.hidden)return;d.seen=1;save();const D=DECS[d.k],w=decWho(d),body=D.body(d);
+  talk([Object.assign({mood:['cut','wage','union','tax'].includes(d.k)?'angry':d.k==='hurt'?'sad':'calm',text:body||D.t(d)},w)],{title:`${D.ico} ${D.t(d)}`,
+    choices:D.opts(d).map((x,i)=>({l:x.l,f:()=>act('decide',i)})).concat([{l:'나중에 정하기 (주문 탭)',f:()=>{}}])});}
+let pendTalk=null;
+function afterReport(go){const L=pendTalk;pendTalk=null;const fin=()=>{closeModal();if(go){S.tab=go;render();}decTalk();save();};if(L)talk(L(),{onEnd:fin});else fin();}
+
+/* 폭발 (스킬의 폭발 8 중 작은 장면용) */
+const Boom={list:[],
+  add(x,y,r,color){const R=(a,b)=>a+Math.random()*(b-a),many=(n,f)=>Array.from({length:n},f);
+    this.list.push({x,y,r,color,t:0,fire:many(8,()=>({a:R(0,6.28),d:R(.1,.5),s:R(.35,.6)})),bits:many(12,()=>({vx:R(-4,4)*r,vy:R(-6,-2)*r,w:R(.07,.14)*r})),embers:many(12,()=>({vx:R(-1.6,1.6)*r,vy:R(-2.2,-.5)*r,p:R(0,6)})),smoke:many(6,()=>({dx:R(-.35,.35),up:R(1,2.4),s:R(.3,.5),late:R(0,.3)}))});},
+  update(dt){this.list.forEach(b=>b.t+=dt);this.list=this.list.filter(b=>b.t<8);},
+  draw(c){const part=(t,f,l)=>t<f||t>f+l?-1:(t-f)/l,dot=(x,y,r)=>{c.beginPath();c.arc(x,y,Math.max(0,r),0,7);c.fill();};
+    for(const b of this.list){const{x,r,t}=b,y=b.y-r*.45;let k;
+      for(const s of b.smoke)if((k=part(t,.2+s.late,1.7))>=0){c.globalAlpha=.8*(1-k)*Math.min(1,k*8);c.fillStyle='#6a6068';dot(x+s.dx*r*(1+k),y-s.up*r*k,r*s.s*(.6+k));}
+      if((k=part(t,.03,.45))>=0){const g=1-(1-k)**4;c.globalAlpha=1;[['#5a1c12',1.15],['#f0601c',1],['#ffc53a',.72],['#fffbe0',.42]].forEach(([col,z],i)=>{c.fillStyle=col;const cool=i>1?Math.max(0,1-k*(i===3?1.8:1.2)):Math.min(1,(1-k)/.4);for(const f of b.fire)dot(x+Math.cos(f.a)*f.d*r*g,y+Math.sin(f.a)*f.d*r*g,r*f.s*z*g*cool);});}
+      if((k=part(t,.03,.35))>=0){c.globalAlpha=1-k;c.strokeStyle='#fff';c.lineWidth=r*.1*(1-k)+1;c.beginPath();c.arc(x,y,r*(.4+1.8*(1-(1-k)**3)),0,7);c.stroke();}
+      if((k=part(t,.03,1.2))>=0)for(const d of b.bits){const s=t-.03,h=b.y-(y+d.vy*s+9*r*s*s);c.globalAlpha=k>.75?(1-k)*4:1;c.fillStyle=b.color;c.fillRect(Math.round(x+d.vx*s*.6),Math.round(b.y-Math.abs(h)*(h<0?.12:1)),Math.ceil(d.w*2),Math.ceil(d.w));}
+      if((k=part(t,.1,1.4))>=0)for(const e of b.embers){c.globalAlpha=(1-k)*(.6+.4*Math.sin(t*25+e.p));c.fillStyle='#ffb347';c.fillRect(x+e.vx*k,y+e.vy*k,1,1);}
+      if(t<.08){c.globalAlpha=1;c.fillStyle='#fff';c.beginPath();for(let i=0;i<24;i++){const a=i/24*Math.PI*2,q=r*(i%2?.5:1.5);c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q);}c.fill();}
+      c.globalAlpha=1;}}};
+
+/* 쿼터뷰 공장. 1칸 = 도트 하나, x는 오른쪽 아래, y는 왼쪽 아래로 */
+const CW=50,CD=35,WALL=26;
+const TRI={};const tri=h=>TRI[h]||(TRI[h]=[shade(h,26),h,shade(h,-26)]);
+function isoBox(c,M,x,y,z,w,d,h,col){const K=tri(col);for(let s=-d;s<w;s++){const X=Math.round(M.ox+x-y+s),left=s+d<w;
+  const f=Math.floor(M.oy-z+(left?x+s+d+y+d:x+w+y+w-s)/2),b=Math.floor(M.oy-z+(s<0?x+y-s:x+s+y)/2);
+  c.fillStyle=K[0];c.fillRect(X,b-h,1,f-b+1);if(h>0){c.fillStyle=K[left?1:2];c.fillRect(X,f-h,1,h);}}}
+const isoP=(M,x,y)=>[Math.round(M.ox+x-y),Math.round(M.oy+(x+y)/2)];
+const pal=f=>f?{sk:SKINS[f.skin][0],hr:f.hair<0?'#aaa49c':HAIRS[f.hair],sh:SHIRTS[f.shirt],fem:f.fem}:{sk:'#e8b48a',hr:'#3a2618',sh:'#5a5f8a'};
+function person(c,M,x,y,p,t,mode){let[a,b]=isoP(M,x,y);const w=mode==='walk',step=Math.sin(t*9)>0;
+  c.fillStyle='rgba(0,0,0,.3)';c.fillRect(a-3,b,7,2);
+  c.fillStyle='#23262c';c.fillRect(a-2,b-(w&&step?4:3),2,w&&step?3:4);c.fillRect(a+1,b-(w&&!step?4:3),2,w&&!step?3:4);
+  b-=(w?step:mode==='work'&&Math.sin(t*6)>0)?1:0;
+  c.fillStyle=p.sh;c.fillRect(a-3,b-9,7,6);c.fillStyle=p.sk;c.fillRect(a-(mode==='work'?4:3),b-(mode==='work'&&Math.sin(t*6)>0?9:6),1,2);c.fillRect(a+3,b-6,1,2);
+  c.fillRect(a-2,b-14,5,5);c.fillStyle=p.boss?'#f2b631':p.hr;c.fillRect(a-3,b-16,7,3);if(p.fem&&!p.boss){c.fillRect(a-3,b-14,1,5);c.fillRect(a+3,b-14,1,5);}
+  c.fillStyle='#1a1410';c.fillRect(a-1,b-12,1,1);c.fillRect(a+1,b-12,1,1);}
+function machineArt(c,M,q,t){const{x,y,kind}=q,on=q.run&&!q.dead,p=on?(t*.55+q.i*.37)%1:.2;
+  if(kind==='ext'){isoBox(c,M,x,y+3,0,42,12,5,'#4b5661');isoBox(c,M,x+1,y+4,5,9,10,15,'#7d8b97');isoBox(c,M,x+10,y+6,8,17,5,2,on?'#cfe6ef':'#6f7a84');
+    isoBox(c,M,x+27,y+5,5,13,7,6,'#c08a22');const r=on?Math.floor(p*4):0;isoBox(c,M,x+13,y+13,2,12,5,6+(r%2),on?'#dcecf2':'#87939c');}
+  else if(kind==='forge'){const z=on?(p<.7?12-p*4:p<.8?2:6):10;isoBox(c,M,x+8,y+3,0,24,13,6,'#4b5661');isoBox(c,M,x+16,y+6,6,8,7,2,on?'#ff8a3a':'#5a5f66');isoBox(c,M,x+8,y+5,6,4,9,18,'#8a6a2a');
+    isoBox(c,M,x+13,y+5,8+z,14,9,5,'#8d99a5');isoBox(c,M,x+28,y+5,6,4,9,18,'#c08a22');isoBox(c,M,x+8,y+5,24,24,9,5,'#f2b631');}
+  else if(kind==='cip'){isoBox(c,M,x+6,y+1,0,28,16,4,'#4b5661');isoBox(c,M,x+9,y+3,4,22,12,16,'#7c5a4a');const[a,b]=isoP(M,x+18,y+15);c.fillStyle=on?(Math.sin(t*5)>0?'#ff9a3c':'#ffb95a'):'#2a2320';for(let k=0;k<7;k++)c.fillRect(a+k-3,b-14+Math.floor(k/2),1,7);isoBox(c,M,x+13,y+6,20,5,5,6,'#59636d');}
+  else{const op=on?(p<.45?0:p<.6?(p-.45)*40:p<.85?6:(1-p)*40):3;isoBox(c,M,x,y+3,0,43,12,6,'#4b5661');isoBox(c,M,x+1,y+4,6,6,10,11,q.mim?'#8fa0b2':'#f2b631');
+    isoBox(c,M,x+12-Math.round(op),y+4,6,4,10,11,'#8d99a5');isoBox(c,M,x+17,y+4,6,4,10,11,'#8d99a5');isoBox(c,M,x+21,y+7,9,17,4,4,'#5f6b76');isoBox(c,M,x+30,y+6,13,6,6,7,'#c08a22');}
+  const[a,b]=isoP(M,x+42,y+12);c.fillStyle='#22272d';c.fillRect(a,b-14,1,9);c.fillStyle=q.dead?'#ec6b5e':on?'#6cc58a':'#f08a3c';if(!on||Math.sin(t*4)>-.6)c.fillRect(a-1,b-17,3,3);}
+function sceneSize(M){const n=M.cells.length;M.nx=n<=4?2:n<=9?3:4;M.ny=Math.max(n<=1?1:2,Math.ceil(n/M.nx));M.RW=M.nx*CW+10;M.RD=M.ny*CD+20;M.ox=M.RD+4;M.oy=WALL+5;M.W=M.RW+M.RD+9;M.H=WALL+Math.ceil((M.RW+M.RD)/2)+12;
+  M.cells.forEach((q,i)=>{q.i=i;q.x=7+i%M.nx*CW;q.y=3+Math.floor(i/M.nx)*CD;});return M;}
+function sceneModel(){const c=crew(),fb=onFloor();const sub=m=>m.kind==='forge'?'forge':m.kind==='cip'||m.mim&&!m.clean?'kiln':m.clean?'clean':'mach';
+  const cells=S.machines.map((m,i)=>{const pl=machinePlan(i,c),j=m.job;return{name:m.name,kind:m.kind||'inj',clean:!!m.clean,mim:!!m.mim,run:pl.ok,wear:m.wear,sub:sub(m),card:'mc-'+i,ws:c.per[i].slice(0,3).map(s=>pal(s.face)),boss:i===0&&fb,
+      why:pl.ok?'':!j.prod?'제품 고르기':!S.molds[j.prod]?'금형 없음':pl.dirty||!canMake(m,j.prod)?'제품 바꾸기':'사람 없음'};})
+    .concat((S.ext||[]).map((e,k)=>{const pl=extPlan(k,c);return{name:e.name,kind:'ext',run:pl.ok,wear:e.wear,sub:'ext',card:'ec-'+k,ws:(c.per[S.machines.length+k]||[]).slice(0,3).map(s=>pal(s.face)),why:pl.ok?'':!e.job.prod?'제품 고르기':'사람 없음'};}));
+  const stock=Object.values(S.inv).reduce((a,v)=>a+(v.n||0),0);
+  return sceneSize({cells,boss:Object.assign(pal(S.owner),{boss:true}),bossOn:fb,folk:S.staff.filter(s=>s.role!=='prod'&&s.face).slice(0,5).map(s=>pal(s.face)),boxes:stock>0?Math.min(9,Math.ceil(Math.log10(stock+1)*1.6)):0,season:Math.floor((((S.month-1)%12)+10)%12/3),night:!!S.ot});}
+function sceneBg(M){const cv=document.createElement('canvas');cv.width=M.W;cv.height=M.H;const c=cv.getContext('2d');
+  isoBox(c,M,0,0,-4,M.RW,M.RD,4,'#59626b');isoBox(c,M,-3,0,0,3,M.RD,WALL,'#6d5e50');isoBox(c,M,0,-3,0,M.RW,3,WALL,'#7d6c5b');
+  c.fillStyle='rgba(0,0,0,.13)';for(let x=0;x<=M.RW;x+=10)for(let y=0;y<M.RD;y+=2){const[a,b]=isoP(M,x,y);c.fillRect(a,b,2,1);}
+  const sky=M.night?'#26335c':['#bfe3f2','#8fd0f2','#f0c48a','#d5e2ea'][M.season||0];
+  for(let x=12;x<M.RW-16;x+=30)for(let k=0;k<17;k++){const b=Math.floor(M.oy+(x+k)/2);c.fillStyle='#3d3329';c.fillRect(M.ox+x+k,b-21,1,12);if(k%8&&k<16){c.fillStyle=sky;c.fillRect(M.ox+x+k,b-20,1,10);}}
+  M.cells.forEach(q=>{if(q.clean)isoBox(c,M,q.x-4,q.y-1,0,CW-2,CD-2,0,'#8db4c4');});
+  for(let i=M.cells.length;i<M.nx*M.ny;i++){const x=7+i%M.nx*CW,y=3+Math.floor(i/M.nx)*CD;c.fillStyle='rgba(235,229,214,.38)';
+    for(let k=0;k<42;k++)if(k%6<4)[0,18].forEach(d=>{const[a,b]=isoP(M,x+k,y+d);c.fillRect(a,b,1,1);});for(let k=0;k<18;k++)if(k%6<4)[0,42].forEach(d=>{const[a,b]=isoP(M,x+d,y+k);c.fillRect(a,b,1,1);});}
+  for(let x=0;x<M.RW;x++){const[a,b]=isoP(M,x,M.RD-3);c.fillStyle=Math.floor(x/5)%2?'#1b1608':'#f2b631';c.fillRect(a,b-1,1,2);}
+  return cv;}
+function drawScene(c,M,t){if(!M.bg)M.bg=sceneBg(M);c.drawImage(M.bg,0,0);
+  const L=[];M.cells.forEach(q=>{L.push([q.x+q.y+26,()=>machineArt(c,M,q,t)]);
+    q.ws.forEach((p,k)=>L.push([q.x+q.y+CD+k*11+8,()=>person(c,M,q.x+9+k*11,q.y+23,p,t+k*.7+q.i,q.run&&!q.dead?'work':'')]));
+    if(q.boss)L.push([q.x+q.y+CD+34,()=>person(c,M,q.x+38,q.y+22,M.boss,t+.3,q.run&&!q.dead?'work':'')]);});
+  const ay=M.RD-11,span=M.RW-40;M.folk.concat(M.bossOn?[]:[M.boss]).forEach((p,k)=>{const u=(t*7+k*41)%(span*2),x=8+(u<span?u:span*2-u);L.push([x+ay,()=>person(c,M,x,ay-(k%2)*4,p,t+k,'walk')]);});
+  for(let k=0;k<M.boxes;k++){const x=M.RW-26+(k%3)*8,z=Math.floor(k/3)*6;L.push([x+ay+z*.01+10,()=>isoBox(c,M,x,ay-6,z,7,7,6,'#b0834c')]);}
+  L.sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+  M.cells.forEach(q=>{const s=q.dead||q.wear>.6;if(s)for(let k=0;k<3;k++){const u=(t*.6+k/3)%1,[a,b]=isoP(M,q.x+22,q.y+8);c.globalAlpha=(1-u)*.55;c.fillStyle='#8b8d92';const r=2+Math.round(u*3);c.fillRect(a-r+Math.round(Math.sin(u*5+k)*3),b-16-Math.round(u*18),r*2,r*2);}c.globalAlpha=1;
+    if(q.run&&!q.dead){const u=(t*.55+q.i*.37)%1;if(u>.6){const v=(u-.6)/.4,[a,b]=isoP(M,q.x+14,q.y+12),[a2,b2]=isoP(M,M.RW-14,ay);const o=Motion.poseAt('arcPath',v,{x:a2-a,y:b2-6-(b-8),height:16,ease:'linear'});c.fillStyle='#d9a863';c.fillRect(Math.round(a+o.x)-2,Math.round(b-8+o.y)-2,4,4);c.fillStyle='#8a6232';c.fillRect(Math.round(a+o.x)-2,Math.round(b-8+o.y)+1,4,1);}}});}
+let SCN=null,sceneAcc=0,FT=0;
+function sceneHTML(M,cap,hot){SCN=M;return `<div class="scene"><div class="in" style="width:min(100%,${Math.round(cap*M.W/M.H)}px)"><canvas id="fsc" width="${M.W}" height="${M.H}" role="img" aria-label="위에서 본 우리 공장. 기계 ${M.cells.length}대 중 ${M.cells.filter(q=>q.run).length}대가 돌아가요"></canvas>${hot?M.cells.map(q=>{const[a,b]=isoP(M,q.x+22,q.y+9);
+  return `<button class="hot" style="left:${(a/M.W*100).toFixed(1)}%;top:${((b-9)/M.H*100).toFixed(1)}%" data-act="goMach" data-id="${q.sub}|${q.card}" aria-label="${esc(q.name)} 보기${q.why?', '+q.why:''}">${q.why?`<span>${M.cells.length>4?"!":q.why}</span>`:''}</button>`;}).join(''):''}</div></div>`;}
+const factoryScene=()=>S.machines.length||(S.ext||[]).length?sceneHTML(sceneModel(),window.innerWidth>620?300:205,true):'';
+const demoScene=()=>sceneHTML(sceneSize({cells:[{name:'1호기',kind:'inj',run:true,wear:0,ws:[],boss:true}],boss:{sk:SKINS[0][0],sh:'#3f6e8c',boss:true},bossOn:true,folk:[],boxes:4,season:0}),230);
+function paintScene(){const cv=document.getElementById('fsc');if(cv&&SCN&&cv.width===SCN.W){const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);drawScene(c,SCN,FT);}}
+
+/* 한 달 장면: 계산과 저장은 이미 끝났고, 여기는 보여 주기만 해요 */
+let MV=null;
+function playMonth(M,R,done){if(!M||calm()){done();return;}
+  const el=document.createElement('div');el.className='month';el.tabIndex=-1;el.setAttribute('role','button');el.setAttribute('aria-label','한 달이 지나가는 중. 누르면 건너뛰어요');
+  const k=Math.max(1,Math.min((window.innerWidth-32)/M.W,window.innerHeight*.5/M.H,4));
+  const made=R.prod.reduce((a,p)=>a+(p.idle?0:p.units||0),0);
+  el.innerHTML=`<h2>${dateKo(R.m)}</h2><canvas width="${M.W}" height="${M.H+16}" style="width:${Math.floor(M.W*k)}px"></canvas><div class="days"><i></i></div><div class="made num"></div><div class="small mute">눌러서 건너뛰기</div>`;
+  document.body.appendChild(el);Boom.list=[];
+  const broke=M.cells.filter((q,i)=>R.prod[i]&&R.prod[i].broke);
+  MV={el,M,made,t:0,len:broke.length?3.4:2.3,cv:el.querySelector('canvas'),bar:el.querySelector('i'),out:el.querySelector('.made'),q:broke.map((c,i)=>({c,at:.9+i*.3})),n:broke.length,
+    end(){if(MV!==this)return;MV=null;el.remove();Boom.list=[];done();}};
+  const m=MV;el.addEventListener('click',()=>m.end());el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' '||e.key==='Escape')&&!e.repeat){e.preventDefault();m.end();}});el.focus();}
+function stepMonth(dt){const m=MV;m.t+=dt;const u=Math.min(1,m.t/m.len);
+  while(m.q.length&&m.q[0].at<=m.t){const{c}=m.q.shift();c.dead=true;const[a,b]=isoP(m.M,c.x+22,c.y+10);Boom.add(a,b-2,15,'#8d99a5');const first=m.q.length===m.n-1,last=!m.q.length;Motion.impact(first||last?.6:.25);sfx('boom');}
+  Boom.update(dt);const c=m.cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,m.cv.width,m.cv.height);c.setTransform(1,0,0,1,Math.round(Motion.camera.x*.5),12+Math.round(Motion.camera.y*.5));drawScene(c,m.M,FT);Boom.draw(c);
+  m.bar.style.width=u*100+'%';const nb=m.n-m.q.length;m.out.innerHTML=nb?`<span class="bad">기계 ${nb}대가 고장 났어요!</span>`:m.made?`${Math.round(m.made*Math.min(1,u*1.15)).toLocaleString()}개 생산`:'<span class="mute">이번 달은 기계를 쉬었어요</span>';
+  if(m.t>=m.len)m.end();}
+
+/* 숫자와 도장 */
+function countTo(el,a,b,dur){if(!el)return;if(calm()||a===b){el.textContent=won(b);return;}const o={v:a};el.textContent=won(a);Motion.tween(o,{v:b},{dur:dur||.8,ease:'easeOut',onUpdate:()=>{el.textContent=won(o.v);},onDone:()=>{el.textContent=won(b);}});}
+function stampIn(el,delay){if(!el)return;if(calm()){return;}const o={s:2.6,a:0};el.style.opacity=0;Motion.tween(o,{s:1,a:1},{dur:.18,delay:delay||0,ease:'easeIn',onUpdate:()=>{el.style.transform=`rotate(-12deg) scale(${o.s})`;el.style.opacity=o.a;},onDone:()=>{el.style.transform='';el.style.opacity='';sfx('stamp');}});}
+let cashWas=null;
+function cashFx(){const el=document.getElementById('cashNow');if(!S||!el){cashWas=null;return;}const was=cashWas;cashWas=S.cash;if(was==null||was===S.cash||calm())return;
+  countTo(el,was,S.cash,.6);const d=document.createElement('span');d.className='delta '+(S.cash>was?'good':'bad');d.textContent=(S.cash>was?'+':'')+won(S.cash-was);el.parentNode.appendChild(d);setTimeout(()=>d.remove(),1500);}
+function cfgHTML(){return `<h2>설정</h2><div class="cfg">${[['bgm','배경 음악'],['sfx','효과음'],['fx','장면 연출 (한 달 장면 · 글자 효과)']].map(([k,n])=>`<button class="btn" data-snd="${k}"><span>${n}</span><span class="v">${SND[k]?'켜짐':'꺼짐'}</span></button>`).join('')}</div><div class="foot"><button class="btn pri" data-act="closeH">닫기</button></div>`;}
+const ivSaid=new Set();
+function ivSay(c){if(ivSaid.has(c.id))return;ivSaid.add(c.id);const b=document.getElementById('ivSay');if(b)typeInto(b,'"'+esc(c.line)+'"',voiceOf(c.face,c.name));}
+const busy=()=>!!(TK||MV);
+
+function onFrame(dt){FT+=dt;
+  if(MV){try{stepMonth(dt);}catch(e){console.error(e);if(MV)MV.end();}return;}
+  try{
+    const bl=FT%3.3<.13,op=!!typing&&Math.floor(FT*9)%2===0;
+    if(TK){['t','m'].forEach(s=>{const cv=TK.cv[s],f=TK.face[s];if(!cv||!f)return;const on=TK.side===s,k=`${on&&op}${s==='t'?bl:(FT+1.4)%3.7<.13}`;if(TK.key[s]===k)return;TK.key[s]=k;paintFace(cv,f,{talk:on&&op,blink:k.endsWith('true')});});return;}
+    if(modalKind==='iv'){const cv=sheet.querySelector('.ivface canvas'),j=cv&&CANV[+cv.dataset.cv];if(j&&!calm()){const k=op+'|'+bl;if(cv._k!==k){cv._k=k;paintFace(cv,j.face,{talk:op,blink:bl&&!j.hl,lv:j.lv,hl:j.hl});}}return;}
+    if(!modal.hidden||calm())return;sceneAcc+=dt;if(sceneAcc>.05){sceneAcc=0;paintScene();}
+  }catch(e){console.error(e);}}
+Motion.autoRun(onFrame);
 
 /* ───────── 시작 ───────── */
 function start(data){
